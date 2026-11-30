@@ -51,12 +51,7 @@
   R(b,11,16,130,1,C.parapet);
   R(b,55,12,40,4,C.roofBox); R(b,55,12,40,1,C.roofBoxHi);
 
-  /* --- вывеска smartwork GROUP --- */
-  const lx = 38;
-  let x = text(b,'smart',lx,20,C.logoO); x = text(b,'work',x+1,20,C.logoG);
-  const right = x-1;
-  text(b,'GROUP',right-textW('GROUP')+1,26,C.logoG);
-  R(b,right+1,20,1,1,C.logoG); // ®
+  /* --- вывеска: оригинальный логотип smartwork накладывается картинкой sign.png --- */
 
   /* --- оранжевые ленты окон (левая часть фасада) --- */
   function band(y, pattern){
@@ -187,7 +182,7 @@
   }
 
   function fit(){
-    const w = cvs.parentElement.clientWidth || 300;
+    const w = (cvs.closest('.scene') || cvs.parentElement).clientWidth || 300;
     const s = w >= 300 ? Math.min(3, Math.floor(w/PW)) : w/PW;
     cvs.style.width = Math.round(PW*s)+'px'; cvs.style.height = Math.round(PH*s)+'px';
   }

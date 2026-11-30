@@ -70,6 +70,8 @@
   .stars-row svg:nth-child(3){animation-delay:-1.6s}
   .scene{margin:26px 0 4px;display:flex;justify-content:center}
   .office{display:block;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+  .office-wrap{position:relative;display:inline-block}
+  .office-sign{position:absolute;left:18.7%;top:19.5%;width:53.3%;pointer-events:none}
   .line{width:72%;height:1px;margin:26px auto;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
   .lead{font-weight:700;font-size:clamp(15px,4.3vw,18px);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);line-height:1.45;margin-bottom:12px}
 
@@ -173,7 +175,7 @@
       </div>
       <p class="p rv">Za nami rok pełnych zmian, pilnych zamówień i napiętych terminów. Dziękujemy, że mogliśmy przejść przez to razem.</p>
 
-      <div class="scene rv"><canvas id="office" class="office" width="150" height="90" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie"></canvas></div>
+      <div class="scene rv"><div class="office-wrap"><canvas id="office" class="office" width="150" height="90" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie"></canvas><img class="office-sign" src="sign.png" alt=""></div></div>
       <div class="line rv"></div>
 
       <div class="lead rv">Na Święta życzymy Państwu</div>
