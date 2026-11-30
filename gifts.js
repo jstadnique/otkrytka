@@ -56,7 +56,7 @@
   }
 
   /* классическая коробка с крышкой (плоская — при малой высоте) */
-  function box(x, base, w, h, col, rib, withBow=true){
+  function box(x, base, w, h, col, rib, withBow=true, jack=false){
     const lid = h < 30 ? Math.max(6, Math.round(h*0.32)) : Math.max(8, Math.round(h*0.17)), top = base-h;
     const lidFill = col==='stripes' ? 'url(#g_orange)' : col==='dots' ? 'url(#g_green)' : `url(#g_${col})`;
     const r = RIB[rib], rw = Math.max(5, w*0.13), cx = x + w/2;
@@ -66,13 +66,36 @@
     s += `<rect x="${f(cx-rw/2)}" y="${top+lid}" width="${f(rw)}" height="${h-lid}" fill="${r}"/>`;
     if (h < 30) s += `<rect x="${x}" y="${f(top+lid+(h-lid)/2-rw/4)}" width="${w}" height="${f(rw/2)}" fill="${r}"/>`;
     s += `<rect x="${x}" y="${base-12}" width="${w}" height="12" fill="url(#g_ao)"/>`;
+    if (jack) s += jackInBox(cx, top);
+    s += '<g class="lid">';
     s += `<rect x="${x-3}" y="${top}" width="${w+6}" height="${lid}" rx="2" fill="${lidFill}"/>`;
     s += `<rect x="${x-3}" y="${top}" width="${w+6}" height="${lid/2}" rx="2" fill="#fff" opacity=".22"/>`;
     s += `<rect x="${x-3}" y="${top+lid-2}" width="${w+6}" height="2" fill="#000" opacity=".14"/>`;
     s += `<rect x="${f(cx-rw/2)}" y="${top}" width="${f(rw)}" height="${lid}" fill="${r}"/>`;
     s += cap(x-3, x+w+3, top, Math.min(1.1, Math.max(0.7, w/50)));
     if (withBow) s += bow(cx, top, Math.min(1.25, Math.max(0.55, w/60)), r);
+    s += '</g>';
     return wrap(x, s);
+  }
+
+  /* подарок с приколом: под крышкой — боксёрская перчатка на пружине (прячется, пока коробка закрыта) */
+  let jk = 0;
+  function jackInBox(cx, top){
+    const id = 'jk' + (jk++), H = 40;
+    let coil = 'M0 0';
+    for (let i=1; i<=10; i++) coil += ` L${i%2 ? 5.5 : -5.5} ${f(-H*i/10.5)}`;
+    coil += ` L0 ${-H}`;
+    const glove = `<g class="glove"><g transform="translate(0 ${-H-13}) scale(1.3)">
+      <rect x="-7.5" y="5" width="15" height="9" rx="2" fill="#f4f1ea"/><rect x="-7.5" y="8.4" width="15" height="2" fill="#d62828"/>
+      <path d="M-10.5 5.5 C-14 -4 -12.5 -16.5 -2 -18.5 C9 -20.5 14.5 -11 12.5 -1 C11.6 3.6 9.2 5.8 7.5 5.8Z" fill="#e0262b" stroke="#8a0f14" stroke-width=".8"/>
+      <path d="M-10.8 -1 C-16.4 -2.6 -16.6 -11.4 -11.2 -12.2 C-9.4 -9.4 -9.2 -5 -7.6 -1.4Z" fill="#b8161d" stroke="#8a0f14" stroke-width=".8"/>
+      <path d="M-4 -15.5 C2 -17.4 8 -15 9.4 -9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".45"/>
+      <path d="M-2 4.6 L-2 -1.5 M2.4 4.6 L2.4 -1.5" stroke="#8a0f14" stroke-width=".7" opacity=".6"/></g></g>`;
+    return `<clipPath id="${id}"><rect x="-70" y="-140" width="140" height="140"/></clipPath>
+      <g class="jack" transform="translate(${f(cx)} ${f(top)})" clip-path="url(#${id})">
+        <g class="spring"><path d="${coil}" fill="none" stroke="#5f666e" stroke-width="2.8" stroke-linejoin="round"/><path d="${coil}" fill="none" stroke="#dfe3e7" stroke-width="1" stroke-linejoin="round"/></g>
+        ${glove}
+      </g>`;
   }
 
   /* упакованная картина: плоская, стоит под наклоном, уголки-защиты, бечёвка крест-накрест, бирка */
@@ -89,7 +112,7 @@
     s += `<rect x="${x}" y="${f(top+h*0.45)}" width="${w}" height="5" fill="${r}"/>`;
     s += `<rect x="${x}" y="${base-12}" width="${w}" height="12" fill="url(#g_ao)"/>`;
     s += cap(x, x+w, top, 0.8);
-    s += bow(cx, top+h*0.45+2.5, Math.min(0.9, w/60), r);
+    s += `<g class="lid">${bow(cx, top+h*0.45+2.5, Math.min(0.9, w/60), r)}</g>`;
     s += `<path d="M${x+w-6} ${f(top+h*0.45+5)} q4 10 -4 16" stroke="#fff" stroke-width=".8" fill="none"/><rect x="${x+w-14}" y="${f(top+h*0.45+20)}" width="10" height="7" rx="1" fill="#fff8e6" transform="rotate(-12 ${x+w-9} ${f(top+h*0.45+23)})"/>`;
     s += '</g>';
     return wrap(x, s);
@@ -105,7 +128,7 @@
     s += `<path d="M${f(cx-w*0.2)} ${f(base-h*0.5)} q4 10 2 22 M${f(cx+w*0.12)} ${f(base-h*0.55)} q-3 12 1 24 M${f(cx+w*0.3)} ${f(base-h*0.35)} q-2 8 0 16" stroke="#000" stroke-opacity=".12" stroke-width="1" fill="none"/>`;
     s += `<path d="${tuft}" fill="${fillOf(col)}"/><path d="${tuft}" fill="#fff" opacity=".18"/>`;
     s += `<rect x="${f(cx-w*0.16)}" y="${f(neck-2)}" width="${f(w*0.32)}" height="4.5" rx="2" fill="${r}"/>`;
-    s += bow(cx, neck, Math.min(0.8, w/70), r);
+    s += `<g class="lid">${bow(cx, neck, Math.min(0.8, w/70), r)}</g>`;
     return wrap(x, s);
   }
 
@@ -117,12 +140,14 @@
     let s = '';
     s += `<path d="${side}" fill="${fillOf(col)}"/><path d="${side}" fill="url(#g_shade)"/>`;
     s += `<rect x="${cx-3}" y="${f(top+ry)}" width="6" height="${f(h-ry)}" fill="${r}"/>`;
+    s += '<g class="lid">';
     s += `<path d="${lid}" fill="${fillOf(col)}"/><path d="${lid}" fill="#000" opacity=".1"/>`;
     s += `<ellipse cx="${cx}" cy="${f(top+ry)}" rx="${w/2+2}" ry="${f(ry)}" fill="${fillOf(col)}"/><ellipse cx="${cx}" cy="${f(top+ry)}" rx="${w/2+2}" ry="${f(ry)}" fill="#fff" opacity=".2"/>`;
     s += `<rect x="${cx-3}" y="${f(top+ry)}" width="6" height="9" fill="${r}"/>`;
     s += cap(x-1, x+w+1, top+ry*0.7, 0.85);
     s += `<path d="M${cx-3} ${top} L${cx+3} ${top} L${cx+3} ${f(top+ry*2)} L${cx-3} ${f(top+ry*2)}Z" fill="${r}" opacity=".9"/>`;
     s += bow(cx, top+ry, Math.min(1, w/60), r);
+    s += '</g>';
     return wrap(x, s);
   }
 
@@ -187,7 +212,7 @@
     { fn: box,      a: [-4, 180, 46, 34, 'light', 'red'] },
     { fn: softBag,  a: [48, 180, 34, 38, 'red', 'gold'] },
     { fn: box,      a: [90, 180, 56, 24, 'orange', 'green'] },
-    { fn: box,      a: [156, 180, 38, 44, 'green', 'gold'] },
+    { fn: box,      a: [156, 180, 38, 44, 'green', 'gold', true, true] },   // с боксёрской перчаткой
     { fn: hatBox,   a: [204, 180, 36, 34, 'orange', 'green'] },
     { fn: box,      a: [250, 180, 60, 26, 'dots', 'white'] },
     { fn: box,      a: [318, 180, 40, 40, 'red', 'gold'] },
@@ -223,4 +248,64 @@
     .forEach(([x,y,k],i) => { svg += `<g transform="translate(${x} ${y}) scale(${k})"><path class="hsp" style="animation-delay:${(-i*0.37).toFixed(2)}s" d="${SP}" fill="#fff"/></g>`; });
 
   host.innerHTML = `<svg viewBox="0 54 460 136" aria-hidden="true">${svg}</svg>`;
+
+  /* ---------- нажатие на подарок: крышка (или бант) слетает, хлопок и взрыв конфетти;
+     в одной коробке — боксёрская перчатка на пружине. Через ~3,5 с подарок снова закрыт ---------- */
+  const hill = host.closest('.hill') || host;
+  const layer = document.createElement('div');
+  layer.className = 'cfl';
+  hill.appendChild(layer);
+  const CL = ['#ffd45a','#ff7a1a','#ffffff','#3aa35d','#ff4d4d','#ffa64d','#4dc3ff'];
+  let pac;
+  function popSound(big){
+    try{
+      pac = pac || new (window.AudioContext||window.webkitAudioContext)();
+      if (pac.state === 'suspended') pac.resume();
+      const t = pac.currentTime + 0.005, len = Math.floor(pac.sampleRate*0.09);
+      const buf = pac.createBuffer(1, len, pac.sampleRate), d = buf.getChannelData(0);
+      for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 3);
+      const src = pac.createBufferSource(), bp = pac.createBiquadFilter(), g = pac.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .8; g.gain.value = .7;
+      src.connect(bp).connect(g).connect(pac.destination); src.start(t);
+      // «пружинка» для перчатки / лёгкий звон для обычных подарков
+      const o = pac.createOscillator(), og = pac.createGain();
+      o.type = big ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(big ? 180 : 880, t + .02);
+      o.frequency.exponentialRampToValueAtTime(big ? 720 : 1320, t + (big ? .25 : .12));
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(big ? .25 : .12, t + .03); og.gain.exponentialRampToValueAtTime(0.0001, t + (big ? .45 : .3));
+      o.connect(og).connect(pac.destination); o.start(t); o.stop(t + .5);
+    }catch(e){}
+  }
+  function confetti(px, py, n){
+    const ring = document.createElement('b');
+    ring.className = 'cfring'; ring.style.left = px + 'px'; ring.style.top = py + 'px';
+    layer.appendChild(ring); setTimeout(() => ring.remove(), 800);
+    for (let i=0;i<n;i++){
+      const e = document.createElement('i'), a = -Math.PI/2 + (Math.random()-.5)*Math.PI*1.4, dist = 45 + Math.random()*115;
+      e.className = 'cf';
+      e.style.left = px + 'px'; e.style.top = py + 'px';
+      e.style.background = CL[i % CL.length];
+      e.style.setProperty('--dx', (Math.cos(a)*dist).toFixed(0) + 'px');
+      e.style.setProperty('--dy', (Math.sin(a)*dist).toFixed(0) + 'px');
+      e.style.setProperty('--r', (Math.random()*900 - 450).toFixed(0) + 'deg');
+      if (i%3 === 0){ e.style.width = e.style.height = '6px'; e.style.borderRadius = '50%'; }
+      else if (i%3 === 1){ e.style.width = '4px'; e.style.height = '10px'; }
+      e.style.animationDuration = (1.2 + Math.random()*.8).toFixed(2) + 's';
+      layer.appendChild(e); setTimeout(() => e.remove(), 2200);
+    }
+  }
+  host.querySelectorAll('.gift').forEach(g => {
+    g.addEventListener('click', () => {
+      if (g.classList.contains('open')) return;
+      const jack = !!g.querySelector('.jack'), lid = g.querySelector('.lid') || g;
+      const r = lid.getBoundingClientRect(), h = hill.getBoundingClientRect();
+      const side = Math.random() < .5 ? -1 : 1;
+      g.style.setProperty('--lx', (side*(10 + Math.random()*10)).toFixed(0) + 'px');
+      g.style.setProperty('--lr', (side*(25 + Math.random()*30)).toFixed(0) + 'deg');
+      g.classList.add('open');
+      popSound(jack);
+      confetti(r.left + r.width/2 - h.left, r.top + r.height/2 - h.top, jack ? 30 : 44);
+      setTimeout(() => g.classList.remove('open'), 3450);
+    });
+  });
 })();
