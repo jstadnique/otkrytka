@@ -29,9 +29,10 @@
   </defs>`);
 
   /* ---------- окна ---------- */
-  function pane(x,y,w,h){
+  function pane(x,y,w,h,force){
     add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oGlass)"/>`);
-    const lit = rnd() < 0.72, flick = rnd() < 0.18;
+    let lit = rnd() < 0.72, flick = rnd() < 0.18;
+    if (force){ lit = true; flick = false; }
     add(`<rect class="lit${flick?' flick':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`);
     add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".18"/>`);
   }
@@ -69,7 +70,7 @@
   // дверь
   add(`<rect x="68" y="126" width="14" height="38" rx="1" fill="#2f353b"/>`); pane(70,128,10,18);
   // витрины
-  [[90,118],[140,118]].forEach(([x,y])=>{ add(`<rect x="${x}" y="${y}" width="26" height="46" fill="#2f353b"/>`); pane(x+2,y+2,10,44); pane(x+14,y+2,10,44); });
+  [[90,118],[140,118]].forEach(([x,y])=>{ add(`<rect x="${x}" y="${y}" width="26" height="46" fill="#2f353b"/>`); pane(x+2,y+2,10,44,true); pane(x+14,y+2,10,44,true); });
   // табличка
   add(`<rect x="119" y="122" width="18" height="11" rx="1" fill="#f7f9fb"/><rect x="121" y="124" width="5" height="2" fill="#2f5aa8"/><rect x="128" y="124" width="7" height="2" fill="#2f5aa8"/><rect x="121" y="128" width="14" height="1.5" fill="#a5afba"/>`);
   // флаги
@@ -85,24 +86,60 @@
     add(`</g>`);
   });
   // правая часть первого этажа
-  [214,236,258].forEach(x=>{ add(`<rect x="${x}" y="116" width="19" height="48" fill="#2f353b"/>`); pane(x+2,118,15,46); });
+  [214,236,258].forEach(x=>{ add(`<rect x="${x}" y="116" width="19" height="48" fill="#2f353b"/>`); pane(x+2,118,15,46,true); });
+
+  /* ---------- вечеринка силуэтов в больших окнах (отсылка к «Один дома») ---------- */
+  const SIL = '#3a2210';
+  function fig(kind, delay){
+    const st = `stroke="${SIL}" stroke-width="2" stroke-linecap="round" fill="none"`;
+    const body = kind==='dress'
+      ? `<path d="M-2.6 -18 L2.6 -18 L5 -7 L-5 -7Z" fill="${SIL}"/><path d="M-1.6 -7 L-2 0 M1.6 -7 L2 0" ${st}/>`
+      : `<path d="M-3 -18 L3 -18 L2.6 -9 L-2.6 -9Z" fill="${SIL}"/><path d="M-1.5 -9 L-3.5 0 M1.5 -9 L3.5 0" ${st}/>`;
+    const up = kind!=='side';
+    const aL = up ? 'M-2.6 -17 L-7 -24' : 'M-2.6 -17 L-8 -12';
+    const aR = up ? 'M2.6 -17 L7.5 -23' : 'M2.6 -17 L8 -13';
+    const hat = kind==='hat' ? `<path d="M-2.4 -23.5 L0 -30 L2.4 -23.5Z" fill="${SIL}"/>` : '';
+    return `<g class="dancer" style="animation-delay:${delay}s"><circle cx="0" cy="-21.5" r="2.7" fill="${SIL}"/>${hat}${body}
+      <path class="armL" style="animation-delay:${delay}s" d="${aL}" ${st}/><path class="armR" style="animation-delay:${delay}s" d="${aR}" ${st}/></g>`;
+  }
+  add(`<clipPath id="cpRight"><rect x="216" y="118" width="15" height="46"/><rect x="238" y="118" width="15" height="46"/><rect x="260" y="118" width="15" height="46"/></clipPath>`);
+  add(`<clipPath id="cpShop"><rect x="92" y="120" width="10" height="44"/><rect x="104" y="120" width="10" height="44"/><rect x="142" y="120" width="10" height="44"/><rect x="154" y="120" width="10" height="44"/></clipPath>`);
+  add(`<g clip-path="url(#cpRight)" opacity=".85">
+    <g class="slide"><g transform="translate(224 164) scale(1.25)">${fig('up',0)}</g><g transform="translate(252 164) scale(1.2)">${fig('dress',-.3)}</g></g>
+    <g class="slide s2"><g transform="translate(268 164) scale(1.3)">${fig('hat',-.15)}</g></g>
+  </g>`);
+  add(`<g clip-path="url(#cpShop)" opacity=".85">
+    <g class="slide s3"><g transform="translate(103 164) scale(1.2)">${fig('side',-.2)}</g></g>
+    <g class="slide s4"><g transform="translate(153 164) scale(1.25)">${fig('up',-.4)}</g><g transform="translate(178 164) scale(1.15)">${fig('dress',-.1)}</g></g>
+  </g>`);
 
   /* ---------- вывеска по центру здания ---------- */
   const bx = 22, bw = 258, sw = 150, sh = sw*70/480;
-  add(`<image href="sign.png" x="${bx + (bw-sw)/2}" y="33" width="${sw}" height="${sh.toFixed(1)}"/>`);
 
-  /* ---------- дымоход с паром ---------- */
-  add(`<rect x="232" y="2" width="14" height="24" fill="url(#oBrick)"/>`);
-  for (let y=6; y<26; y+=5) add(`<rect x="232" y="${y}" width="14" height=".7" fill="#7a2e08" opacity=".45"/>`);
-  for (let y=3.5, k=0; y<26; y+=5, k++) add(`<rect x="${k%2?236:240}" y="${y}" width=".7" height="2.5" fill="#7a2e08" opacity=".45"/><rect x="${k%2?242:234}" y="${y+2.5}" width=".7" height="2.5" fill="#7a2e08" opacity=".45"/>`);
-  add(`<rect x="230" y="0" width="18" height="4" rx="1" fill="#8f3a0e"/>`);
-  add(`<path d="M229 1 Q233 -3.5 239 -1.5 Q245 -4 249.5 1 Q248 3 239 2.4 Q231 3 229 1Z" fill="url(#oSnow)"/>`);
-  for (let i=0;i<5;i++) add(`<circle class="steam" style="animation-delay:${(-i*0.9).toFixed(1)}s" cx="239" cy="-2" r="3.2" fill="#ffffff"/>`);
+  /* ---------- подарки, которые Дед Мороз бросает в трубу ---------- */
+  const giftDrop = (cls, body, rib) => `<g class="drop ${cls}"><g transform="scale(1.5)"><rect x="-3.6" y="-3" width="7.2" height="6.2" rx=".6" fill="${body}"/><rect x="-.7" y="-3" width="1.4" height="6.2" fill="${rib}"/><rect x="-3.6" y="-.6" width="7.2" height="1.2" fill="${rib}"/><path d="M0 -3 C-2 -6 -4.5 -5 -3 -3.4Z M0 -3 C2 -6 4.5 -5 3 -3.4Z" fill="${rib}"/></g></g>`;
+  add(giftDrop('d1','url(#oFlag)','#ffffff'));
+  add(giftDrop('d2','#2e9a52','#f6c94c'));
+
+  /* ---------- дымоход с паром (левая сторона) ---------- */
+  const cx0 = 46;
+  add(`<rect x="${cx0}" y="6" width="14" height="20" fill="url(#oBrick)"/>`);
+  for (let y=10; y<26; y+=5) add(`<rect x="${cx0}" y="${y}" width="14" height=".7" fill="#7a2e08" opacity=".45"/>`);
+  for (let y=7.5, k=0; y<24; y+=5, k++) add(`<rect x="${cx0+(k%2?4:8)}" y="${y}" width=".7" height="2.5" fill="#7a2e08" opacity=".45"/><rect x="${cx0+(k%2?10:2)}" y="${y+2.5}" width=".7" height="2.5" fill="#7a2e08" opacity=".45"/>`);
+  add(`<rect x="${cx0-2}" y="4" width="18" height="4" rx="1" fill="#8f3a0e"/>`);
+  add(`<path d="M${cx0-3} 5 Q${cx0+1} 0.5 ${cx0+7} 2.5 Q${cx0+13} 0 ${cx0+17.5} 5 Q${cx0+16} 7 ${cx0+7} 6.4 Q${cx0-1} 7 ${cx0-3} 5Z" fill="url(#oSnow)"/>`);
+  for (let i=0;i<5;i++) add(`<circle class="steam" style="animation-delay:${(-i*0.9).toFixed(1)}s" cx="${cx0+7}" cy="2" r="3.2" fill="#ffffff"/>`);
+  add(`<path class="pop" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffe08a"/>`);
 
   /* ---------- снег на крыше ---------- */
   add(`<rect x="108" y="13" width="86" height="7" rx="3.5" fill="url(#oSnow)"/>`);
   add(`<rect x="17" y="23" width="268" height="8" rx="4" fill="url(#oSnow)"/>`);
   for (let x=26; x<278; x+=7+rnd()*12){ const h = 3+rnd()*6; add(`<rect x="${x.toFixed(1)}" y="28" width="3.4" height="${h.toFixed(1)}" rx="1.7" fill="#ffffff"/>`); }
+
+  /* вывеска поднята выше, под ней GROUP как в оригинальном логотипе */
+  const sx = bx + (bw-sw)/2;
+  add(`<image href="sign.png" x="${sx}" y="25" width="${sw}" height="${sh.toFixed(1)}"/>`);
+  add(`<text x="${sx+sw-3}" y="56.5" text-anchor="end" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="8.6" letter-spacing=".9" fill="#6d6e70">GROUP</text>`);
 
   /* ---------- гирлянды ---------- */
   const cols = ['#ff4d4d','#ffd84d','#4dc3ff','#7dff7a','#ff9a2a'];
