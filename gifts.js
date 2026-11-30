@@ -294,7 +294,7 @@
       layer.appendChild(e); setTimeout(() => e.remove(), 2200);
     }
   }
-  host.querySelectorAll('.gift').forEach(g => {
+  function bindGift(g){
     g.addEventListener('click', () => {
       if (g.classList.contains('open')) return;
       const jack = !!g.querySelector('.jack'), lid = g.querySelector('.lid') || g;
@@ -307,5 +307,38 @@
       confetti(r.left + r.width/2 - h.left, r.top + r.height/2 - h.top, jack ? 30 : 44);
       setTimeout(() => g.classList.remove('open'), 3450);
     });
-  });
+  }
+  host.querySelectorAll('.gift').forEach(bindGift);
+
+  /* ---------- подарки из трубы: здание (office.js) спрашивает место на горке, роняет туда подарок,
+     и он остаётся среди остальных — горка всё время пополняется (новых — не больше 12, старые тают) ---------- */
+  const svgH = host.querySelector('svg'), hbG = svgH.querySelector('.hb');
+  const COLS = [['orange','white'],['green','gold'],['red','white'],['orange','green'],['light','red'],['green','orange']];
+  const SLOTS = []; for (let x=6; x<420; x+=34) SLOTS.push(x);
+  let free = [];
+  const added = [];
+  window.giftHill = {
+    spot(ci){
+      const m = svgH.getScreenCTM();
+      if (!m) return null;
+      if (!free.length) free = SLOTS.slice().sort(() => Math.random() - .5);
+      const x = +(free.pop() + Math.random()*8).toFixed(1), w = 28 + Math.round(Math.random()*12), h = 22 + Math.round(Math.random()*12);
+      const base = +(183 + Math.random()*4).toFixed(1);
+      const [col, rib] = COLS[ci % COLS.length];
+      const markup = box(x, base, w, h, col, rib);
+      const vb = [x - 9, +(base - h - 20).toFixed(1), w + 18, h + 22];
+      return { markup, vb, cx: m.e + (vb[0] + vb[2]/2)*m.a, cy: m.f + (vb[1] + vb[3]/2)*m.d, pw: vb[2]*m.a, ph: vb[3]*m.d };
+    },
+    land(sp){
+      const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      tmp.innerHTML = sp.markup;
+      const g = tmp.firstElementChild;
+      g.classList.add('landing');
+      hbG.appendChild(g);
+      bindGift(g);
+      setTimeout(() => g.classList.remove('landing'), 700);
+      added.push(g);
+      if (added.length > 12){ const old = added.shift(); old.classList.add('gone'); setTimeout(() => old.remove(), 900); }
+    }
+  };
 })();

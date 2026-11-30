@@ -102,6 +102,14 @@
   .hill .hsp{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   /* подарки открываются по нажатию: крышка слетает, конфетти, в одном — перчатка на пружине */
   .hill .gift{pointer-events:auto;cursor:pointer}
+  /* подарки из трубы: выпадают из-под здания и летят за текстом на горку */
+  .content > .rv{position:relative;z-index:1}
+  .dropl{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .dropg{position:absolute;will-change:transform}
+  .dropg svg{display:block;overflow:visible}
+  .gifts .gift.landing{animation:gland .65s ease-out}
+  @keyframes gland{0%{transform:scale(1.08,.8)}35%{transform:translateY(-6px) scale(.96,1.06)}65%{transform:scale(1.03,.96)}100%{transform:none}}
+  .gifts .gift.gone{opacity:0;transition:opacity .9s}
   .gifts .gift.open{animation:ghop .55s ease-out}
   @keyframes ghop{0%{transform:none}30%{transform:scale(1.06,.92)}60%{transform:translateY(-4px) scale(.97,1.05)}100%{transform:none}}
   .gifts .lid{transform-box:fill-box;transform-origin:50% 50%}

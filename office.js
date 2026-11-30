@@ -481,7 +481,7 @@
 
   /* подарки: Санта подбрасывает 6 штук, они кувыркаются и падают прямо в трубу */
   const giftCols = [['url(#oFlag)','#ffffff'],['#2e9a52','#f6c94c'],['#d62828','#ffffff'],['url(#oFlag)','#1f7a3a'],['#ffd45a','#d62828'],['#2e9a52','#ff7a1a']];
-  const G = 120, throws = [];
+  const G = 120, throws = [], DROPS = [];   // DROPS: когда подарок i уходит в трубу (с начала цикла)
   let gseed = 5; const gr = ()=>{ gseed = (gseed*9301+49297)%233280; return gseed/233280; };
   for (let i=0;i<6;i++){
     const tr = 7.35 + i*0.3, T = 1.25 + gr()*0.55;
@@ -498,6 +498,7 @@
     css.push(kf);
     css.push(`.scene.on .office .toss${i}{animation:toss${i} ${CYCLE}s linear infinite}`);
     throws.push(tr);
+    DROPS.push({ i, t: tl + 0.25 });
     const [body, rib] = giftCols[i];
     add(`<g class="toss toss${i}"><g transform="scale(1.5)"><rect x="-3.6" y="-3" width="7.2" height="6.2" rx=".6" fill="${body}"/><rect x="-.7" y="-3" width="1.4" height="6.2" fill="${rib}"/><rect x="-3.6" y="-.6" width="7.2" height="1.2" fill="${rib}"/><path d="M0 -3 C-2 -6 -4.5 -5 -3 -3.4Z M0 -3 C2 -6 4.5 -5 3 -3.4Z" fill="${rib}"/></g></g>`);
     // вспышка при попадании
@@ -722,8 +723,48 @@
       await wait(T_LIT);
     }
   }
+  /* подарки, упавшие в трубу, «проходят» через здание: через мгновение выпадают из-под него
+     уже крупными, летят вниз за текстом и приземляются к подаркам на снежной горке */
+  function runDrops(){
+    const content = host.closest('.content'), hill = window.giftHill;
+    if (!content || !hill) return;
+    const layer = document.createElement('div');
+    layer.className = 'dropl';
+    content.prepend(layer);
+    const t0 = performance.now(), THRU = 0.6;
+    const next = DROPS.map(d => d.t + THRU);
+    function drop(i){
+      const sp = hill.spot(i), m = svgEl.getScreenCTM(), lr = layer.getBoundingClientRect();
+      if (!sp || !m) return;
+      const sx = m.e + CX*m.a, sy = m.f + 168*m.d;              // под зданием, под трубой
+      const el = document.createElement('div');
+      el.className = 'dropg';
+      el.style.cssText = `width:${sp.pw}px;height:${sp.ph}px;left:${(sx - lr.left - sp.pw/2).toFixed(1)}px;top:${(sy - lr.top - sp.ph/2).toFixed(1)}px`;
+      el.innerHTML = `<svg viewBox="${sp.vb.join(' ')}" width="100%" height="100%">${sp.markup}</svg>`;
+      layer.appendChild(el);
+      const dx = sp.cx - sx, dy = sp.cy - sy, dir = Math.random() < .5 ? -1 : 1, spin = dir*(200 + Math.random()*160);
+      const end = Math.round(spin/360)*360;
+      const anim = el.animate([
+        { transform:'translate(0,0) scale(.3) rotate(0deg)', opacity:0 },
+        { transform:`translate(${(dx*.04).toFixed(1)}px,${(dy*.06).toFixed(1)}px) scale(.85) rotate(${(spin*.12).toFixed(0)}deg)`, opacity:1, offset:.18 },
+        { transform:`translate(${(dx*.45).toFixed(1)}px,${(dy*.4).toFixed(1)}px) scale(1) rotate(${(spin*.55).toFixed(0)}deg)`, opacity:1, offset:.58 },
+        { transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(1) rotate(${end}deg)`, opacity:1 }
+      ], { duration: 2300, easing: 'cubic-bezier(.4,0,.85,.6)', fill: 'forwards' });
+      anim.onfinish = () => { hill.land(sp); el.remove(); };
+    }
+    setInterval(() => {
+      const el = (performance.now() - t0) / 1000;
+      DROPS.forEach((d, k) => {
+        while (el >= next[k]){
+          if (el - next[k] < 1 && !document.hidden) drop(d.i);
+          next[k] += CYCLE;
+        }
+      });
+    }, 120);
+  }
+  function startScene(){ runLights(); runDrops(); }
   if (sceneEl){
-    if (sceneEl.classList.contains('on')) runLights();
-    else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); runLights(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
+    if (sceneEl.classList.contains('on')) startScene();
+    else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); startScene(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
   }
 })();
