@@ -331,9 +331,17 @@
     ropes += `<circle cx="${f2(px)}" cy="${yr}" r=".9" fill="${SIL}"/><circle cx="${f2(bx)}" cy="${yr}" r=".9" fill="${SIL}"/>`;
   });
 
+  // силуэт ёлки в окне между сидящими и мальчиком: три яруса, горшок и звезда на макушке
+  const starPts = (cx, cy, R, r) => Array.from({length:10}, (_,i) => { const a = -Math.PI/2 + i*Math.PI/5, d = i%2 ? r : R; return `${f2(cx + d*Math.cos(a))} ${f2(cy + d*Math.sin(a))}`; }).join(' L');
+  const TREE = `<g ${SA}>
+    <path d="M246.5 133.2 L250 140.4 L248.4 140 L251.2 147.2 L249.4 146.8 L252.2 154.6 L247.7 154.6 L247.7 158.6 L245.3 158.6 L245.3 154.6 L240.8 154.6 L243.6 146.8 L241.8 147.2 L244.6 140 L243 140.4Z"/>
+    <path d="M243.3 158.4 L249.7 158.4 L249 164 L244 164Z"/>
+    <path d="M${starPts(246.5, 131.4, 2, .85)}Z"/></g>`;
+
   const PARTY = `<g class="party" clip-path="url(#cpParty)" opacity=".92">
     ${TRAIN_BACK}
     ${MAN}
+    ${TREE}
     ${pA.svg}${pB.svg}${TABLE}
     ${BOY}
     ${ropes}
