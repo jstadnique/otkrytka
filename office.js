@@ -58,71 +58,82 @@
     add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".18"/>`);
   }
 
-  /* «2027» из окон верхних этажей. Каждое окно разделено переплётом на 3 окошка; сначала горят все,
-     а за время песни по одному в разных местах гаснут лишние — к концу остаётся 2027.
-     «202» — на всю ширину левой части (шрифт 4×6), «7» — в правой части (6×6). */
-  const FONT = {
-    '2':['####','...#','####','#...','#...','####'],
-    '0':['####','#..#','#..#','#..#','#..#','####'],
-    '7':['######','....##','...##.','..##..','.##...','.##...']
-  };
+  /* «2027» из окон верхних этажей. Окна как на фото: у каждой створки узкая фрамуга сверху и высокое стекло под ней,
+     так что на два этажа выходит 4 ряда света (фрамуги и стёкла). Сначала горят все, потом лишние гаснут по одному —
+     остаётся «202» во всю ширину левой части и «7» в правой. */
   const CELLS = [];
   let digGlow = '';
-  function upPane(x, y, w, h, row0, col, side){
-    add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oGlass)"/>`);
-    const mh = 0.6, ch = (h - 2*mh)/3;
-    for (let s=0;s<3;s++){
-      const row = row0 + s, cy = y + s*(ch+mh), k = CELLS.length;
-      const dig = side === 'R' ? FONT['7'][row][col] === '#' : FONT['202'[Math.floor(col/4)]][row][col%4] === '#';
-      CELLS.push({ k, x: x + w/2, y: cy + ch/2, dig });
-      const geo = `x="${f2(x)}" y="${f2(cy)}" width="${f2(w)}" height="${f2(ch)}"`;
-      const cell = `<rect class="lit cell c${k}" ${geo} fill="url(#oLit)"/>`;
-      add(cell); night.push(cell);
-      if (dig) digGlow += `<rect ${geo}/>`;
-    }
-    add(`<rect x="${x}" y="${f2(y+ch)}" width="${w}" height="${mh}" fill="#2b3036"/><rect x="${x}" y="${f2(y+2*ch+mh)}" width="${w}" height="${mh}" fill="#2b3036"/>`);
-    add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".16"/>`);
+  const FR = '#27303a';                 // тёмные рамы
+  function cell(x, y, w, h, dig){
+    const k = CELLS.length;
+    CELLS.push({ k, x: x + w/2, y: y + h/2, dig });
+    const geo = `x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}"`;
+    add(`<rect ${geo} fill="url(#oGlass)"/>`);
+    const c = `<rect class="lit cell c${k}" ${geo} fill="url(#oLit)"/>`;
+    add(c); night.push(c);
+    add(`<rect x="${f2(x)}" y="${f2(y)}" width="${f2(Math.max(.7, w*.28))}" height="${f2(h)}" fill="#fff" opacity=".16"/>`);
+    if (dig) digGlow += `<rect ${geo}/>`;
   }
 
   /* ---------- корпус ---------- */
-  add(`<rect x="112" y="18" width="78" height="12" rx="2" fill="url(#oRoof)"/>`);
+  // надстройка на крыше, как на фото: светлый металл с вертикальными рёбрами и тёмной кромкой
+  add(`<path d="M110 28 L111.5 17.5 L191 15.8 L192.5 28Z" fill="url(#oRoof)"/>`);
+  { let ribs = ''; for (let x=114; x<190; x+=2.6) ribs += `M${f2(x)} ${f2(17.5 - (x-111.5)*0.0214)} V28 `; add(`<path d="${ribs}" stroke="#8d959d" stroke-width=".5" opacity=".7"/>`); }
+  add(`<path d="M111.5 17.5 L191 15.8" stroke="#5d646b" stroke-width="1.1" stroke-linecap="round"/>`);
   add(`<rect x="22" y="28" width="258" height="136" fill="url(#oWall)"/>`);
   add(`<rect x="244" y="28" width="36" height="136" fill="url(#oWallSide)"/>`);
   add(`<rect x="21" y="26.5" width="260" height="2.2" fill="#5d646b"/>`);           // тёмный парапет по верху
 
-  /* две ленты окон в оранжевой рамке (левая часть): три группы по 4 окна, строго друг под другом */
-  function band(y, h, pattern, lv){
-    const x0 = 26, W = 184;
-    add(`<rect x="${x0}" y="${y}" width="${W}" height="${h}" fill="#dde1e5"/>`);
-    add(`<rect x="${x0+0.8}" y="${y+0.8}" width="${W-1.6}" height="${h-1.6}" fill="none" stroke="url(#oOrange)" stroke-width="1.6"/>`);
-    const items = pattern.map(p => p[0]==='W' ? {t:'W', n:+p.slice(1)} : {t:p});
-    const N = items.reduce((s,i)=>s+(i.n||0),0), S = items.filter(i=>!i.n).length, G = items.filter(i=>i.n).length;
-    const gap = 1.6, sw = 7.5, inner = W - 6;
-    const pw = (inner - S*sw - (items.length-1)*gap - G*1.2 - N*1.0) / N;
-    let x = x0 + 3, col = 0; const wy = y + 3, wh = h - 6;
-    for (const it of items){
-      if (it.t==='W'){
-        const gw = it.n*pw + it.n*1.0 + 1.2;
-        add(`<rect x="${x}" y="${wy}" width="${gw}" height="${wh}" fill="#2b3036"/>`);
-        let px = x + 1.1;
-        for (let i=0;i<it.n;i++){ upPane(px, wy+1.1, pw, wh-2.2, lv*3, col++, 'L'); px += pw + 1.0; }
-        x += gw + gap;
-      } else {
-        add(`<rect x="${x}" y="${wy}" width="${sw}" height="${wh}" fill="${it.t==='O'?'url(#oOrange)':'url(#oPanel)'}"/>`);
-        x += sw + gap;
-      }
+  /* две ленты окон в оранжевой рамке (левая часть), как на фото: 5 групп по 5 мест (последняя — 3),
+     между группами белые пилястры; внутри групп — окна и глухие тёмные / оранжевые вставки */
+  const BX = 26, BW = 184, PIL = 2.4, NSL = 23;
+  const SLOT = (BW - 5.6 - 4*PIL) / NSL;
+  const slotX = i => BX + 2.8 + i*SLOT + Math.floor(i/5)*PIL;      // пилястры после 5, 10, 15, 20-го места
+  // «202» по группам окон: «2» — 1-я группа, «0» — 3-я (тёмная вставка в её центре — середина нуля), «2» — 5-я;
+  // 2-я и 4-я группы гаснут целиком и разделяют цифры. Строки: [фрамуги, стёкла] верхней и нижней ленты
+  const ROWS = [
+    ['#####.....##.##.....###', '...##.....#...#.......#'],
+    ['#####.....#...#.....###', '##........##.##.....#..']
+  ];
+  function band(y, h, panels, lv){
+    add(`<rect x="${BX}" y="${y}" width="${BW}" height="${h}" fill="#dde1e5"/>`);
+    add(`<rect x="${BX}" y="${y}" width="${BW}" height="2.2" fill="url(#oOrange)"/><rect x="${BX}" y="${f2(y+h-2.2)}" width="${BW}" height="2.2" fill="#e8631a"/>`);
+    add(`<rect x="${BX}" y="${y}" width="2.4" height="${h}" fill="url(#oOrange)"/><rect x="${f2(BX+BW-2.4)}" y="${y}" width="2.4" height="${h}" fill="url(#oOrange)"/>`);
+    for (let g=1; g<=4; g++){
+      const px = slotX(g*5) - PIL;
+      add(`<rect x="${f2(px)}" y="${f2(y+1.2)}" width="${PIL}" height="${f2(h-2.4)}" fill="#f4f6f8"/><rect x="${f2(px+PIL-.5)}" y="${f2(y+1.2)}" width=".5" height="${f2(h-2.4)}" fill="#c3c9cf"/>`);
+    }
+    const wy = y + 2.6, wh = h - 5.2, fr = .55, tb = .6;
+    const gh = wh - 2*fr - tb, th = gh*0.26, mh = gh - th;
+    for (let i=0; i<NSL; i++){
+      const x = slotX(i), pn = panels[i];
+      if (pn){ add(`<rect x="${f2(x)}" y="${f2(wy)}" width="${f2(SLOT)}" height="${f2(wh)}" fill="${pn==='O'?'url(#oOrange)':'url(#oPanel)'}"/>`); continue; }
+      add(`<rect x="${f2(x)}" y="${f2(wy)}" width="${f2(SLOT)}" height="${f2(wh)}" fill="${FR}"/>`);
+      cell(x+fr, wy+fr, SLOT-2*fr, th, ROWS[lv][0][i] === '#');
+      cell(x+fr, wy+fr+th+tb, SLOT-2*fr, mh, ROWS[lv][1][i] === '#');
     }
   }
-  band(62, 21, ['W4','D','W4','O','W4'], 0);
-  band(86, 22, ['W4','O','W4','D','W4'], 1);
+  band(62, 21, {12:'D', 17:'O'}, 0);
+  band(86, 22, {7:'D', 12:'O', 17:'D'}, 1);
 
-  /* правая часть: окно | оранжевая вставка | окно — окно; каждая половинка окна — столбец «7» */
-  function win(x,y,w,h,lv,c0){
-    add(`<rect x="${x-1.4}" y="${y-1.4}" width="${w+2.8}" height="${h+2.8}" rx=".6" fill="#2b3036"/>`);
-    upPane(x, y, w/2-0.5, h, lv*3, c0, 'R'); upPane(x+w/2+0.5, y, w/2-0.5, h, lv*3, c0+1, 'R');
-    add(`<rect x="${x+w/2-0.5}" y="${y}" width="1" height="${h}" fill="#2b3036"/>`);
+  /* правая часть: по три окна на этаже, у каждого фрамуга во всю ширину и две створки под ней;
+     оранжевая вставка вверху — между 1-м и 2-м окном, внизу — между 2-м и 3-м. Из них «7». */
+  const R7 = [['###', '....##'], ['.#.', '.##...']];
+  const WX = [219, 239.5, 260];
+  function win(x, y, w, h, lv, wi){
+    add(`<rect x="${f2(x-1.9)}" y="${f2(y-1.9)}" width="${f2(w+3.8)}" height="${f2(h+3.8)}" fill="#f7f9fb"/>`);
+    add(`<rect x="${f2(x-1.9)}" y="${f2(y+h+1.2)}" width="${f2(w+3.8)}" height=".7" fill="#b9c0c7"/>`);
+    add(`<rect x="${f2(x-1.2)}" y="${f2(y-1.2)}" width="${f2(w+2.4)}" height="${f2(h+2.4)}" fill="${FR}"/>`);
+    const th = h*0.27, tb = .7, mh = h - th - tb, pw = (w - .8)/2;
+    cell(x, y, w, th, R7[lv][0][wi] === '#');
+    cell(x, y+th+tb, pw, mh, R7[lv][1][wi*2] === '#');
+    cell(x+pw+.8, y+th+tb, pw, mh, R7[lv][1][wi*2+1] === '#');
   }
-  [63.5,88].forEach((y,lv)=>{ win(219,y,12,16,lv,0); add(`<rect x="233" y="${y-1.4}" width="6" height="18.8" fill="url(#oOrange)"/>`); win(241,y,12,16,lv,2); win(260,y,12,16,lv,4); });
+  [63.5, 88].forEach((y, lv) => {
+    WX.forEach((x, wi) => win(x, y, 12, 16, lv, wi));
+    const ox = WX[lv] + 13.2;
+    add(`<rect x="${f2(ox)}" y="${f2(y-1.9)}" width="${f2(WX[lv+1] - 1.2 - ox)}" height="19.8" fill="url(#oOrange)"/>`);
+  });
 
   /* ---------- снег на карнизах окон ---------- */
   function ledge(x0, x1, y){
@@ -136,7 +147,8 @@
     add(`<path d="${d}" fill="url(#oSnow)"/>`);
   }
   ledge(25, 211, 62.4); ledge(25, 211, 86.4);
-  [62.3, 86.8].forEach(y => { ledge(217.2, 254.8, y); ledge(258.2, 273.8, y); });
+  ledge(216.6, 253.6, 61.6); ledge(257.6, 274.4, 61.6);   // над окнами правой части (верх: окно+вставка+окно | окно)
+  ledge(216.6, 233.4, 86.1); ledge(237.1, 274.4, 86.1);   // низ: окно | окно+вставка+окно
 
   /* когда погаснет последнее лишнее окошко, цифры 2027 мягко засветятся ярче */
   const DGLOW = `<g class="dglow" fill="#ffb347" filter="url(#oGlowC)">${digGlow}</g>`;
@@ -144,8 +156,10 @@
   css.push(`
   .office .cell.off{animation:cellOff 1.4s ease-out forwards}
   @keyframes cellOff{0%{opacity:1}12%{opacity:.2}24%{opacity:.95}40%{opacity:.12}55%{opacity:.55}100%{opacity:0}}
-  .office .dglow{opacity:0;transition:opacity 2.5s ease}
-  .office svg.clock .dglow{opacity:.6}`);
+  .office .cell.on{animation:cellOn 1s ease-out}
+  @keyframes cellOn{0%{opacity:0}18%{opacity:.75}32%{opacity:.15}55%{opacity:1}70%{opacity:.55}100%{opacity:1}}
+  .office .dglow{opacity:0;transition:opacity 1.5s ease}
+  .office svg.clock .dglow{opacity:.75}`);
 
   /* ---------- первый этаж (серый на всю ширину) ---------- */
   add(`<rect x="22" y="110" width="258" height="54" fill="url(#oGround)"/>`);
@@ -155,7 +169,7 @@
   for (let i=73;i<95;i+=3.2) add(`<rect x="${i}" y="121" width=".8" height="43" fill="#262a2f" opacity=".55"/>`);
   add(`<rect x="82.1" y="121" width=".8" height="43" fill="#1d2125"/>`);
   // дверь
-  add(`<rect x="115" y="127" width="15" height="37" rx=".8" fill="#2b3036"/>`); pane(117,129,11,33);
+  add(`<rect x="115" y="127" width="15" height="37" rx=".8" fill="#2b3036"/>`); pane(117,129,11,33,true);   // горит ровно, без мигания
   // витрины (тут вечеринка силуэтов)
   const shopPanes = [];
   [[143,25],[192,24]].forEach(([x,w])=>{ add(`<rect x="${x}" y="117" width="${w}" height="47" fill="#2b3036"/>`); const pw=(w-4.5)/2; pane(x+1.5,119,pw,45,true); pane(x+3+pw,119,pw,45,true); shopPanes.push([x+1.5,119,pw,45],[x+3+pw,119,pw,45]); });
@@ -676,30 +690,37 @@
   const fbHost = document.getElementById('fbHost');
   if (fbHost) fbHost.innerHTML = `<svg viewBox="-20 -38 250 56" aria-hidden="true">${sleighInner('f')}</svg>`;
 
-  /* окна гаснут по одному в разных местах равномерно за всю песню; к её концу горит только 2027 */
+  /* «2027» по кругу: за 20 с лишние окошки гаснут по одному в разных местах, цифры держатся
+     и мягко светятся, затем свет так же по одному включается обратно — и всё сначала */
   const svgEl = host.querySelector('svg'), sceneEl = host.closest('.scene');
   let ls = 2027; const lr = () => { ls = (ls*9301+49297)%233280; return ls/233280; };
-  const pool = CELLS.filter(c => !c.dig).map(c => [lr(), c]).sort((p,q) => p[0]-q[0]).map(p => p[1]);
-  const order = [];
-  while (pool.length){
-    // следующее окошко — подальше от двух предыдущих, чтобы гасли «в разных местах»
-    const far = c => order.slice(-2).every(o => Math.hypot(o.x-c.x, (o.y-c.y)*2) > 45);
-    let i = pool.findIndex(far); if (i < 0) i = 0;
-    order.push(pool.splice(i,1)[0]);
+  const SPARE = CELLS.filter(c => !c.dig);
+  function makeOrder(){
+    const pool = SPARE.map(c => [lr(), c]).sort((p,q) => p[0]-q[0]).map(p => p[1]);
+    const order = [];
+    while (pool.length){
+      // следующее окошко — подальше от двух предыдущих
+      const far = c => order.slice(-2).every(o => Math.hypot(o.x-c.x, (o.y-c.y)*2) > 45);
+      let i = pool.findIndex(far); if (i < 0) i = 0;
+      order.push(pool.splice(i,1)[0]);
+    }
+    return order;
   }
-  function runLights(){
-    const audio = document.getElementById('music');
-    const D = audio && isFinite(audio.duration) && audio.duration > 30 ? audio.duration : 131;
-    const opened = window.cardOpenedAt || (performance.now() - 4600);
-    const S0 = 7, S1 = D - 5, step = (S1 - S0) / (order.length - 1);
-    const times = order.map((c,i) => S0 + i*step + (i && i < order.length-1 ? (lr()-0.5)*step*0.5 : 0));
-    let n = 0, timer = 0;
-    const tick = () => {
-      const st = (performance.now() - opened) / 1000;
-      while (n < order.length && st >= times[n]){ svgEl.querySelectorAll('.c'+order[n].k).forEach(e => e.classList.add('off')); n++; }
-      if (n >= order.length){ svgEl.classList.add('clock'); clearInterval(timer); }
-    };
-    timer = setInterval(tick, 250); tick();
+  const T_OFF = 20, T_HOLD = 5, T_ON = 10, T_LIT = 3, T_START = 2.5;
+  const wait = sec => new Promise(r => setTimeout(r, sec*1000));
+  const setCell = (c, off) => svgEl.querySelectorAll('.c'+c.k).forEach(e => { e.classList.toggle('off', off); e.classList.toggle('on', !off); });
+  async function phase(off, T){
+    const order = makeOrder(), step = T / order.length;
+    for (const c of order){ setCell(c, off); await wait(step*(0.75 + lr()*0.5)); }
+  }
+  async function runLights(){
+    await wait(T_START);
+    for (;;){
+      await phase(true, T_OFF);
+      svgEl.classList.add('clock'); await wait(T_HOLD); svgEl.classList.remove('clock');
+      await phase(false, T_ON);
+      await wait(T_LIT);
+    }
   }
   if (sceneEl){
     if (sceneEl.classList.contains('on')) runLights();
