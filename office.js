@@ -21,6 +21,10 @@
     <linearGradient id="oTree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa35d"/><stop offset="1" stop-color="#145a2e"/></linearGradient>
     <linearGradient id="oDeer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a45"/><stop offset="1" stop-color="#7a4b22"/></linearGradient>
     <linearGradient id="oSleigh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#c94a00"/></linearGradient>
+    <linearGradient id="oGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd45a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient>
+    <linearGradient id="oBrick" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2531a"/><stop offset=".5" stop-color="#e8743a"/><stop offset="1" stop-color="#a8430f"/></linearGradient>
+    <linearGradient id="oFlag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset=".55" stop-color="#ff7a1a"/><stop offset="1" stop-color="#e05a00"/></linearGradient>
+    <filter id="oGlow" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter>
     <radialGradient id="oSnowman" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e4f2"/></radialGradient>
   </defs>`);
 
@@ -74,9 +78,11 @@
     const x = 172 + i*7.5;
     add(`<line x1="${x}" y1="128" x2="${x+3}" y2="112" stroke="#d8dde2" stroke-width="1"/>`);
     const fx = x+3, fy = 112, w = 6, h = 4.5;
+    add(`<g class="wave" style="animation-delay:${(-i*0.37).toFixed(2)}s">`);
     if (f[3]==='v') add(`<rect x="${fx}" y="${fy}" width="2" height="${h}" fill="${f[0]}"/><rect x="${fx+2}" y="${fy}" width="2" height="${h}" fill="${f[1]}"/><rect x="${fx+4}" y="${fy}" width="2" height="${h}" fill="${f[2]}"/>`);
     else if (f[3]==='h') add(`<rect x="${fx}" y="${fy}" width="${w}" height="1.5" fill="${f[0]}"/><rect x="${fx}" y="${fy+1.5}" width="${w}" height="1.5" fill="${f[1]}"/><rect x="${fx}" y="${fy+3}" width="${w}" height="1.5" fill="${f[2]}"/>`);
     else add(`<rect x="${fx}" y="${fy}" width="${w}" height="2.25" fill="${f[0]}"/><rect x="${fx}" y="${fy+2.25}" width="${w}" height="2.25" fill="${f[1]}"/>`);
+    add(`</g>`);
   });
   // правая часть первого этажа
   [214,236,258].forEach(x=>{ add(`<rect x="${x}" y="116" width="19" height="48" fill="#2f353b"/>`); pane(x+2,118,15,46); });
@@ -84,6 +90,14 @@
   /* ---------- вывеска по центру здания ---------- */
   const bx = 22, bw = 258, sw = 150, sh = sw*70/480;
   add(`<image href="sign.png" x="${bx + (bw-sw)/2}" y="33" width="${sw}" height="${sh.toFixed(1)}"/>`);
+
+  /* ---------- дымоход с паром ---------- */
+  add(`<rect x="232" y="2" width="14" height="24" fill="url(#oBrick)"/>`);
+  for (let y=6; y<26; y+=5) add(`<rect x="232" y="${y}" width="14" height=".7" fill="#7a2e08" opacity=".45"/>`);
+  for (let y=3.5, k=0; y<26; y+=5, k++) add(`<rect x="${k%2?236:240}" y="${y}" width=".7" height="2.5" fill="#7a2e08" opacity=".45"/><rect x="${k%2?242:234}" y="${y+2.5}" width=".7" height="2.5" fill="#7a2e08" opacity=".45"/>`);
+  add(`<rect x="230" y="0" width="18" height="4" rx="1" fill="#8f3a0e"/>`);
+  add(`<path d="M229 1 Q233 -3.5 239 -1.5 Q245 -4 249.5 1 Q248 3 239 2.4 Q231 3 229 1Z" fill="url(#oSnow)"/>`);
+  for (let i=0;i<5;i++) add(`<circle class="steam" style="animation-delay:${(-i*0.9).toFixed(1)}s" cx="239" cy="-2" r="3.2" fill="#ffffff"/>`);
 
   /* ---------- снег на крыше ---------- */
   add(`<rect x="108" y="13" width="86" height="7" rx="3.5" fill="url(#oSnow)"/>`);
@@ -124,20 +138,32 @@
     <circle cx="-1.8" cy="137" r=".8" fill="#222"/><circle cx="1.8" cy="137" r=".8" fill="#222"/><path d="M0 139 l5 1 -5 1z" fill="#ff8c1a"/>
     <path d="M-5.5 143 Q0 146 5.5 143 L5.5 145.5 Q0 148.5 -5.5 145.5Z" fill="#ff7a1a"/><rect x="2.5" y="144" width="2.5" height="7" rx="1" fill="#e05a00"/>
     <circle cx="0" cy="148" r=".9" fill="#333"/><circle cx="0" cy="152" r=".9" fill="#333"/>
+    <path d="M-6 147 L-13 152 M-10.5 150 L-12 153.5" stroke="#6b4226" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <g class="arm"><path d="M6 146 L13 139 M11 141 L14.5 141.5 M11.6 140.4 L11.8 137" stroke="#6b4226" stroke-width="1.1" stroke-linecap="round" fill="none"/></g>
   </g>`);
 
   /* ---------- ёлки ---------- */
   function tree(cx, by, s){
-    add(`<g transform="translate(${cx} ${by}) scale(${s})">
+    add(`<g transform="translate(${cx} ${by}) scale(${s})"><g class="sway" style="animation-delay:${(-cx/40).toFixed(1)}s">
       <rect x="-2" y="-6" width="4" height="7" fill="#6b4226"/>
       <path d="M0 -44 L13 -24 L7 -24 L17 -10 L9 -10 L20 -4 L-20 -4 L-9 -10 L-17 -10 L-7 -24 L-13 -24Z" fill="url(#oTree)"/>
       <path d="M0 -44 L-13 -24 L-7 -24 L-17 -10 L-9 -10 L-20 -4 L0 -4Z" fill="#000" opacity=".12"/>
       <path class="tstar" d="M0 -51 l2 4.2 4.6 .5 -3.4 3.1 1 4.5 -4.2 -2.3 -4.2 2.3 1 -4.5 -3.4 -3.1 4.6 -.5z" fill="#f6c94c"/>
       ${[[-4,-30],[5,-27],[-8,-17],[3,-15],[10,-13],[-13,-7],[-2,-8],[12,-6],[0,-36]].map(([x,y],i)=>`<g class="bulb b${i%3}"><circle cx="${x}" cy="${y}" r="2.6" fill="${cols[i%cols.length]}" opacity=".35"/><circle cx="${x}" cy="${y}" r="1.3" fill="${cols[i%cols.length]}"/></g>`).join('')}
-    </g>`);
+    </g></g>`);
   }
   tree(12, 168, 1); tree(289, 168, 1.05);
 
+
+  /* ---------- светящиеся цифры 2027 над центром здания ---------- */
+  add(`<g class="y2027" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="26" text-anchor="middle" letter-spacing="1">
+    <text class="glow" x="151" y="12" fill="#ffb347" filter="url(#oGlow)">2027</text>
+    <text x="151" y="12" fill="url(#oGold)" stroke="#fff3c4" stroke-width=".5">2027</text>
+  </g>`);
+  [[118,-12,1],[186,-14,.8],[124,6,.6],[181,4,.7],[151,-19,.55]].forEach(([x,y,k],i)=>add(`<path class="spark" style="animation-delay:${(-i*0.45).toFixed(2)}s" transform="translate(${x} ${y}) scale(${k})" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="#fff3c4"/>`));
+
+  /* ---------- падающая звезда ---------- */
+  add(`<g class="shoot"><path d="M0 0 L26 -9" stroke="#ffe08a" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><circle r="1.6" fill="#fff"/></g>`);
 
   /* ---------- Дед Мороз с оленями пролетает над зданием ---------- */
   function deer(x, nose){
@@ -173,7 +199,20 @@
       <path d="M-10 5 Q-13 5 -12 2" stroke="#f6c94c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       <path d="M2 2 L1 5 M18 2 L19 5" stroke="#f6c94c" stroke-width="1"/>
     </g>
-    <g class="trail"><circle cx="92" cy="2" r="1.2" fill="#ffe08a"/><circle cx="100" cy="-1" r=".9" fill="#ffe08a" opacity=".7"/><circle cx="108" cy="3" r=".8" fill="#fff" opacity=".6"/><circle cx="116" cy="0" r=".6" fill="#ffe08a" opacity=".4"/></g>
+    <!-- транспарант «Pracuj z nami!» -->
+    <path d="M86 -7 Q95 -4 104 -11" stroke="#f6c94c" stroke-width=".7" fill="none"/>
+    <path d="M86 -7 Q95 0 104 8" stroke="#f6c94c" stroke-width=".7" fill="none"/>
+    <rect x="103.2" y="-13" width="1.6" height="23" rx=".8" fill="#f6c94c"/>
+    <g class="banner">
+      <path fill="url(#oFlag)" stroke="#fff" stroke-opacity=".5" stroke-width=".4" d="M104 -12 Q130 -16 156 -12 T208 -12 L200 -1.5 L208 9 Q182 13 156 9 T104 9Z">
+        <animate attributeName="d" dur="1.4s" repeatCount="indefinite" values="M104 -12 Q130 -16 156 -12 T208 -12 L200 -1.5 L208 9 Q182 13 156 9 T104 9Z;M104 -12 Q130 -8 156 -12 T208 -12 L200 -1.5 L208 9 Q182 5 156 9 T104 9Z;M104 -12 Q130 -16 156 -12 T208 -12 L200 -1.5 L208 9 Q182 13 156 9 T104 9Z"/>
+      </path>
+      <path d="M104 -12 Q130 -16 156 -12 T208 -12" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none">
+        <animate attributeName="d" dur="1.4s" repeatCount="indefinite" values="M104 -12 Q130 -16 156 -12 T208 -12;M104 -12 Q130 -8 156 -12 T208 -12;M104 -12 Q130 -16 156 -12 T208 -12"/>
+      </path>
+      <image href="banner_text.png" x="124" y="-10.6" width="64" height="18.1"/>
+    </g>
+    <g class="trail"><circle cx="214" cy="2" r="1.2" fill="#ffe08a"/><circle cx="222" cy="-1" r=".9" fill="#ffe08a" opacity=".7"/><circle cx="230" cy="3" r=".8" fill="#fff" opacity=".6"/><circle cx="238" cy="0" r=".6" fill="#ffe08a" opacity=".4"/></g>
   </g></g>`);
 
   host.innerHTML = `<svg viewBox="0 -42 300 222" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie">${out.join('')}</svg>`;

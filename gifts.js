@@ -19,7 +19,7 @@
     const fill = col==='stripes' ? 'url(#g_stripes)' : `url(#g_${col})`;
     const lidFill = col==='stripes' ? 'url(#g_orange)' : `url(#g_${col})`;
     const r = RIB[rib], rw = Math.max(5, w*0.15), cx = x + w/2;
-    let s = '';
+    let s = `<g class="gift" style="animation-delay:${(-(x*7%53)/10).toFixed(1)}s">`;
     s += `<rect x="${x}" y="${top+lid}" width="${w}" height="${h-lid}" fill="${fill}"/>`;
     s += `<rect x="${x}" y="${top+lid}" width="${w}" height="${h-lid}" fill="url(#g_shade)"/>`;
     s += `<rect x="${cx-rw/2}" y="${top+lid}" width="${rw}" height="${h-lid}" fill="${r}"/>`;
@@ -35,7 +35,7 @@
         <path d="M-2 1 L-9 12 L-5 12 L0 4Z M2 1 L9 12 L5 12 L0 4Z" fill="${r}"/>
         <circle cx="0" cy="0" r="3.6" fill="${r}" stroke="#000" stroke-opacity=".15"/></g>`;
     }
-    return s;
+    return s + '</g>';
   }
 
   const B = 116;
