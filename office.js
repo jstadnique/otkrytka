@@ -14,9 +14,13 @@
     <linearGradient id="oWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e6ea"/><stop offset="1" stop-color="#c9cfd5"/></linearGradient>
     <linearGradient id="oWallSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#8f99a4" stop-opacity=".45"/></linearGradient>
     <linearGradient id="oGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3a9b0"/><stop offset="1" stop-color="#858c94"/></linearGradient>
-    <filter id="oGlowS" x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="2.2"/></filter>
     <filter id="oGlowC" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
-    <linearGradient id="oTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".22" stop-color="#ffc061" stop-opacity=".9"/><stop offset=".6" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></linearGradient>
+    <filter id="oNight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2 0 0 0 .02  0 .24 0 0 .03  0 0 .34 0 .07  0 0 0 1 0"/></filter>
+    <filter id="oNightS" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".45 0 0 0 .02  0 .48 0 0 .03  0 0 .58 0 .08  0 0 0 1 0"/></filter>
+    <radialGradient id="oSpill"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".25"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <radialGradient id="oSpillW"><stop offset="0" stop-color="#fff6e0" stop-opacity=".55"/><stop offset=".5" stop-color="#fff0d0" stop-opacity=".2"/><stop offset="1" stop-color="#fff0d0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="oNose"><stop offset="0" stop-color="#ff6a6a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff2e2e" stop-opacity=".45"/><stop offset="1" stop-color="#ff2e2e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="oSnowN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#384569"/><stop offset="1" stop-color="#314066"/></linearGradient>
     <linearGradient id="oClock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffd36b"/></linearGradient>
     <linearGradient id="oFlagShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#000" stop-opacity=".13"/><stop offset=".8" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
     <linearGradient id="oOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#e8631a"/></linearGradient>
@@ -38,13 +42,19 @@
     <radialGradient id="oSnowman" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e4f2"/></radialGradient>
   </defs>`);
 
+  /* «выключенный свет»: всё здание (.base) затемняется фильтром, а поверх него слой .night
+     повторяет только то, что светится само — окна, часы, силуэты, вывеску, гирлянды, 2027 */
+  add('<g class="base">');
+  const night = [];
+
   /* ---------- окна ---------- */
   const upperPanes = [];   // стёкла верхних этажей: [x, y, w, h, уровень] — из них складываются «часы» 2027
   function pane(x,y,w,h,force,up){
     add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oGlass)"/>`);
     let lit = rnd() < 0.72, flick = rnd() < 0.18;
     if (force){ lit = true; flick = false; }
-    add(`<rect class="lit${flick?' flick':''}${up?' up':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`);
+    const litR = `<rect class="lit${flick?' flick':''}${up?' up':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`;
+    add(litR); if (lit) night.push(litR);
     add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".18"/>`);
   }
 
@@ -121,7 +131,8 @@
     });
     glows += `<g class="dglow" style="transition-delay:${t0.toFixed(2)}s">${g}</g>`;
   });
-  add(`<g fill="#ffb347" filter="url(#oGlowC)">${glows}</g>${cells}`);
+  const CLOCK = `<g fill="#ffb347" filter="url(#oGlowC)">${glows}</g>${cells}`;
+  add(CLOCK); night.push(CLOCK);
   css.push(`
   .office .up{transition:opacity 1.2s ease}
   .office svg.clock .up{animation:none!important;opacity:.06}
@@ -160,11 +171,28 @@
       case 'pl': return r(0,h/2,'#ffffff') + r(h/2,h/2,'#dc143c');
     }
   }
+  // флаги стоят с промежутками; ткань идёт плавной волной (полосы со сдвигом фазы), древко слегка покачивается
+  const FW = 14, FH = 9.4, NF = 8, FSW = FW/NF, FT = 1.9;
+  let fdefs = '';
+  for (let k=0;k<NF;k++) fdefs += `<clipPath id="fsc${k}"><rect x="${(k*FSW-0.05).toFixed(2)}" y="-6" width="${(FSW+0.1).toFixed(2)}" height="${FH+12}"/></clipPath>`;
   ['in','mx','co','ua','pl'].forEach((code, i) => {
-    const x = 213 + i*12, tx = x + 3.2, ty = 105, FW = 14, FH = 9.4;
-    add(`<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/><circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`);
-    add(`<g class="wave" style="animation-delay:${(-i*0.37).toFixed(2)}s">${flagArt(code, tx, ty+0.2, FW, FH)}<rect x="${tx}" y="${ty+0.2}" width="${FW}" height="${FH}" fill="url(#oFlagShade)"/><rect x="${tx}" y="${ty+0.2}" width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".25"/></g>`);
+    const x = 166 + i*22.5, tx = x + 3.2, ty = 105;
+    fdefs += `<g id="fa${i}">${flagArt(code, 0, 0, FW, FH)}<rect width="${FW}" height="${FH}" fill="url(#oFlagShade)"/><rect width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".25"/></g>`;
+    let st = '';
+    for (let k=0;k<NF;k++){
+      const a = (0.1 + 1.1*k/(NF-1)).toFixed(2), d = -(FT*0.9)*(1-k/NF) - i*0.47;
+      st += `<g class="fw" style="--a:${a};animation-delay:${d.toFixed(2)}s"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="animation-delay:${(d-FT/4).toFixed(2)}s" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
+    }
+    add(`<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/>`);
+    add(`<g transform="translate(${tx} ${ty+0.2})"><g class="fsway" style="animation-delay:${(-i*0.9).toFixed(1)}s">${st}</g></g>`);
+    add(`<circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`);
   });
+  add(`<defs>${fdefs}</defs>`);
+  css.push(`
+  .office .fw{animation:fwave ${FT}s ease-in-out infinite}
+  .office .fsh{animation:fshade ${FT}s ease-in-out infinite}
+  .office .fsway{animation:fsway 3.8s ease-in-out infinite}
+  @keyframes fsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2.5deg)}}`);
 
   /* ---------- сцена-отсылка к «Один дома»: силуэты за большими окнами первого этажа ----------
      • картонный баскетболист с рукой на поясе ездит на игрушечном поезде вдоль окон
@@ -174,12 +202,13 @@
   const SA = `fill="${SIL}" stroke="${SIL}" stroke-width=".35" stroke-linejoin="round"`;
   const clipRects = [...shopPanes, ...rightPanes].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
   add(`<clipPath id="cpParty">${clipRects}</clipPath>`);
-  const PER = 1.4;
+  const PER = 1.8;
   const SPL = `calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${PER}s" repeatCount="indefinite"`;
   const rotA = (a0,a1,cx,cy) => `<animateTransform attributeName="transform" type="rotate" values="${a0} ${cx} ${cy};${a1} ${cx} ${cy};${a0} ${cx} ${cy}" ${SPL}/>`;
   const rotP = ([px,py],[cx,cy],deg) => { const r = deg*Math.PI/180, dx = px-cx, dy = py-cy; return [cx + dx*Math.cos(r) - dy*Math.sin(r), cy + dx*Math.sin(r) + dy*Math.cos(r)]; };
   const toW = ([px,py], X, s, m) => [X + m*s*px, 164 + s*py];
   const f2 = v => v.toFixed(2);
+  const an = (attr, a, b) => `<animate attributeName="${attr}" values="${f2(a)};${f2(b)};${f2(a)}" ${SPL}/>`;
 
   // манекен: вид спереди + профиль; их сжатие и разворот дают иллюзию вращения на 360°
   const MAN_FRONT = `
@@ -226,10 +255,21 @@
     <rect x="-8.5" y="0" width="17" height="3" rx=".6"/>
     <rect x="-9.2" y="-.7" width="18.4" height=".9"/>
     <circle cx="-5.5" cy="3.8" r="1.4"/><circle cx="0" cy="3.8" r="1.4"/><circle cx="5.5" cy="3.8" r="1.4"/>`;
-  const TRAIN = `<g ${SA}><animateTransform attributeName="transform" type="translate" values="161 158.6;229 158.6;161 158.6" keyTimes="0;.5;1" calcMode="spline" keySplines=".5 0 .5 1;.5 0 .5 1" dur="9s" repeatCount="indefinite"/>${BALLER}</g>`;
+  // поезд медленно ездит по кругу в глубине витрин: спереди фигура смотрит на зрителя, на поворотах
+  // видна ребром, сзади — обратной стороной, меньше и за спинами сидящих (две копии меняются, когда он ребром)
+  const LOOP = 16, NSMP = 36, tv = [], sv = [];
+  for (let j=0;j<=NSMP;j++){
+    const th = 2*Math.PI*j/NSMP, ds = 0.9 + 0.1*Math.sin(th);
+    tv.push(`${f2(195 - 34*Math.cos(th))} ${f2(158.6 + 1.6*Math.sin(th))}`);
+    sv.push(`${f2(Math.sin(th)*ds)} ${f2(ds)}`);
+  }
+  const loopG = `<g><animateTransform attributeName="transform" type="translate" values="${tv.join(';')}" dur="${LOOP}s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="scale" values="${sv.join(';')}" dur="${LOOP}s" repeatCount="indefinite"/>${BALLER}</g></g>`;
+  const seen = v => `<animate attributeName="opacity" values="${v}" keyTimes="0;.5" calcMode="discrete" dur="${LOOP}s" repeatCount="indefinite"/>`;
+  const TRAIN_BACK = `<g opacity="0">${seen('0;1')}<g ${SA} opacity=".82">${loopG}</g></g>`;
+  const TRAIN_FRONT = `<g>${seen('1;0')}<g ${SA}>${loopG}</g></g>`;
 
   // двое за столом (вид сбоку); руки поднимаются, когда мальчик тянет верёвки
-  function seated(X, m, woman){
+  function seated(X, m, woman, inv){
     const s = 1.05, S0 = [-0.2,-22.6], H = [5.2,-23.2], A1 = -45;
     const hair = woman
       ? `<path d="M-2.5 -25.6 Q-3.3 -29.9 .2 -29.7 Q2.9 -29.6 2.9 -27.4 Q1.6 -28.3 .2 -28.2 Q-1.2 -27.9 -1.5 -25.3 Q-1.6 -23.5 -2.7 -23.3 Q-3.1 -24.4 -2.5 -25.6Z"/><circle cx="-2.9" cy="-28.6" r="1.25"/>`
@@ -240,47 +280,62 @@
       <path d="M-2.6 -14.4 L5.4 -14.4 Q6.4 -14.2 6.4 -13 L6.6 -1.8 L8.6 -1.4 Q9 -.6 8.6 0 L5 0 L5 -11.8 L-2.6 -11.8Z"/>
       <path d="M-.8 -24.4 L.9 -24.4 L.9 -23.4 L-.8 -23.4Z"/>
       <circle cx=".2" cy="-26.6" r="2.6"/><path d="M2.6 -27.2 L3.6 -26.2 L2.6 -25.8Z"/>${hair}`;
-    const arm = `<g><path d="M-1.2 -23.2 Q1.2 -21.2 2.6 -19.4 Q3.6 -18.8 4.4 -20 L5.6 -22.4 L4.6 -22.9 L3.4 -20.9 Q2.9 -20.3 2.4 -20.8 Q.8 -22.6 -.2 -24Z"/><circle cx="5.2" cy="-23" r=".95"/>${rotA(0,A1,S0[0],S0[1])}</g>`;
-    return { svg:`<g transform="translate(${X} 164) scale(${m*s} ${s})" ${SA}>${body}${arm}</g>`, hr: toW(H,X,s,m), hp: toW(rotP(H,S0,A1),X,s,m) };
+    const arm = `<g><path d="M-1.2 -23.2 Q1.2 -21.2 2.6 -19.4 Q3.6 -18.8 4.4 -20 L5.6 -22.4 L4.6 -22.9 L3.4 -20.9 Q2.9 -20.3 2.4 -20.8 Q.8 -22.6 -.2 -24Z"/><circle cx="5.2" cy="-23" r=".95"/>${inv ? rotA(A1,0,S0[0],S0[1]) : rotA(0,A1,S0[0],S0[1])}</g>`;
+    return { svg:`<g transform="translate(${X} 164) scale(${m*s} ${s})" ${SA}>${body}${arm}</g>`, hr: toW(H,X,s,m), hp: toW(rotP(H,S0,A1),X,s,m), inv };
   }
-  const pA = seated(195, 1, false), pB = seated(213.4, -1, true);
+  // руки сидящих поднимаются по очереди — в такт рукам мальчика
+  const pA = seated(195, 1, false, false), pB = seated(213.4, -1, true, true);
   const TABLE = `<g ${SA}>
     <rect x="199" y="146.2" width="10.4" height="1.3" rx=".4"/><rect x="203.6" y="147.4" width="1.2" height="15.6"/><rect x="201.2" y="162.8" width="6" height="1.2"/>
     <path d="M201.6 146.2 L201.6 142.8 L202.1 141.6 L202.1 140.6 L202.7 140.6 L202.7 141.6 L203.2 142.8 L203.2 146.2Z"/>
     <path d="M206.4 143.4 L208 143.4 L207.6 146.2 L206.8 146.2Z"/></g>`;
 
-  // невысокий мальчик в крайнем правом окне тянет верёвки (откидывается назад)
-  const XB = 266.5, sb = 1.05, Sb = [-0.2,-16.6], Hb = [-5.8,-18.8];
-  const BOY = `<g transform="translate(${XB} 164) scale(${sb})" ${SA}><g>
-      <path d="M-2.3 -9.6 L-2.6 -1.5 L-.8 -1.5 L-.2 -7 L.4 -1.5 L2.2 -1.5 L2.3 -9.6Z"/>
-      <path d="M-3.7 -1.7 L-.6 -1.7 L-.6 0 L-3.9 0Z M.4 -1.7 L2.7 -1.7 L2.9 0 L-.2 0Z"/>
-      <path d="M-2.8 -16.6 Q0 -17.4 2.8 -16.6 Q3.3 -13 2.7 -9.2 L-2.7 -9.2 Q-3.3 -13 -2.8 -16.6Z"/>
-      <path d="M-.7 -17.6 L.7 -17.6 L.7 -16.6 L-.7 -16.6Z"/>
-      <circle cx="-.2" cy="-19.6" r="2.5"/><path d="M-2.6 -20 L-3.4 -19.2 L-2.6 -18.8Z"/>
-      <path d="M-2.9 -20.3 Q-2.7 -23.3 .2 -22.9 Q3.1 -22.7 2.7 -19.5 Q2.5 -17.9 1.9 -17.5 Q1.6 -19.4 .8 -20.4 Q-.9 -21.1 -2.9 -20.3Z"/>
-      <g><path d="M.4 -16.6 Q-2.6 -17.2 -5.6 -18.3 L-5.3 -19.4 Q-2.4 -18.5 1 -17.6Z"/><path d="M-.2 -15.6 Q-2.8 -16.2 -5.2 -17.4 L-4.9 -18.4 Q-2.4 -17.4 .6 -16.6Z"/><circle cx="-5.8" cy="-18.8" r="1"/>${rotA(0,-50,Sb[0],Sb[1])}</g>
-      ${rotA(0,8,0,0)}</g></g>`;
-  const bR = toW(Hb, XB, sb, 1), bP = toW(rotP(rotP(Hb,Sb,-50),[0,0],8), XB, sb, 1);
+  // мальчик-кукловод в крайнем правом окне: стоит на ящике лицом к зрителю и, как звонарь,
+  // по очереди тянет вниз две верёвки над головой — у сидящих за столом от этого поднимаются руки
+  const XB = 264.5, YB = 160, sb = 1.05;
+  const ARM_UP = [[-2.4,-15.6],[-2.75,-19],[-2.85,-22.5]], ARM_DN = [[-2.4,-15.6],[-5.6,-16.6],[-3.8,-19.5]];
+  const mir = pts => pts.map(([x,y]) => [-x,y]);
+  const armD = pts => 'M' + pts.map(p => p.map(f2).join(' ')).join(' L');
+  const boyArm = (a, b) =>
+    `<path d="${armD(a)}" fill="none" stroke="${SIL}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="${armD(a)};${armD(b)};${armD(a)}" ${SPL}/></path>` +
+    `<circle cx="${f2(a[2][0])}" cy="${f2(a[2][1])}" r=".95">${an('cx',a[2][0],b[2][0])}${an('cy',a[2][1],b[2][1])}</circle>`;
+  const BOY = `<g ${SA}>
+    <rect x="${XB-5.6}" y="${YB}" width="11.2" height="4" rx=".4"/>
+    <g transform="translate(${XB} ${YB}) scale(${sb})">
+      <path d="M-2.3 -9.6 L-2.5 -1.5 L-.6 -1.5 L-.3 -7 L.3 -7 L.6 -1.5 L2.5 -1.5 L2.3 -9.6Z"/>
+      <path d="M-3 -1.7 L-.5 -1.7 L-.5 0 L-3.3 0Z M.5 -1.7 L3 -1.7 L3.3 0 L.5 0Z"/>
+      <path d="M-2.8 -16.2 Q0 -16.9 2.8 -16.2 Q3.2 -12.8 2.7 -9.2 L-2.7 -9.2 Q-3.2 -12.8 -2.8 -16.2Z"/>
+      <path d="M-.7 -17.6 L.7 -17.6 L.7 -16.4 L-.7 -16.4Z"/>
+      <circle cx="0" cy="-19.6" r="2.5"/><circle cx="-2.5" cy="-19.4" r=".6"/><circle cx="2.5" cy="-19.4" r=".6"/>
+      <path d="M-2.65 -20.1 Q-2.9 -23 0 -22.75 Q2.9 -23 2.65 -20.1 Q1.9 -21.3 0 -21.2 Q-1.9 -21.3 -2.65 -20.1Z"/>
+      <path d="M.3 -22.6 Q1.3 -24.1 2.3 -23.7 Q1.3 -23.5 1 -22.5Z"/>
+      ${boyArm(ARM_UP, ARM_DN)}${boyArm(mir(ARM_DN), mir(ARM_UP))}
+    </g></g>`;
+  const toB = ([px,py]) => [XB + sb*px, YB + sb*py];
+  const bL = [toB(ARM_UP[2]), toB(ARM_DN[2])];              // левая (на экране) рука: вверху → внизу
+  const bR = [toB(mir(ARM_DN)[2]), toB(mir(ARM_UP)[2])];    // правая — в противофазе
 
-  // верёвки: от рук сидящих — вверх к блокам под потолком, оттуда — к рукам мальчика
+  // верёвки: рука сидящего → блок под потолком → по потолку → блок над мальчиком → его рука
   const RC = 'stroke="#1c1006" stroke-width=".55" fill="none"';
-  const an = (attr, a, b) => `<animate attributeName="${attr}" values="${f2(a)};${f2(b)};${f2(a)}" ${SPL}/>`;
   let ropes = '';
-  for (const p of [pA, pB]){
-    const px = p.hr[0], py = 120.6;
-    ropes += `<line x1="${f2(p.hr[0])}" y1="${f2(p.hr[1])}" x2="${f2(px)}" y2="${py}" ${RC}>${an('x1',p.hr[0],p.hp[0])}${an('y1',p.hr[1],p.hp[1])}</line>`;
-    ropes += `<line x1="${f2(px)}" y1="${py}" x2="${f2(bR[0])}" y2="${f2(bR[1])}" ${RC}>${an('x2',bR[0],bP[0])}${an('y2',bR[1],bP[1])}</line>`;
-    ropes += `<circle cx="${f2(px)}" cy="${py}" r=".9" fill="${SIL}"/>`;
-  }
+  [[pA, bL, 120.6], [pB, bR, 122.4]].forEach(([p, bh, yr]) => {
+    const px = p.hr[0], h0 = p.inv ? p.hp : p.hr, h1 = p.inv ? p.hr : p.hp, bx = (bh[0][0] + bh[1][0]) / 2;
+    ropes += `<line x1="${f2(h0[0])}" y1="${f2(h0[1])}" x2="${f2(px)}" y2="${yr}" ${RC}>${an('x1',h0[0],h1[0])}${an('y1',h0[1],h1[1])}</line>`;
+    ropes += `<line x1="${f2(px)}" y1="${yr}" x2="${f2(bx)}" y2="${yr}" ${RC}/>`;
+    ropes += `<line x1="${f2(bx)}" y1="${yr}" x2="${f2(bh[0][0])}" y2="${f2(bh[0][1])}" ${RC}>${an('x2',bh[0][0],bh[1][0])}${an('y2',bh[0][1],bh[1][1])}</line>`;
+    ropes += `<circle cx="${f2(px)}" cy="${yr}" r=".9" fill="${SIL}"/><circle cx="${f2(bx)}" cy="${yr}" r=".9" fill="${SIL}"/>`;
+  });
 
-  add(`<g clip-path="url(#cpParty)" opacity=".92">
+  const PARTY = `<g class="party" clip-path="url(#cpParty)" opacity=".92">
+    ${TRAIN_BACK}
     ${MAN}
     ${pA.svg}${pB.svg}${TABLE}
     ${BOY}
     ${ropes}
-    <rect x="140" y="163.3" width="100" height=".7" fill="${SIL}"/>
-    ${TRAIN}
-  </g>`);
+    <rect x="140" y="163.3" width="132" height=".7" fill="${SIL}"/>
+    ${TRAIN_FRONT}
+  </g>`;
+  add(PARTY); night.push(PARTY);
 
   /* ---------- дымоход с паром (левая сторона) — рисуется позже, после подарков ---------- */
   const CX = 53, CTOP = 5;   // центр и верх трубы — сюда падают подарки
@@ -294,8 +349,10 @@
 
   /* вывеска (по центру), под ней GROUP как в логотипе */
   const bx = 22, bw = 258, sw = 150, sh = sw*70/480, sx = bx + (bw-sw)/2;
-  add(`<image href="sign.png" x="${sx}" y="30" width="${sw}" height="${sh.toFixed(1)}"/>`);
-  add(`<text x="${sx+sw-3}" y="60.3" text-anchor="end" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="8.6" letter-spacing=".9" fill="#6d6e70">GROUP</text>`);
+  const SIGN = `<image href="sign.png" x="${sx}" y="30" width="${sw}" height="${sh.toFixed(1)}"/>`;
+  const GROUPT = `<text x="${sx+sw-3}" y="60.3" text-anchor="end" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="8.6" letter-spacing=".9" fill="#6d6e70">GROUP</text>`;
+  add(SIGN + GROUPT);
+  night.push(SIGN + GROUPT.replace('#6d6e70', '#e4e6e8'));   // вывеска с подсветкой
 
   /* ---------- гирлянды ---------- */
   const cols = ['#ff4d4d','#ffd84d','#4dc3ff','#7dff7a','#ff9a2a'];
@@ -308,7 +365,8 @@
       for (const t of [0.2,0.5,0.8]){
         const gx = x + seg*t, gy = y0 + 2*(1-t)*t*sag*2 + 2.2;
         const c = cols[k%cols.length];
-        add(`<g class="bulb b${k%3}"><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="4.2" fill="${c}" opacity=".35"/><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="1.9" fill="${c}"/></g>`);
+        const b = `<g class="bulb b${k%3}"><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="4.2" fill="${c}" opacity=".35"/><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="1.9" fill="${c}"/></g>`;
+        add(b); night.push(b);
         k++;
       }
     }
@@ -322,7 +380,10 @@
   add(`<path d="M82.5 143 l-4 -3 v6z M82.5 143 l4 -3 v6z" fill="#ff7a1a"/><circle cx="82.5" cy="143" r="1.6" fill="#e05a00"/>`);
 
   /* ---------- сугроб перед зданием ---------- */
-  add(`<path d="M0 166 C30 158 60 162 90 165 C130 169 160 159 200 162 C240 165 270 158 300 163 L300 180 L0 180Z" fill="url(#oSnow)"/>`);
+  const DRIFT = 'M0 166 C30 158 60 162 90 165 C130 169 160 159 200 162 C240 165 270 158 300 163 L300 180 L0 180Z';
+  add(`<path d="${DRIFT}" fill="url(#oSnow)"/>`);
+  // ночью сугроб перерисовывается поверх горящих витрин (тем же «ночным» цветом)
+  night.push(`<clipPath id="cpDriftN"><rect x="112" y="150" width="159" height="40"/></clipPath><path d="${DRIFT}" fill="url(#oSnowN)" clip-path="url(#cpDriftN)"/>`);
 
   /* ---------- снеговик (на свободном сером участке слева) ---------- */
   add(`<g transform="translate(46 0)">
@@ -337,41 +398,47 @@
 
   /* ---------- ёлки ---------- */
   function tree(cx, by, s){
-    add(`<g transform="translate(${cx} ${by}) scale(${s})"><g class="sway" style="animation-delay:${(-cx/40).toFixed(1)}s">
+    const open = `<g transform="translate(${cx} ${by}) scale(${s})"><g class="sway" style="animation-delay:${(-cx/40).toFixed(1)}s">`;
+    const lights = `<path class="tstar" d="M0 -51 l2 4.2 4.6 .5 -3.4 3.1 1 4.5 -4.2 -2.3 -4.2 2.3 1 -4.5 -3.4 -3.1 4.6 -.5z" fill="#f6c94c"/>
+      ${[[-4,-30],[5,-27],[-8,-17],[3,-15],[10,-13],[-13,-7],[-2,-8],[12,-6],[0,-36]].map(([x,y],i)=>`<g class="bulb b${i%3}"><circle cx="${x}" cy="${y}" r="2.6" fill="${cols[i%cols.length]}" opacity=".35"/><circle cx="${x}" cy="${y}" r="1.3" fill="${cols[i%cols.length]}"/></g>`).join('')}`;
+    add(`${open}
       <rect x="-2" y="-6" width="4" height="7" fill="#6b4226"/>
       <path d="M0 -44 L13 -24 L7 -24 L17 -10 L9 -10 L20 -4 L-20 -4 L-9 -10 L-17 -10 L-7 -24 L-13 -24Z" fill="url(#oTree)"/>
       <path d="M0 -44 L-13 -24 L-7 -24 L-17 -10 L-9 -10 L-20 -4 L0 -4Z" fill="#000" opacity=".12"/>
-      <path class="tstar" d="M0 -51 l2 4.2 4.6 .5 -3.4 3.1 1 4.5 -4.2 -2.3 -4.2 2.3 1 -4.5 -3.4 -3.1 4.6 -.5z" fill="#f6c94c"/>
-      ${[[-4,-30],[5,-27],[-8,-17],[3,-15],[10,-13],[-13,-7],[-2,-8],[12,-6],[0,-36]].map(([x,y],i)=>`<g class="bulb b${i%3}"><circle cx="${x}" cy="${y}" r="2.6" fill="${cols[i%cols.length]}" opacity=".35"/><circle cx="${x}" cy="${y}" r="1.3" fill="${cols[i%cols.length]}"/></g>`).join('')}
+      ${lights}
     </g></g>`);
+    night.push(`${open}${lights}</g></g>`);
   }
   tree(12, 168, 1); tree(289, 168, 1.05);
 
   /* ---------- светящиеся цифры 2027 с гирляндами ---------- */
-  add(`<g class="y2027" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="26" text-anchor="middle" letter-spacing="1">
+  const Y27 = `<g class="y2027" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="26" text-anchor="middle" letter-spacing="1">
     <text class="glow" x="151" y="12" fill="#ffb347" filter="url(#oGlow)">2027</text>
     <text x="151" y="12" fill="url(#oGold)" stroke="#fff3c4" stroke-width=".5">2027</text>
-  </g>`);
+  </g>`;
+  add(Y27); night.push(Y27);
   function lightString(pts, y0, sag, n){
     const [x0,x1] = pts; const mid = (x0+x1)/2;
     add(`<path d="M${x0} ${y0} Q${(x0+mid)/2} ${y0+sag*2} ${mid} ${y0} Q${(mid+x1)/2} ${y0+sag*2} ${x1} ${y0}" fill="none" stroke="#1d3a26" stroke-width=".8"/>`);
     for (let i=0;i<n;i++){
       const t = (i+0.5)/n, half = t<0.5 ? t*2 : (t-0.5)*2, gx = x0 + (x1-x0)*t, gy = y0 + 2*(1-half)*half*sag*2 + 1.4, c = cols[(i+ (y0>0?2:0))%cols.length];
-      add(`<g class="bulb b${i%3}"><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="3" fill="${c}" opacity=".4"/><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="1.3" fill="${c}"/></g>`);
+      const b = `<g class="bulb b${i%3}"><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="3" fill="${c}" opacity=".4"/><circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="1.3" fill="${c}"/></g>`;
+      add(b); night.push(b);
     }
   }
   lightString([124,178], -7, 2.6, 12);
   lightString([126,176], 13.5, 1.6, 10);
-  [[118,-12,1],[186,-14,.8],[151,-20,.55]].forEach(([x,y,k],i)=>add(`<path class="spark" style="animation-delay:${(-i*0.45).toFixed(2)}s" transform="translate(${x} ${y}) scale(${k})" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="#fff3c4"/>`));
+  [[118,-12,1],[186,-14,.8],[151,-20,.55]].forEach(([x,y,k],i)=>{ const sp = `<path class="spark" style="animation-delay:${(-i*0.45).toFixed(2)}s" transform="translate(${x} ${y}) scale(${k})" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="#fff3c4"/>`; add(sp); night.push(sp); });
 
   /* ---------- падающая звезда ---------- */
-  add(`<g class="shoot"><path d="M0 0 L26 -9" stroke="#ffe08a" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><circle r="1.6" fill="#fff"/></g>`);
+  const SHOOT = `<g class="shoot"><path d="M0 0 L26 -9" stroke="#ffe08a" stroke-width="1.4" stroke-linecap="round" opacity=".85"/><circle r="1.6" fill="#fff"/></g>`;
+  add(SHOOT); night.push(SHOOT);
 
   /* =================================================================
      Полёт Деда Мороза + подброшенные подарки (всё по одной шкале времени)
      ================================================================= */
   const CYCLE = 14, RUN = 13.5, S = 1.4;          // 13.5 с в кадре + 0.5 с пауза за кадром
-  const X0 = 356, X1 = -395;                       // от «только что за правым краем» до «шлейф целиком за левым»
+  const X0 = 356, X1 = -375;                       // от «только что за правым краем» до «флаг целиком за левым»
   const VX = (X1 - X0) / RUN;
   const YP = [[0,-29],[0.3,-34],[0.62,-29],[1,-33]];   // летит высоко — у самой строки с «razem»
   const fx = t => X0 + VX*Math.min(t,RUN);
@@ -418,7 +485,7 @@
   add(`<rect x="${cx0-2}" y="${CTOP}" width="18" height="4" rx="1" fill="#8f3a0e"/>`);
   add(`<path d="M${cx0-3} ${CTOP+1} Q${cx0+1} ${CTOP-3.5} ${cx0+7} ${CTOP-1.5} Q${cx0+13} ${CTOP-4} ${cx0+17.5} ${CTOP+1} Q${cx0+16} ${CTOP+3} ${cx0+7} ${CTOP+2.4} Q${cx0-1} ${CTOP+3} ${cx0-3} ${CTOP+1}Z" fill="url(#oSnow)"/>`);
   for (let i=0;i<5;i++) add(`<circle class="steam" style="animation-delay:${(-i*0.9).toFixed(1)}s" cx="${CX}" cy="${CTOP-2}" r="3.2" fill="#ffffff"/>`);
-  for (let i=0;i<6;i++) add(`<path class="pop pop${i}" d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4Z" fill="#ffe08a"/>`);
+  for (let i=0;i<6;i++){ const pp = `<path class="pop pop${i}" d="M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4Z" fill="#ffe08a"/>`; add(pp); night.push(pp); }
 
   /* рука Санты делает бросок в моменты подбрасывания */
   let ka = '@keyframes throwArm{0%{transform:rotate(0)}';
@@ -463,18 +530,21 @@
   /* ---------- транспарант: флаг из вертикальных полос, каждая колышется со сдвигом фазы,
        поэтому надпись изгибается вместе с тканью ---------- */
   const FX0 = 122, FX1 = 226, NS = 26, SWD = (FX1-FX0)/NS, WT = 1.3;
-  let flag = `<g id="flagBody"><path d="M${FX0} -12 L${FX1} -12 L${FX1-8} -1.5 L${FX1} 9 L${FX0} 9Z" fill="url(#oFlag)"/>
-    <rect x="${FX0}" y="-12" width="${FX1-FX0-4}" height="2.2" fill="#fff" opacity=".25"/>
-    <image href="banner_text.png" x="${(FX0+FX1)/2-4-32}" y="-10.6" width="64" height="18.1"/></g>`;
-  let strips = '';
-  for (let i=0;i<NS;i++){
-    const x = FX0 + i*SWD, a = (0.25 + 2.1*i/NS).toFixed(2), d = (-(WT*1.2)*(1-i/NS)).toFixed(2);
-    flag += `<clipPath id="fc${i}"><rect x="${(x-0.06).toFixed(2)}" y="-20" width="${(SWD+0.12).toFixed(2)}" height="40"/></clipPath>`;
-    strips += `<g class="fs" style="--a:${a};animation-delay:${d}s"><use href="#flagBody" clip-path="url(#fc${i})"/><rect class="fshade" style="animation-delay:${(d-WT/4).toFixed(2)}s" x="${x.toFixed(2)}" y="-12" width="${SWD.toFixed(2)}" height="21" fill="#000" clip-path="url(#fc${NS-1})" opacity="0"/></g>`;
+  // px — префикс id: флаг рисуется дважды (в сцене и в крупном пролёте), id не должны совпадать
+  function bannerParts(px){
+    let flag = `<g id="${px}flagBody"><path d="M${FX0} -12 L${FX1} -12 L${FX1-8} -1.5 L${FX1} 9 L${FX0} 9Z" fill="url(#oFlag)"/>
+      <rect x="${FX0}" y="-12" width="${FX1-FX0-4}" height="2.2" fill="#fff" opacity=".25"/>
+      <image href="banner_text.png" x="${(FX0+FX1)/2-4-32}" y="-10.6" width="64" height="18.1"/></g>`;
+    let strips = '';
+    for (let i=0;i<NS;i++){
+      const x = FX0 + i*SWD, a = (0.25 + 2.1*i/NS).toFixed(2), d = -(WT*1.2)*(1-i/NS);
+      flag += `<clipPath id="${px}fc${i}"><rect x="${(x-0.06).toFixed(2)}" y="-20" width="${(SWD+0.12).toFixed(2)}" height="40"/></clipPath>`;
+      // тень-полоса не должна вылезать за хвост: клип — форма флага
+      strips += `<g class="fs" style="--a:${a};animation-delay:${d.toFixed(2)}s"><use href="#${px}flagBody" clip-path="url(#${px}fc${i})"/><rect class="fshade" style="animation-delay:${(d-WT/4).toFixed(2)}s" x="${x.toFixed(2)}" y="-12" width="${SWD.toFixed(2)}" height="21" fill="#000" clip-path="url(#${px}fShape)" opacity="0"/></g>`;
+    }
+    flag += `<clipPath id="${px}fShape"><path d="M${FX0} -12 L${FX1} -12 L${FX1-8} -1.5 L${FX1} 9 L${FX0} 9Z"/></clipPath>`;
+    return { flag, strips };
   }
-  // тень-полоса не должна вылезать за хвост: используем форму флага как клип для затенения
-  strips = strips.replace(/ clip-path="url\(#fc\d+\)" opacity="0"\/>/g, ' clip-path="url(#fShape)" opacity="0"/>');
-  flag += `<clipPath id="fShape"><path d="M${FX0} -12 L${FX1} -12 L${FX1-8} -1.5 L${FX1} 9 L${FX0} 9Z"/></clipPath>`;
   css.push(`
   .office .fs{animation:fwave ${WT}s ease-in-out infinite}
   @keyframes fwave{0%,100%{transform:translateY(calc(var(--a) * -1px))}50%{transform:translateY(calc(var(--a) * 1px))}}
@@ -526,36 +596,34 @@
       <path d="M1 2 L0 6 M20 2 L21 6" stroke="#f6c94c" stroke-width="1"/>
     </g>`;
 
-  /* ---------- магический оранжевый шлейф за санями: волнуется и рассыпается в пыльцу ---------- */
-  function trailPath(ph){
-    const N = 26, up = [], lo = [];
-    for (let j=0;j<=N;j++){
-      const t = j/N, x = 102 + 160*t, yc = 5.5 + 17*t + 2.8*t*Math.sin(Math.PI*2.5*t + ph), w = 4.2*Math.pow(1-t,0.85) + 0.3;
-      up.push(`${x.toFixed(1)} ${(yc-w).toFixed(2)}`); lo.unshift(`${x.toFixed(1)} ${(yc+w).toFixed(2)}`);
-    }
-    return `M${up.join(' L')} L${lo.join(' L')}Z`;
+  /* сани с оленями целиком: они нужны и в сцене, и в крупном пролёте сразу после открытия подарка */
+  function sleighInner(px){
+    const { flag, strips } = bannerParts(px);
+    // ночью красные носы оленей светятся
+    const noses = [0,24,48].map(x => `<circle cx="${x-14.4}" cy="-8.6" r="3.6" fill="url(#oNose)"/><circle cx="${x-14.4}" cy="-8.6" r="1.25" fill="#ff4747"/>`).join('');
+    return `<g class="sleigh-bob">
+      <g class="nb">
+        <path d="M77 -12 Q62 -5 48 -2.4 L24 -2.4 L0 -2.4" stroke="#f6c94c" stroke-width=".8" fill="none"/>
+        ${deer(0,0)}${deer(24,1)}${deer(48,2)}
+        <path d="M108 -8 Q115 -4 122 -11" stroke="#f6c94c" stroke-width=".7" fill="none"/>
+        <path d="M108 -8 Q115 1 122 8" stroke="#f6c94c" stroke-width=".7" fill="none"/>
+        <rect x="${FX0-0.8}" y="-14" width="1.6" height="24" rx=".8" fill="#f6c94c"/>
+        <defs>${flag}</defs>
+        <g class="banner">${strips}</g>
+        ${santa}
+      </g>
+      <g class="nglow">${noses}</g>
+    </g>`;
   }
-  const TA = trailPath(0), TB = trailPath(Math.PI);
-  const tAnim = `<animate attributeName="d" values="${TA};${TB};${TA}" dur="1.6s" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>`;
-  let trail = `<g class="mtrail"><path d="${TA}" fill="#ff8a1a" opacity=".8" filter="url(#oGlowS)">${tAnim}</path><path d="${TA}" fill="url(#oTrail)">${tAnim}</path>`;
-  const dustCols = ['#ffb347','#ff8a1a','#ffd27a','#ff7a1a'];
-  for (let i=0;i<18;i++){
-    const t = 0.12 + i/18*0.88, x = 102 + 160*t, y = 5.5 + 17*t + (rnd()-0.5)*7;
-    trail += `<circle class="odust" style="--dx:${(16+rnd()*26).toFixed(1)}px;--dy:${(2+rnd()*6).toFixed(1)}px;animation-delay:${(-rnd()*1.8).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.45+rnd()*0.65).toFixed(2)}" fill="${dustCols[i%4]}"/>`;
-  }
-  trail += `</g>`;
 
-  add(`<g class="sleigh-fly"><g class="sleigh-bob">
-    <path d="M77 -12 Q62 -5 48 -2.4 L24 -2.4 L0 -2.4" stroke="#f6c94c" stroke-width=".8" fill="none"/>
-    ${deer(0,0)}${deer(24,1)}${deer(48,2)}
-    ${trail}
-    <path d="M108 -8 Q115 -4 122 -11" stroke="#f6c94c" stroke-width=".7" fill="none"/>
-    <path d="M108 -8 Q115 1 122 8" stroke="#f6c94c" stroke-width=".7" fill="none"/>
-    <rect x="${FX0-0.8}" y="-14" width="1.6" height="24" rx=".8" fill="#f6c94c"/>
-    <defs>${flag}</defs>
-    <g class="banner">${strips}</g>
-    ${santa}
-  </g></g>`);
+  /* конец затемняемой части; ночной слой — только светящееся, плюс тёплые отсветы на фасаде и снегу */
+  add('</g>');
+  const spill = [[118,86,100,34,'oSpill',.75],[246,86,36,30,'oSpill',.6],[190,141,64,30,'oSpill',.85],[247,141,32,28,'oSpill',.7],
+                 [151,44,84,17,'oSpillW',.5],[151,1,46,20,'oSpill',.6],[196,166,92,9,'oSpill',.6]]
+    .map(([cx,cy,rx,ry,g,o]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g})" opacity="${o}"/>`).join('');
+  add(`<g class="night">${spill}${night.join('')}</g>`);
+
+  add(`<g class="sleigh-fly">${sleighInner('s')}</g>`);
 
   /* Санта появляется через 1 с после того, как проявилась сцена */
   const START = 1;
@@ -576,18 +644,28 @@
   @keyframes legHk{0%,100%{transform:rotate(8deg)}50%{transform:rotate(14deg)}80%{transform:rotate(62deg)}}
   .office .dust{opacity:0;animation:dust 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
   @keyframes dust{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1;transform:translate(calc(var(--dx)*.25),calc(var(--dy)*.25)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35)}}
-  .office .odust{opacity:0;animation:odust 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
-  @keyframes odust{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}`);
+  .office .night{visibility:hidden}
+  .office .nglow{display:none}
+  body.dark .office .night{visibility:visible}
+  body.dark .office .nglow{display:inline}
+  body.dark .office .base{filter:url(#oNight)}
+  body.dark .office .nb{filter:url(#oNightS)}
+  body.dark .office .base .lit,body.dark .office .base .bulb,body.dark .office .base .px,body.dark .office .base .dglow,body.dark .office .base .y2027,
+  body.dark .office .base .spark,body.dark .office .base .shoot,body.dark .office .base .pop,body.dark .office .base .party,body.dark .office .base .tstar{visibility:hidden}`);
 
   const style = document.createElement('style');
   style.textContent = css.join('\n');
   document.head.appendChild(style);
   host.innerHTML = `<svg viewBox="0 -42 300 222" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie">${out.join('')}</svg>`;
 
-  /* «часы» 2027 включаются через 4 с после появления сцены (≈7 с после касания подарка) */
+  /* крупный пролёт Санты сразу после открытия подарка (градиенты берутся из defs сцены) */
+  const fbHost = document.getElementById('fbHost');
+  if (fbHost) fbHost.innerHTML = `<svg viewBox="-20 -38 250 56" aria-hidden="true">${sleighInner('f')}</svg>`;
+
+  /* «часы» 2027 включаются через 3 с после появления сцены */
   const svgEl = host.querySelector('svg'), sceneEl = host.closest('.scene');
   if (sceneEl){
-    const arm = () => setTimeout(() => svgEl.classList.add('clock'), 4000);
+    const arm = () => setTimeout(() => svgEl.classList.add('clock'), 3000);
     if (sceneEl.classList.contains('on')) arm();
     else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); arm(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
   }

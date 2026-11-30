@@ -38,7 +38,7 @@
   @media (min-width:520px){ .card{margin:28px auto;min-height:0;border-radius:22px} }
 
   /* ---- Зелёная часть ---- */
-  .top{position:relative;padding:118px 30px 150px;text-align:center;
+  .top{position:relative;padding:118px 30px 0;text-align:center;
        background:radial-gradient(ellipse at 50% 30%, var(--green-1) 0%, var(--green-2) 75%)}
   .pine{position:absolute;top:-6px;width:170px;height:130px;z-index:2;pointer-events:none}
   .pine.l{left:-8px}
@@ -83,8 +83,6 @@
   .office .spark{animation:twinkle 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .office .steam{opacity:0;animation:steam 4.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
   @keyframes steam{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.85}100%{opacity:0;transform:translate(12px,-34px) scale(2.8)}}
-  .office .wave{animation:wave 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
-  @keyframes wave{from{transform:skewY(-10deg) scaleX(.9)}to{transform:skewY(8deg) scaleX(1)}}
   .office .sway{animation:sway 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
   @keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
   .office .arm{animation:hand .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}
@@ -98,19 +96,15 @@
   .line{width:72%;height:1px;margin:26px auto;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
   .lead{font-weight:700;font-size:clamp(15px,4.3vw,18px);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);line-height:1.45;margin-bottom:12px}
 
-  /* снежный холм + подарки */
-  .hill{position:absolute;left:0;right:0;bottom:-1px;height:170px;z-index:3;pointer-events:none}
-  .hill svg.drift{position:absolute;left:0;bottom:0;width:100%;display:block}
-  .hill svg.back{height:118px}
-  .hill svg.front{height:46px;z-index:2}
-  .gifts{position:absolute;left:0;right:0;bottom:12px}
+  /* снежный склон с подарками — сразу после текста, на всю ширину карточки */
+  .hill{position:relative;z-index:3;margin:10px -30px -1px;pointer-events:none}
   .gifts svg{display:block;width:100%;height:auto;overflow:visible}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .hill .hsp{animation:twinkle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 
   /* ---- Красная часть ---- */
   .bottom{position:relative;padding:44px 30px 40px;text-align:center;
     background:radial-gradient(ellipse at 50% 0%, rgba(255,214,150,.55) 0%, transparent 60%), linear-gradient(180deg,var(--or-1) 0%,var(--or-2) 45%,var(--or-3) 100%)}
-  .bottom::before{content:"";position:absolute;left:0;right:0;top:-1px;height:16px;
+  .bottom::before{content:"";position:absolute;left:0;right:0;top:-1px;height:16px;z-index:2;
     background:radial-gradient(circle at 12px -2px, var(--snow) 11px, transparent 11.5px) repeat-x;background-size:24px 16px}
   .xmas{font-family:'Great Vibes',cursive;font-size:clamp(36px,12vw,68px);line-height:1.4;padding:.1em .2em 0;white-space:nowrap;
         text-shadow:0 3px 14px rgba(140,50,0,.45)}
@@ -121,7 +115,62 @@
   /* появление */
   .rv{opacity:0;transform:translateY(22px) scale(.97)}
   .rv.on{animation:fadeUp 1s cubic-bezier(.2,.75,.25,1) forwards}
-  @keyframes fadeUp{0%{opacity:0;transform:translateY(22px) scale(.97);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
+  /* в конце фильтр не задаётся — остаётся «обычный» (нужно, чтобы ночью логотип можно было притушить) */
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(22px) scale(.97);filter:blur(4px)}100%{opacity:1;transform:none}}
+  .content .logo{filter:none}
+
+  /* ===== Крупный пролёт Санты сразу после открытия подарка ===== */
+  #flyby{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:none}
+  body.flying #flyby{display:block}
+  #flyby .fb{position:absolute;left:0;top:0;--fw:min(150vw,1000px);width:var(--fw);max-width:none;transform-origin:0 0;
+    filter:drop-shadow(0 14px 24px rgba(0,0,0,.35));animation:flyby 3s linear .25s both}
+  @keyframes flyby{0%{transform:translate(100vw,62vh) scale(1.4) rotate(2deg)}
+    50%{transform:translate(calc(50vw - var(--fw) * .5),36vh) scale(1.02) rotate(6deg)}
+    100%{transform:translate(calc(var(--fw) * -1.08),2vh) scale(.6) rotate(12deg)}}
+  #flyby .throw{animation:fbwave .42s ease-in-out infinite alternate}
+  @keyframes fbwave{from{transform:rotate(-80deg)}to{transform:rotate(-25deg)}}
+
+  /* ===== Выключатель света ===== */
+  .lsw{position:absolute;top:30px;left:50%;width:44px;height:62px;margin-left:-22px;z-index:6;border:0;padding:0;background:none;cursor:pointer;
+       opacity:0;transform:translateY(-16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1);-webkit-tap-highlight-color:transparent}
+  .lsw.show{opacity:1;transform:none}
+  .lsw .plate{position:absolute;inset:0;border-radius:9px;background:linear-gradient(160deg,#ffffff 0%,#efede8 55%,#dcd9d2 100%);
+    box-shadow:0 7px 16px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.12);transition:transform .12s}
+  .lsw .plate::before{content:"";position:absolute;inset:5px;border-radius:6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.9)}
+  .lsw .rocker{position:absolute;left:9px;right:9px;top:10px;bottom:10px;perspective:90px}
+  .lsw .rocker i{position:absolute;inset:0;border-radius:5px;transform:rotateX(16deg);transition:transform .16s cubic-bezier(.3,1.7,.5,1);
+    background:linear-gradient(180deg,#cfcbc3 0%,#ebe9e4 40%,#ffffff 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),0 4px 5px rgba(0,0,0,.22)}
+  .lsw .rocker i::before{content:"";position:absolute;left:50%;top:7px;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:#ff8a2a}
+  .lsw .rocker i::after{content:"";position:absolute;left:50%;bottom:7px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#bdb8ae;transition:background .2s,box-shadow .2s}
+  .lsw::after{content:"";position:absolute;inset:-7px;border-radius:15px;border:2px solid rgba(255,220,150,.85);opacity:0;pointer-events:none}
+  .lsw.hint::after{animation:lring 1.8s ease-out 2 .6s}
+  .lsw.tap::after{animation:lring .55s ease-out}
+  .lsw.tap .plate{animation:ltap .3s ease-out}
+  @keyframes lring{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.35)}}
+  @keyframes ltap{0%{transform:scale(1)}35%{transform:scale(.93)}100%{transform:scale(1)}}
+
+  /* ===== Свет выключен: видно только то, что светится ===== */
+  body.dark{background:#050b16}
+  .top::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%, #0d2733 0%, #040d17 75%);opacity:0;pointer-events:none}
+  body.dark .top::before{opacity:1}
+  body.dark .pine,body.dark .orn{filter:brightness(.3) saturate(.7)}
+  body.dark .star{filter:drop-shadow(0 0 8px rgba(246,201,76,.95))}
+  body.dark .content .logo{filter:brightness(.55)}
+  body.dark .h-caps{color:#c3cfdb}
+  body.dark .h-script{text-shadow:0 0 16px rgba(255,214,120,.55)}
+  body.dark .p{color:#9fb0bf}
+  body.dark .hill .hb{filter:url(#hNight)}
+  body.dark .lsw .plate{background:linear-gradient(160deg,#5d6473 0%,#40465a 55%,#2e3341 100%);box-shadow:0 7px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+  body.dark .lsw .plate::before{box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+  body.dark .lsw .rocker i{transform:rotateX(-16deg);background:linear-gradient(180deg,#566072 0%,#454d5e 60%,#363c4b 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 -4px 5px rgba(0,0,0,.3)}
+  body.dark .lsw .rocker i::after{background:#ffb04a;box-shadow:0 0 6px 2px rgba(255,150,40,.85)}
+  .bottom > *{position:relative;z-index:1}
+  .bottom::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 0%, rgba(255,160,80,.12) 0%, transparent 60%),linear-gradient(180deg,#2a170c 0%,#1a0d06 100%)}
+  body.dark .bottom::after{opacity:1}
+  body.dark .bottom::before{background-image:radial-gradient(circle at 12px -2px, #4d5b83 11px, transparent 11.5px)}
+  body.dark .xmas{color:#ffe2b8;text-shadow:0 0 18px rgba(255,160,70,.6)}
+  body.dark .sign{color:#d9c3a8}
 
   canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
 
@@ -297,6 +346,9 @@
   <div class="tap">Dotknij, aby otworzyć kartkę 🔔</div>
 </div>
 
+<!-- олени с Сантой крупно пролетают перед зрителем сразу после открытия подарка (рисуется в office.js) -->
+<div id="flyby" aria-hidden="true"><div class="office fb" id="fbHost"></div></div>
+
 <div class="card" id="card">
   <section class="top" id="top">
     <svg class="pine l" viewBox="0 0 170 130" aria-hidden="true"></svg>
@@ -314,6 +366,8 @@
         <path d="M2 31h42" stroke="#ff7a1a" stroke-width="3" opacity=".8"/>
         <circle cx="15" cy="23" r="4" fill="#fff" opacity=".5"/></svg></div>
 
+    <button id="lightSw" class="lsw" type="button" aria-label="Wyłącz światło" aria-pressed="false"><span class="plate"><span class="rocker"><i></i></span></span></button>
+
     <div class="content">
       <img class="logo rv" src="logo.png" alt="SmartWork Group">
       <div class="rv">
@@ -327,25 +381,10 @@
 
       <div class="lead rv">Na Święta życzymy Wam</div>
       <p class="p rv">spokoju, ciepła przy stole i ani jednego telefonu w sprawie grafiku. A w <b>2027</b> roku zdrowia, zgranej ekipy i planów tak dużych, że będzie potrzeba jeszcze więcej rąk do pracy.</p>
-      <div class="line rv"></div>
     </div>
 
-    <div class="hill">
-      <!-- задний сугроб на всю ширину -->
-      <svg class="drift back" viewBox="0 0 460 118" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="driftBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3f0fa"/><stop offset="1" stop-color="#cfe4f5"/></linearGradient></defs>
-        <path d="M0 44 C40 22 80 18 120 30 C160 42 190 26 230 20 C275 14 300 34 340 30 C385 26 420 12 460 22 L460 118 L0 118Z" fill="url(#driftBack)"/>
-        <path d="M0 44 C40 22 80 18 120 30 C160 42 190 26 230 20 C275 14 300 34 340 30 C385 26 420 12 460 22" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
-      </svg>
-      <!-- ряд подарков на всю ширину (рисуется в gifts.js) -->
-      <div id="gifts" class="gifts"></div>
-      <!-- передний сугроб: снег лежит перед подарками -->
-      <svg class="drift front" viewBox="0 0 460 46" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="driftFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef6fc"/></linearGradient></defs>
-        <path d="M0 22 C30 12 60 10 95 18 C130 26 150 14 185 12 C225 10 250 24 290 22 C330 20 350 8 390 12 C420 15 440 20 460 16 L460 46 L0 46Z" fill="url(#driftFront)"/>
-        <g fill="#fff"><circle cx="60" cy="24" r="1.6"/><circle cx="170" cy="22" r="1.3"/><circle cx="250" cy="30" r="1.5"/><circle cx="340" cy="24" r="1.4"/><circle cx="420" cy="26" r="1.6"/></g>
-      </svg>
-    </div>
+    <!-- снежный склон с подарками (рисуется в gifts.js) -->
+    <div class="hill"><div id="gifts" class="gifts"></div></div>
   </section>
 
   <section class="bottom">
@@ -453,18 +492,53 @@ function burst(){
     b.appendChild(e);
   }
 }
+/* подарок открылся → олени с Сантой крупно пролетают перед зрителем и уходят за кадр →
+   на этом фоне по очереди появляются логотип, текст, здание (Санта стартует через 1 с после здания) */
+const lightSw = document.getElementById('lightSw');
 function openCard(){
   soundBtn.classList.add('show');
   playMusic();
   intro.classList.add('opening');
   burst();
   setTimeout(()=>{
-    document.body.classList.add('opened');
+    document.body.classList.add('opened','flying');
     intro.classList.add('leaving');
-    document.querySelectorAll('.rv').forEach((el,i)=>setTimeout(()=>el.classList.add('on'), 450 + i*420));
   }, 1250);
   setTimeout(()=>intro.classList.add('hide'), 2600);
+  const rv = [...document.querySelectorAll('.rv')], T0 = 3300;
+  rv.forEach((el,i)=>setTimeout(()=>el.classList.add('on'), T0 + i*420));
+  setTimeout(()=>document.body.classList.remove('flying'), 4700);
+  setTimeout(()=>lightSw.classList.add('show','hint'), T0 + rv.length*420 + 700);
 }
+
+/* ---------- Выключатель света: щелчок (синтез WebAudio) и тёмная сцена ---------- */
+let sac;
+function clickSound(off){
+  try{
+    sac = sac || new (window.AudioContext||window.webkitAudioContext)();
+    if (sac.state === 'suspended') sac.resume();
+    const t = sac.currentTime + 0.005, out = sac.createGain();
+    out.gain.value = 0.9; out.connect(sac.destination);
+    // два коротких щелчка механизма + глухой «тук» корпуса
+    [[0, 1, off?2500:2900],[0.016, .5, off?1400:1600]].forEach(([dt, v, fq])=>{
+      const len = Math.floor(sac.sampleRate*0.012), buf = sac.createBuffer(1, len, sac.sampleRate), d = buf.getChannelData(0);
+      for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 4);
+      const src = sac.createBufferSource(), bp = sac.createBiquadFilter(), g = sac.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = 1.3; g.gain.value = v;
+      src.connect(bp).connect(g).connect(out); src.start(t + dt);
+    });
+    const o = sac.createOscillator(), g = sac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(off?170:200, t); o.frequency.exponentialRampToValueAtTime(70, t+0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t+0.003); g.gain.exponentialRampToValueAtTime(0.0001, t+0.07);
+    o.connect(g).connect(out); o.start(t); o.stop(t+0.09);
+  }catch(e){}
+}
+lightSw.addEventListener('click', ()=>{
+  const dark = document.body.classList.toggle('dark');
+  lightSw.setAttribute('aria-pressed', dark);
+  clickSound(dark);
+  lightSw.classList.remove('tap','hint'); void lightSw.offsetWidth; lightSw.classList.add('tap');
+});
 
 /* ---------- лёгкий параллакс при прокрутке ---------- */
 const para = [...document.querySelectorAll('.pine')].map(e=>[e,.35]).concat([...document.querySelectorAll('.orn')].map(e=>[e,.22]), [...document.querySelectorAll('.star,.bokeh')].map((e,i)=>[e,.12+(i%4)*.06]));
