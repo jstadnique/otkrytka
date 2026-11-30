@@ -496,6 +496,7 @@ function burst(){
    на этом фоне по очереди появляются логотип, текст, здание (Санта стартует через 1 с после здания) */
 const lightSw = document.getElementById('lightSw');
 function openCard(){
+  window.cardOpenedAt = performance.now();
   soundBtn.classList.add('show');
   playMusic();
   intro.classList.add('opening');

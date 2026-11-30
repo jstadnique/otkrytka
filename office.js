@@ -48,14 +48,40 @@
   const night = [];
 
   /* ---------- окна ---------- */
-  const upperPanes = [];   // стёкла верхних этажей: [x, y, w, h, уровень] — из них складываются «часы» 2027
-  function pane(x,y,w,h,force,up){
+  const f2 = v => (+v).toFixed(2);
+  function pane(x,y,w,h,force){
     add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oGlass)"/>`);
     let lit = rnd() < 0.72, flick = rnd() < 0.18;
     if (force){ lit = true; flick = false; }
-    const litR = `<rect class="lit${flick?' flick':''}${up?' up':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`;
+    const litR = `<rect class="lit${flick?' flick':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`;
     add(litR); if (lit) night.push(litR);
     add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".18"/>`);
+  }
+
+  /* «2027» из окон верхних этажей. Каждое окно разделено переплётом на 3 окошка; сначала горят все,
+     а за время песни по одному в разных местах гаснут лишние — к концу остаётся 2027.
+     «202» — на всю ширину левой части (шрифт 4×6), «7» — в правой части (6×6). */
+  const FONT = {
+    '2':['####','...#','####','#...','#...','####'],
+    '0':['####','#..#','#..#','#..#','#..#','####'],
+    '7':['######','....##','...##.','..##..','.##...','.##...']
+  };
+  const CELLS = [];
+  let digGlow = '';
+  function upPane(x, y, w, h, row0, col, side){
+    add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oGlass)"/>`);
+    const mh = 0.6, ch = (h - 2*mh)/3;
+    for (let s=0;s<3;s++){
+      const row = row0 + s, cy = y + s*(ch+mh), k = CELLS.length;
+      const dig = side === 'R' ? FONT['7'][row][col] === '#' : FONT['202'[Math.floor(col/4)]][row][col%4] === '#';
+      CELLS.push({ k, x: x + w/2, y: cy + ch/2, dig });
+      const geo = `x="${f2(x)}" y="${f2(cy)}" width="${f2(w)}" height="${f2(ch)}"`;
+      const cell = `<rect class="lit cell c${k}" ${geo} fill="url(#oLit)"/>`;
+      add(cell); night.push(cell);
+      if (dig) digGlow += `<rect ${geo}/>`;
+    }
+    add(`<rect x="${x}" y="${f2(y+ch)}" width="${w}" height="${mh}" fill="#2b3036"/><rect x="${x}" y="${f2(y+2*ch+mh)}" width="${w}" height="${mh}" fill="#2b3036"/>`);
+    add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".16"/>`);
   }
 
   /* ---------- корпус ---------- */
@@ -64,8 +90,7 @@
   add(`<rect x="244" y="28" width="36" height="136" fill="url(#oWallSide)"/>`);
   add(`<rect x="21" y="26.5" width="260" height="2.2" fill="#5d646b"/>`);           // тёмный парапет по верху
 
-  /* две ленты окон в оранжевой рамке (левая часть, как на фото) */
-  const W3 = [[],[]];
+  /* две ленты окон в оранжевой рамке (левая часть): три группы по 4 окна, строго друг под другом */
   function band(y, h, pattern, lv){
     const x0 = 26, W = 184;
     add(`<rect x="${x0}" y="${y}" width="${W}" height="${h}" fill="#dde1e5"/>`);
@@ -74,14 +99,13 @@
     const N = items.reduce((s,i)=>s+(i.n||0),0), S = items.filter(i=>!i.n).length, G = items.filter(i=>i.n).length;
     const gap = 1.6, sw = 7.5, inner = W - 6;
     const pw = (inner - S*sw - (items.length-1)*gap - G*1.2 - N*1.0) / N;
-    let x = x0 + 3; const wy = y + 3, wh = h - 6;
+    let x = x0 + 3, col = 0; const wy = y + 3, wh = h - 6;
     for (const it of items){
       if (it.t==='W'){
         const gw = it.n*pw + it.n*1.0 + 1.2;
         add(`<rect x="${x}" y="${wy}" width="${gw}" height="${wh}" fill="#2b3036"/>`);
-        let px = x + 1.1; const grp = [];
-        for (let i=0;i<it.n;i++){ pane(px, wy+1.1, pw, wh-2.2, false, true); upperPanes.push([px, wy+1.1, pw, wh-2.2, lv]); grp.push([px, wy+1.1, pw, wh-2.2]); px += pw + 1.0; }
-        if (it.n === 3) W3[lv].push(grp);   // тройки окон — «разряды» часов 2027
+        let px = x + 1.1;
+        for (let i=0;i<it.n;i++){ upPane(px, wy+1.1, pw, wh-2.2, lv*3, col++, 'L'); px += pw + 1.0; }
         x += gw + gap;
       } else {
         add(`<rect x="${x}" y="${wy}" width="${sw}" height="${wh}" fill="${it.t==='O'?'url(#oOrange)':'url(#oPanel)'}"/>`);
@@ -89,13 +113,16 @@
       }
     }
   }
-  // четыре тройки окон в обеих лентах стоят строго друг под другом — в них загорятся цифры 2027
-  band(62, 21, ['W3','W2','D','W3','W2','O','W3','W2','D','W3'], 0);
-  band(86, 22, ['W3','D','W2','W3','O','W2','W3','D','W2','W3'], 1);
+  band(62, 21, ['W4','D','W4','O','W4'], 0);
+  band(86, 22, ['W4','O','W4','D','W4'], 1);
 
-  /* правая часть: окно | оранжевая вставка | окно — окно */
-  function win(x,y,w,h,lv){ add(`<rect x="${x-1.4}" y="${y-1.4}" width="${w+2.8}" height="${h+2.8}" rx=".6" fill="#2b3036"/>`); pane(x,y,w,h,false,true); add(`<rect x="${x+w/2-0.5}" y="${y}" width="1" height="${h}" fill="#2b3036"/>`); upperPanes.push([x,y,w/2-0.5,h,lv],[x+w/2+0.5,y,w/2-0.5,h,lv]); }
-  [63.5,88].forEach((y,lv)=>{ win(219,y,12,16,lv); add(`<rect x="233" y="${y-1.4}" width="6" height="18.8" fill="url(#oOrange)"/>`); win(241,y,12,16,lv); win(260,y,12,16,lv); });
+  /* правая часть: окно | оранжевая вставка | окно — окно; каждая половинка окна — столбец «7» */
+  function win(x,y,w,h,lv,c0){
+    add(`<rect x="${x-1.4}" y="${y-1.4}" width="${w+2.8}" height="${h+2.8}" rx=".6" fill="#2b3036"/>`);
+    upPane(x, y, w/2-0.5, h, lv*3, c0, 'R'); upPane(x+w/2+0.5, y, w/2-0.5, h, lv*3, c0+1, 'R');
+    add(`<rect x="${x+w/2-0.5}" y="${y}" width="1" height="${h}" fill="#2b3036"/>`);
+  }
+  [63.5,88].forEach((y,lv)=>{ win(219,y,12,16,lv,0); add(`<rect x="233" y="${y-1.4}" width="6" height="18.8" fill="url(#oOrange)"/>`); win(241,y,12,16,lv,2); win(260,y,12,16,lv,4); });
 
   /* ---------- снег на карнизах окон ---------- */
   function ledge(x0, x1, y){
@@ -111,35 +138,14 @@
   ledge(25, 211, 62.4); ledge(25, 211, 86.4);
   [62.3, 86.8].forEach(y => { ledge(217.2, 254.8, y); ledge(258.2, 273.8, y); });
 
-  /* ---------- «большие часы»: через ~7 с после открытия в верхних окнах остаются гореть
-       только квадраты, которые по очереди складываются в 2027 ---------- */
-  // шрифт 3×6: строки 0–2 — верхняя лента окон, 3–5 — нижняя; каждое окно делится на 3 «квадрата»
-  const FONT = { '2':['###','..#','###','#..','#..','###'], '0':['###','#.#','#.#','#.#','#.#','###'], '7':['###','..#','..#','.#.','.#.','.#.'] };
-  let cells = '', glows = '';
-  '2027'.split('').forEach((ch, d) => {
-    const t0 = 0.3 + d*0.85;
-    let g = '';
-    FONT[ch].forEach((row, r) => {
-      const lv = r < 3 ? 0 : 1, sub = r % 3, grp = W3[lv][d];
-      [...row].forEach((c, col) => {
-        if (c !== '#' || !grp) return;
-        const p = grp[col], gp = 1, h = (p[3] - 2*gp)/3, y = p[1] + sub*(h+gp);
-        const geo = `x="${(p[0]+0.25).toFixed(2)}" y="${y.toFixed(2)}" width="${(p[2]-0.5).toFixed(2)}" height="${h.toFixed(2)}"`;
-        cells += `<rect class="px" style="transition-delay:${(t0 + r*0.08 + col*0.03).toFixed(2)}s" ${geo} fill="url(#oClock)"/>`;
-        g += `<rect ${geo}/>`;
-      });
-    });
-    glows += `<g class="dglow" style="transition-delay:${t0.toFixed(2)}s">${g}</g>`;
-  });
-  const CLOCK = `<g fill="#ffb347" filter="url(#oGlowC)">${glows}</g>${cells}`;
-  add(CLOCK); night.push(CLOCK);
+  /* когда погаснет последнее лишнее окошко, цифры 2027 мягко засветятся ярче */
+  const DGLOW = `<g class="dglow" fill="#ffb347" filter="url(#oGlowC)">${digGlow}</g>`;
+  add(DGLOW); night.push(DGLOW);
   css.push(`
-  .office .up{transition:opacity 1.2s ease}
-  .office svg.clock .up{animation:none!important;opacity:.06}
-  .office .px{opacity:0;transition:opacity .35s ease}
-  .office svg.clock .px{opacity:1}
-  .office .dglow{opacity:0;transition:opacity 1s ease}
-  .office svg.clock .dglow{opacity:.5}`);
+  .office .cell.off{animation:cellOff 1.4s ease-out forwards}
+  @keyframes cellOff{0%{opacity:1}12%{opacity:.2}24%{opacity:.95}40%{opacity:.12}55%{opacity:.55}100%{opacity:0}}
+  .office .dglow{opacity:0;transition:opacity 2.5s ease}
+  .office svg.clock .dglow{opacity:.6}`);
 
   /* ---------- первый этаж (серый на всю ширину) ---------- */
   add(`<rect x="22" y="110" width="258" height="54" fill="url(#oGround)"/>`);
@@ -173,21 +179,21 @@
   }
   // флаги стоят с промежутками; ткань идёт плавной волной (полосы со сдвигом фазы), древко слегка покачивается
   const FW = 14, FH = 9.4, NF = 8, FSW = FW/NF, FT = 1.9;
-  let fdefs = '';
+  let fdefs = '', FLAGS = '';
   for (let k=0;k<NF;k++) fdefs += `<clipPath id="fsc${k}"><rect x="${(k*FSW-0.05).toFixed(2)}" y="-6" width="${(FSW+0.1).toFixed(2)}" height="${FH+12}"/></clipPath>`;
   ['in','mx','co','ua','pl'].forEach((code, i) => {
-    const x = 166 + i*22.5, tx = x + 3.2, ty = 105;
+    const x = 166 + i*22.5, tx = x + 3.2, ty = 102.4;
     fdefs += `<g id="fa${i}">${flagArt(code, 0, 0, FW, FH)}<rect width="${FW}" height="${FH}" fill="url(#oFlagShade)"/><rect width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".25"/></g>`;
     let st = '';
     for (let k=0;k<NF;k++){
       const a = (0.1 + 1.1*k/(NF-1)).toFixed(2), d = -(FT*0.9)*(1-k/NF) - i*0.47;
       st += `<g class="fw" style="--a:${a};animation-delay:${d.toFixed(2)}s"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="animation-delay:${(d-FT/4).toFixed(2)}s" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
     }
-    add(`<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/>`);
-    add(`<g transform="translate(${tx} ${ty+0.2})"><g class="fsway" style="animation-delay:${(-i*0.9).toFixed(1)}s">${st}</g></g>`);
-    add(`<circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`);
+    FLAGS += `<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/>`;
+    FLAGS += `<g transform="translate(${tx} ${ty+0.2})"><g class="fsway" style="animation-delay:${(-i*0.9).toFixed(1)}s">${st}</g></g>`;
+    FLAGS += `<circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`;
   });
-  add(`<defs>${fdefs}</defs>`);
+  FLAGS += `<defs>${fdefs}</defs>`;   // рисуются позже — поверх гирлянды
   css.push(`
   .office .fw{animation:fwave ${FT}s ease-in-out infinite}
   .office .fsh{animation:fshade ${FT}s ease-in-out infinite}
@@ -207,7 +213,6 @@
   const rotA = (a0,a1,cx,cy) => `<animateTransform attributeName="transform" type="rotate" values="${a0} ${cx} ${cy};${a1} ${cx} ${cy};${a0} ${cx} ${cy}" ${SPL}/>`;
   const rotP = ([px,py],[cx,cy],deg) => { const r = deg*Math.PI/180, dx = px-cx, dy = py-cy; return [cx + dx*Math.cos(r) - dy*Math.sin(r), cy + dx*Math.sin(r) + dy*Math.cos(r)]; };
   const toW = ([px,py], X, s, m) => [X + m*s*px, 164 + s*py];
-  const f2 = v => v.toFixed(2);
   const an = (attr, a, b) => `<animate attributeName="${attr}" values="${f2(a)};${f2(b)};${f2(a)}" ${SPL}/>`;
 
   // манекен: вид спереди + профиль; их сжатие и разворот дают иллюзию вращения на 360°
@@ -373,6 +378,7 @@
   }
   garland(33, 24, 278, 32, 3);
   garland(111.5, 24, 278, 25, 2.5);
+  add(FLAGS);
 
   /* ---------- венок на воротах ---------- */
   add(`<circle cx="82.5" cy="136" r="7" fill="none" stroke="#1f7a3a" stroke-width="4"/><circle cx="82.5" cy="136" r="7" fill="none" stroke="#3aa35d" stroke-width="1.5" stroke-dasharray="2 3"/>`);
@@ -662,11 +668,33 @@
   const fbHost = document.getElementById('fbHost');
   if (fbHost) fbHost.innerHTML = `<svg viewBox="-20 -38 250 56" aria-hidden="true">${sleighInner('f')}</svg>`;
 
-  /* «часы» 2027 включаются через 3 с после появления сцены */
+  /* окна гаснут по одному в разных местах равномерно за всю песню; к её концу горит только 2027 */
   const svgEl = host.querySelector('svg'), sceneEl = host.closest('.scene');
+  let ls = 2027; const lr = () => { ls = (ls*9301+49297)%233280; return ls/233280; };
+  const pool = CELLS.filter(c => !c.dig).map(c => [lr(), c]).sort((p,q) => p[0]-q[0]).map(p => p[1]);
+  const order = [];
+  while (pool.length){
+    // следующее окошко — подальше от двух предыдущих, чтобы гасли «в разных местах»
+    const far = c => order.slice(-2).every(o => Math.hypot(o.x-c.x, (o.y-c.y)*2) > 45);
+    let i = pool.findIndex(far); if (i < 0) i = 0;
+    order.push(pool.splice(i,1)[0]);
+  }
+  function runLights(){
+    const audio = document.getElementById('music');
+    const D = audio && isFinite(audio.duration) && audio.duration > 30 ? audio.duration : 131;
+    const opened = window.cardOpenedAt || (performance.now() - 4600);
+    const S0 = 7, S1 = D - 5, step = (S1 - S0) / (order.length - 1);
+    const times = order.map((c,i) => S0 + i*step + (i && i < order.length-1 ? (lr()-0.5)*step*0.5 : 0));
+    let n = 0, timer = 0;
+    const tick = () => {
+      const st = (performance.now() - opened) / 1000;
+      while (n < order.length && st >= times[n]){ svgEl.querySelectorAll('.c'+order[n].k).forEach(e => e.classList.add('off')); n++; }
+      if (n >= order.length){ svgEl.classList.add('clock'); clearInterval(timer); }
+    };
+    timer = setInterval(tick, 250); tick();
+  }
   if (sceneEl){
-    const arm = () => setTimeout(() => svgEl.classList.add('clock'), 3000);
-    if (sceneEl.classList.contains('on')) arm();
-    else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); arm(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
+    if (sceneEl.classList.contains('on')) runLights();
+    else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); runLights(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
   }
 })();
