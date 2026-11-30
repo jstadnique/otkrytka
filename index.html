@@ -77,9 +77,6 @@
   .office .flick{animation:flick 9s steps(1) infinite}
   @keyframes flick{0%,100%{opacity:1}45%{opacity:0}70%{opacity:1}}
   .office .sleigh-bob{animation:sbob 1.6s ease-in-out infinite}
-  .office .leg-a{animation:gal .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}
-  .office .leg-b{animation:gal .5s ease-in-out -.25s infinite alternate;transform-box:fill-box;transform-origin:top}
-  .office .trail{animation:bulb .8s ease-in-out infinite}
   /* 2027, пар, флаги, ёлки, снеговик, подарки */
   .office .y2027 .glow{animation:glow 2.2s ease-in-out infinite}
   @keyframes glow{0%,100%{opacity:.45}50%{opacity:1}}
@@ -97,7 +94,6 @@
   .gifts .gift{animation:jig 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
   @keyframes jig{0%,80%,100%{transform:none}84%{transform:translateY(-5px) rotate(-3deg)}88%{transform:translateY(0) rotate(2.5deg)}92%{transform:translateY(-2px) rotate(-1deg)}96%{transform:none}}
   @keyframes sbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-  @keyframes gal{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
   .office .tstar{animation:twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .line{width:72%;height:1px;margin:26px auto;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
   .lead{font-weight:700;font-size:clamp(15px,4.3vw,18px);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);line-height:1.45;margin-bottom:12px}
@@ -135,14 +131,28 @@
   #intro.hide{opacity:0;visibility:hidden}
   #intro .logo{margin:0;width:min(280px,72vw)}
   #intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%, rgba(255,220,140,.25), transparent 60%);opacity:0;transition:opacity .6s}
-  #intro .gwrap{position:relative;width:120px;height:120px}
-  #intro .g{position:relative;width:120px;overflow:visible;animation:hop 1.6s ease-in-out infinite}
+  #intro .gwrap{position:relative;width:176px;height:176px}
+  #intro .g{position:relative;display:block;width:176px;height:176px;overflow:visible;animation:gidle 3.4s ease-in-out infinite}
+  @keyframes gidle{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-1.5deg)}56%{transform:translateY(0) rotate(0)}62%{transform:translateY(-4px) rotate(-5deg)}67%{transform:translateY(-6px) rotate(5deg)}72%{transform:translateY(-3px) rotate(-3deg)}77%{transform:translateY(-1px) rotate(1.5deg)}82%{transform:translateY(0) rotate(0)}}
   #intro .glid,#intro .gbox{transform-box:fill-box;transform-origin:50% 100%}
+  #intro .glid{animation:lidp 3.4s ease-in-out infinite}
+  @keyframes lidp{0%,60%,80%,100%{transform:none}66%{transform:translateY(-5px) rotate(-2deg)}72%{transform:translateY(-2px) rotate(1deg)}}
   #intro .gin{opacity:0}
-  #intro .rays{position:absolute;left:50%;top:42%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;pointer-events:none;opacity:0;
+  #intro .gsp{animation:twinkle 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  #intro .gshine{animation:gshine 3.4s ease-in-out infinite}
+  @keyframes gshine{0%,38%{transform:translateX(0)}70%,100%{transform:translateX(230px)}}
+  #intro .halo{position:absolute;left:50%;top:52%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle, rgba(255,214,120,.5) 0%, rgba(255,170,60,.18) 35%, transparent 65%);animation:halo 3.4s ease-in-out infinite}
+  @keyframes halo{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+  #intro .rays{position:absolute;left:50%;top:49%;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;opacity:0;
     background:repeating-conic-gradient(from 0deg, rgba(255,226,140,.6) 0deg 7deg, rgba(255,226,140,0) 7deg 18deg);
     -webkit-mask:radial-gradient(circle, #000 12%, transparent 68%);mask:radial-gradient(circle, #000 12%, transparent 68%)}
-  #intro .burst{position:absolute;left:50%;top:40%;width:0;height:0}
+  #intro .burst{position:absolute;left:50%;top:48%;width:0;height:0}
+  #intro.opening .gshw{opacity:0}
+  #intro.opening .gsp{animation:none;opacity:0;transition:opacity .3s}
+  #intro.opening .gao{opacity:0;transition:opacity .3s .4s}
+  #intro.opening .halo{animation:haloOpen 1.2s ease-out forwards}
+  @keyframes haloOpen{0%{transform:scale(1);opacity:1}40%{transform:scale(1.5);opacity:1}100%{transform:scale(1.9);opacity:.6}}
   #intro .burst i{position:absolute;left:-4px;top:-3px;width:8px;height:5px;border-radius:1.5px;opacity:0}
   #intro.opening{cursor:default}
   #intro.opening::before{opacity:1}
@@ -165,7 +175,6 @@
   body.opened .card{animation:cardIn 1.5s cubic-bezier(.2,.75,.25,1) both}
   @keyframes cardIn{from{transform:translateY(80px) scale(1.06);opacity:.2}to{transform:none;opacity:1}}
   #intro .tap{font-size:16px;letter-spacing:.06em;text-align:center;animation:pulse 2s ease-in-out infinite}
-  @keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
   @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 
   #sound{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;
@@ -196,20 +205,92 @@
 <div id="intro">
   <img class="logo" src="logo.png" alt="SmartWork Group">
   <div class="gwrap">
+    <div class="halo"></div>
     <div class="rays"></div>
     <div class="burst" id="burst"></div>
-    <svg class="g" viewBox="0 0 120 120" aria-hidden="true">
-      <defs><radialGradient id="gIn" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#fff7d1"/><stop offset=".5" stop-color="#ffd45a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd45a" stop-opacity="0"/></radialGradient></defs>
-      <g class="gbox">
-        <rect x="14" y="48" width="92" height="66" rx="4" fill="url(#stripes)"/>
-        <rect x="52" y="48" width="16" height="66" fill="#f2c14e"/>
-        <ellipse class="gin" cx="60" cy="50" rx="46" ry="26" fill="url(#gIn)"/>
-      </g>
-      <g class="glid">
-        <rect x="8" y="36" width="104" height="18" rx="3" fill="#fff" stroke="#e8e8e8"/>
-        <rect x="52" y="36" width="16" height="18" fill="#f2c14e"/>
-        <path d="M60 36c-22-26-42-10-30 0 8 6 30 0 30 0zM60 36c22-26 42-10 30 0-8 6-30 0-30 0z" fill="#f6c94c" stroke="#c89a2a" stroke-width="1.5"/>
-        <circle cx="60" cy="35" r="6" fill="#e9b53a"/>
+    <svg class="g" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="gIn" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#fff7d1"/><stop offset=".5" stop-color="#ffd45a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd45a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset=".55" stop-color="#f36d14"/><stop offset="1" stop-color="#d45200"/></linearGradient>
+        <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9540a"/><stop offset="1" stop-color="#9c3d00"/></linearGradient>
+        <linearGradient id="gLidF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb062"/><stop offset="1" stop-color="#f27519"/></linearGradient>
+        <linearGradient id="gLidT" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#ffb466"/><stop offset="1" stop-color="#ffd6a6"/></linearGradient>
+        <linearGradient id="gLidS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0670f"/><stop offset="1" stop-color="#b94c05"/></linearGradient>
+        <linearGradient id="gLight" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+        <linearGradient id="gAO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1e00" stop-opacity=".5"/><stop offset="1" stop-color="#5a1e00" stop-opacity="0"/></linearGradient>
+        <linearGradient id="gInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1a00"/><stop offset="1" stop-color="#8a3600"/></linearGradient>
+        <linearGradient id="rbF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8d7bd"/><stop offset=".35" stop-color="#fffdf8"/><stop offset=".7" stop-color="#f7eedf"/><stop offset="1" stop-color="#d6bf9c"/></linearGradient>
+        <linearGradient id="rbS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb791"/><stop offset=".5" stop-color="#e9dcc6"/><stop offset="1" stop-color="#b79d77"/></linearGradient>
+        <linearGradient id="rbT" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f3ede5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+        <radialGradient id="bowF" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f8efe0"/><stop offset="1" stop-color="#d4b98f"/></radialGradient>
+        <linearGradient id="bowB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5d1"/><stop offset="1" stop-color="#c2a57a"/></linearGradient>
+        <linearGradient id="bowIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8996c"/><stop offset="1" stop-color="#ecdcc2"/></linearGradient>
+        <radialGradient id="knotG" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8c19e"/></radialGradient>
+        <linearGradient id="gShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <pattern id="gPaper" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M4 1.5v5M1.5 4h5M2.3 2.3l3.4 3.4M5.7 2.3l-3.4 3.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".33"/><circle cx="12" cy="12" r="1" fill="#fff" opacity=".3"/></pattern>
+        <clipPath id="gFrontClip"><path d="M30 82 H140 V104 H134 V180 H36 V104 H30Z"/></clipPath>
+        <filter id="gSoft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+        <filter id="gSoft2" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
+      </defs>
+      <!-- искорки вокруг -->
+      <g transform="translate(22 56) scale(1)"><path class="gsp" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#fff6d0"/></g>
+      <g transform="translate(178 44) scale(.8)"><path class="gsp" style="animation-delay:-.7s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffffff"/></g>
+      <g transform="translate(186 128) scale(.6)"><path class="gsp" style="animation-delay:-1.4s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffe08a"/></g>
+      <g transform="translate(14 146) scale(.7)"><path class="gsp" style="animation-delay:-1s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffffff"/></g>
+      <g transform="translate(150 18) scale(.55)"><path class="gsp" style="animation-delay:-1.8s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#fff6d0"/></g>
+      <g transform="translate(4 4)">
+        <ellipse cx="98" cy="183" rx="70" ry="8" fill="#021a0c" opacity=".5" filter="url(#gSoft)"/>
+        <g class="gbox">
+          <path d="M36 100 L58 88 L156 88 L134 100Z" fill="url(#gInside)"/>
+          <path d="M134 100 L156 88 L156 166 L134 180Z" fill="url(#gSide)"/>
+          <path d="M147.04 92.9 L154.96 88.6 L154.96 168.57 L147.04 172.89Z" fill="url(#rbS)"/>
+          <rect x="36" y="100" width="98" height="80" fill="url(#gFront)"/>
+          <rect x="36" y="100" width="98" height="80" fill="url(#gPaper)"/>
+          <rect x="36" y="100" width="98" height="80" fill="url(#gLight)"/>
+          <rect x="77" y="100" width="16" height="80" fill="url(#rbF)"/>
+          <path d="M77 100V180M93 100V180" stroke="#b9a78f" stroke-width=".6" opacity=".7"/>
+          <path d="M134 100V180" stroke="#ffd2a3" stroke-width=".8" opacity=".55"/>
+          <rect class="gao" x="36" y="104" width="98" height="9" fill="url(#gAO)"/>
+          <ellipse class="gin" cx="96" cy="94" rx="62" ry="30" fill="url(#gIn)"/>
+        </g>
+        <g class="glid">
+          <path d="M140 82 L162 70 L162 92 L140 104Z" fill="url(#gLidS)"/>
+          <path d="M147.04 78.16 L154.96 73.84 L154.96 95.84 L147.04 100.16Z" fill="url(#rbS)"/>
+          <path d="M30 82 L52 70 L162 70 L140 82Z" fill="url(#gLidT)"/>
+          <path d="M30 82 L52 70 L162 70 L140 82Z" fill="url(#gPaper)" opacity=".6"/>
+          <path d="M77 82 L99 70 L115 70 L93 82Z" fill="url(#rbT)"/>
+          <path d="M37.04 78.16 L147.04 78.16 L154.96 73.84 L44.96 73.84Z" fill="url(#rbT)"/>
+          <path d="M37.04 78.16 L147.04 78.16 M44.96 73.84 L154.96 73.84 M77 82 L99 70 M93 82 L115 70" stroke="#d8cbbb" stroke-width=".5"/>
+          <rect x="30" y="82" width="110" height="22" fill="url(#gLidF)"/>
+          <rect x="30" y="82" width="110" height="22" fill="url(#gPaper)"/>
+          <rect x="30" y="82" width="110" height="22" fill="url(#gLight)"/>
+          <rect x="77" y="82" width="16" height="22" fill="url(#rbF)"/>
+          <path d="M30 82.5H140" stroke="#ffe6c9" stroke-width="1" opacity=".9"/>
+          <path d="M30 103.6H140" stroke="#9e3d00" stroke-width=".8" opacity=".6"/>
+          <!-- бант: тень, задние петли, хвосты, передние петли, узел -->
+          <g transform="translate(96 75) scale(1.3) translate(-96 -75)">
+          <ellipse cx="96" cy="80" rx="42" ry="5" fill="#7a2e00" opacity=".3" filter="url(#gSoft2)"/>
+          <path d="M95 72 C88 56 70 44 62 50 C55 56 66 68 95 74Z" fill="url(#bowB)" stroke="#b5a28b" stroke-width=".6"/>
+          <path d="M97 72 C104 56 122 44 130 50 C137 56 126 68 97 74Z" fill="url(#bowB)" stroke="#b5a28b" stroke-width=".6"/>
+          <path d="M92 70 C85 60 72 52 66 54 C64 58 74 66 92 71Z" fill="#a8957c" opacity=".55"/>
+          <path d="M100 70 C107 60 120 52 126 54 C128 58 118 66 100 71Z" fill="#a8957c" opacity=".55"/>
+          <path d="M93 78 C88 88 82 98 74 114 L81 111 L84 119 C90 104 95 92 98 80Z" fill="url(#rbF)" stroke="#c2af97" stroke-width=".6"/>
+          <path d="M93 78 C88 88 82 98 74 114 L77.5 112.5 C84 99 90 89 95 79Z" fill="#d6c8b6" opacity=".75"/>
+          <path d="M99 78 C104 90 110 102 116 118 L109.5 114 L107 122 C102 106 99 94 95 80Z" fill="url(#rbF)" stroke="#c2af97" stroke-width=".6"/>
+          <path d="M99 78 C104 90 110 102 116 118 L113 116.2 C108 102 102 91 97 79.5Z" fill="#d6c8b6" opacity=".6"/>
+          <path d="M94 75 C82 60 52 56 44 66 C38 76 52 88 70 86 C80 85 88 80 94 76Z" fill="url(#bowF)" stroke="#c1ae96" stroke-width=".6"/>
+          <path d="M98 75 C110 60 140 56 148 66 C154 76 140 88 122 86 C112 85 104 80 98 76Z" fill="url(#bowF)" stroke="#c1ae96" stroke-width=".6"/>
+          <path d="M88 75 C78 66 58 64 52 70 C56 75 72 77 88 76Z" fill="url(#bowIn)" opacity=".85"/>
+          <path d="M104 75 C114 66 134 64 140 70 C136 75 120 77 104 76Z" fill="url(#bowIn)" opacity=".85"/>
+          <path d="M86 66 C74 59 56 60 49 67" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85"/>
+          <path d="M106 66 C118 59 136 60 143 67" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85"/>
+          <path d="M90 77 C80 82 66 84 56 80M102 77 C112 82 126 84 136 80" stroke="#c9b9a5" stroke-width="1" fill="none" opacity=".8"/>
+          <path d="M89 69 Q96 65.5 103 69 Q106 75 103 81 Q96 84 89 81 Q86 75 89 69Z" fill="url(#knotG)" stroke="#bba98f" stroke-width=".6"/>
+          <path d="M92 71 Q95.5 75 92 80M100 71 Q96.5 75 100 80" stroke="#cdbfae" stroke-width=".8" fill="none" opacity=".85"/>
+          <path d="M91.5 70.2 Q96 68 100.5 70.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".9"/>
+          </g>
+        </g>
+        <g class="gshw" clip-path="url(#gFrontClip)"><path class="gshine" d="M0 60 L26 60 L-24 200 L-50 200Z" fill="url(#gShine)"/></g>
       </g>
     </svg>
   </div>

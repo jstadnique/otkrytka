@@ -11,9 +11,14 @@
 
   /* ---------- градиенты ---------- */
   add(`<defs>
-    <linearGradient id="oWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e6ea"/></linearGradient>
-    <linearGradient id="oWallSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#b9c1ca" stop-opacity=".45"/></linearGradient>
-    <linearGradient id="oGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3b8be"/><stop offset="1" stop-color="#959ca3"/></linearGradient>
+    <linearGradient id="oWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e6ea"/><stop offset="1" stop-color="#c9cfd5"/></linearGradient>
+    <linearGradient id="oWallSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#8f99a4" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="oGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3a9b0"/><stop offset="1" stop-color="#858c94"/></linearGradient>
+    <filter id="oGlowS" x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="oGlowC" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
+    <linearGradient id="oTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".22" stop-color="#ffc061" stop-opacity=".9"/><stop offset=".6" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></linearGradient>
+    <linearGradient id="oClock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffd36b"/></linearGradient>
+    <linearGradient id="oFlagShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#000" stop-opacity=".13"/><stop offset=".8" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
     <linearGradient id="oOrange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#e8631a"/></linearGradient>
     <linearGradient id="oPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5158"/><stop offset="1" stop-color="#30353a"/></linearGradient>
     <linearGradient id="oGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a6480"/><stop offset="1" stop-color="#1f2d3b"/></linearGradient>
@@ -34,11 +39,12 @@
   </defs>`);
 
   /* ---------- окна ---------- */
-  function pane(x,y,w,h,force){
+  const upperPanes = [];   // стёкла верхних этажей: [x, y, w, h, уровень] — из них складываются «часы» 2027
+  function pane(x,y,w,h,force,up){
     add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oGlass)"/>`);
     let lit = rnd() < 0.72, flick = rnd() < 0.18;
     if (force){ lit = true; flick = false; }
-    add(`<rect class="lit${flick?' flick':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`);
+    add(`<rect class="lit${flick?' flick':''}${up?' up':''}" style="animation-delay:${(-rnd()*9).toFixed(1)}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#oLit)" opacity="${lit?1:0}"/>`);
     add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".18"/>`);
   }
 
@@ -49,9 +55,10 @@
   add(`<rect x="21" y="26.5" width="260" height="2.2" fill="#5d646b"/>`);           // тёмный парапет по верху
 
   /* две ленты окон в оранжевой рамке (левая часть, как на фото) */
-  function band(y, h, pattern){
+  const W3 = [[],[]];
+  function band(y, h, pattern, lv){
     const x0 = 26, W = 184;
-    add(`<rect x="${x0}" y="${y}" width="${W}" height="${h}" fill="#f4f5f6"/>`);
+    add(`<rect x="${x0}" y="${y}" width="${W}" height="${h}" fill="#dde1e5"/>`);
     add(`<rect x="${x0+0.8}" y="${y+0.8}" width="${W-1.6}" height="${h-1.6}" fill="none" stroke="url(#oOrange)" stroke-width="1.6"/>`);
     const items = pattern.map(p => p[0]==='W' ? {t:'W', n:+p.slice(1)} : {t:p});
     const N = items.reduce((s,i)=>s+(i.n||0),0), S = items.filter(i=>!i.n).length, G = items.filter(i=>i.n).length;
@@ -62,8 +69,9 @@
       if (it.t==='W'){
         const gw = it.n*pw + it.n*1.0 + 1.2;
         add(`<rect x="${x}" y="${wy}" width="${gw}" height="${wh}" fill="#2b3036"/>`);
-        let px = x + 1.1;
-        for (let i=0;i<it.n;i++){ pane(px, wy+1.1, pw, wh-2.2); px += pw + 1.0; }
+        let px = x + 1.1; const grp = [];
+        for (let i=0;i<it.n;i++){ pane(px, wy+1.1, pw, wh-2.2, false, true); upperPanes.push([px, wy+1.1, pw, wh-2.2, lv]); grp.push([px, wy+1.1, pw, wh-2.2]); px += pw + 1.0; }
+        if (it.n === 3) W3[lv].push(grp);   // тройки окон — «разряды» часов 2027
         x += gw + gap;
       } else {
         add(`<rect x="${x}" y="${wy}" width="${sw}" height="${wh}" fill="${it.t==='O'?'url(#oOrange)':'url(#oPanel)'}"/>`);
@@ -71,12 +79,56 @@
       }
     }
   }
-  band(62, 21, ['W4','W4','W2','D','W3','O','W2','W3']);
-  band(86, 22, ['W3','D','W2','D','W2','O','W2','D','W2','W3']);
+  // четыре тройки окон в обеих лентах стоят строго друг под другом — в них загорятся цифры 2027
+  band(62, 21, ['W3','W2','D','W3','W2','O','W3','W2','D','W3'], 0);
+  band(86, 22, ['W3','D','W2','W3','O','W2','W3','D','W2','W3'], 1);
 
   /* правая часть: окно | оранжевая вставка | окно — окно */
-  function win(x,y,w,h){ add(`<rect x="${x-1.4}" y="${y-1.4}" width="${w+2.8}" height="${h+2.8}" rx=".6" fill="#2b3036"/>`); pane(x,y,w,h); add(`<rect x="${x+w/2-0.5}" y="${y}" width="1" height="${h}" fill="#2b3036"/>`); }
-  [63.5,88].forEach(y=>{ win(219,y,12,16); add(`<rect x="233" y="${y-1.4}" width="6" height="18.8" fill="url(#oOrange)"/>`); win(241,y,12,16); win(260,y,12,16); });
+  function win(x,y,w,h,lv){ add(`<rect x="${x-1.4}" y="${y-1.4}" width="${w+2.8}" height="${h+2.8}" rx=".6" fill="#2b3036"/>`); pane(x,y,w,h,false,true); add(`<rect x="${x+w/2-0.5}" y="${y}" width="1" height="${h}" fill="#2b3036"/>`); upperPanes.push([x,y,w/2-0.5,h,lv],[x+w/2+0.5,y,w/2-0.5,h,lv]); }
+  [63.5,88].forEach((y,lv)=>{ win(219,y,12,16,lv); add(`<rect x="233" y="${y-1.4}" width="6" height="18.8" fill="url(#oOrange)"/>`); win(241,y,12,16,lv); win(260,y,12,16,lv); });
+
+  /* ---------- снег на карнизах окон ---------- */
+  function ledge(x0, x1, y){
+    let d = `M${x0} ${y+0.9} Q${x0-0.7} ${y-0.7} ${x0+1.6} ${(y-1.2).toFixed(2)}`, x = x0 + 1.6;
+    while (x < x1 - 4){
+      const nx = Math.min(x1 - 1.6, x + 4 + rnd()*6), h = 0.5 + rnd()*1.1;
+      d += ` Q${((x+nx)/2).toFixed(1)} ${(y-1.2-h).toFixed(2)} ${nx.toFixed(1)} ${(y-1.1-rnd()*0.3).toFixed(2)}`;
+      x = nx;
+    }
+    d += ` Q${x1+0.7} ${y-0.7} ${x1} ${y+0.9}Z`;
+    add(`<path d="${d}" fill="url(#oSnow)"/>`);
+  }
+  ledge(25, 211, 62.4); ledge(25, 211, 86.4);
+  [62.3, 86.8].forEach(y => { ledge(217.2, 254.8, y); ledge(258.2, 273.8, y); });
+
+  /* ---------- «большие часы»: через ~7 с после открытия в верхних окнах остаются гореть
+       только квадраты, которые по очереди складываются в 2027 ---------- */
+  // шрифт 3×6: строки 0–2 — верхняя лента окон, 3–5 — нижняя; каждое окно делится на 3 «квадрата»
+  const FONT = { '2':['###','..#','###','#..','#..','###'], '0':['###','#.#','#.#','#.#','#.#','###'], '7':['###','..#','..#','.#.','.#.','.#.'] };
+  let cells = '', glows = '';
+  '2027'.split('').forEach((ch, d) => {
+    const t0 = 0.3 + d*0.85;
+    let g = '';
+    FONT[ch].forEach((row, r) => {
+      const lv = r < 3 ? 0 : 1, sub = r % 3, grp = W3[lv][d];
+      [...row].forEach((c, col) => {
+        if (c !== '#' || !grp) return;
+        const p = grp[col], gp = 1, h = (p[3] - 2*gp)/3, y = p[1] + sub*(h+gp);
+        const geo = `x="${(p[0]+0.25).toFixed(2)}" y="${y.toFixed(2)}" width="${(p[2]-0.5).toFixed(2)}" height="${h.toFixed(2)}"`;
+        cells += `<rect class="px" style="transition-delay:${(t0 + r*0.08 + col*0.03).toFixed(2)}s" ${geo} fill="url(#oClock)"/>`;
+        g += `<rect ${geo}/>`;
+      });
+    });
+    glows += `<g class="dglow" style="transition-delay:${t0.toFixed(2)}s">${g}</g>`;
+  });
+  add(`<g fill="#ffb347" filter="url(#oGlowC)">${glows}</g>${cells}`);
+  css.push(`
+  .office .up{transition:opacity 1.2s ease}
+  .office svg.clock .up{animation:none!important;opacity:.06}
+  .office .px{opacity:0;transition:opacity .35s ease}
+  .office svg.clock .px{opacity:1}
+  .office .dglow{opacity:0;transition:opacity 1s ease}
+  .office svg.clock .dglow{opacity:.5}`);
 
   /* ---------- первый этаж (серый на всю ширину) ---------- */
   add(`<rect x="22" y="110" width="258" height="54" fill="url(#oGround)"/>`);
@@ -95,68 +147,149 @@
   // правые окна-двери
   const rightPanes = [];
   [221,239,257].forEach(x=>{ add(`<rect x="${x}" y="117" width="15" height="47" fill="#2b3036"/>`); pane(x+1.5,119,12,45,true); rightPanes.push([x+1.5,119,12,45]); });
-  // флаги над правыми окнами (как на фото)
-  const flags = [['#2e8b3e','#fff','#d62828','v'],['#2e8b3e','#fff','#d62828','v'],['#ffcd00','#003893','#ce1126','h'],['#ffcd00','#0057b7','h2'],['#ffffff','#dc143c','h2']];
-  flags.forEach((f,i)=>{
-    const x = 226 + i*10.5;
-    add(`<line x1="${x}" y1="116" x2="${x+3}" y2="103" stroke="#d8dde2" stroke-width="1"/>`);
-    const fx = x+3, fy = 103, w = 7, h = 5;
-    add(`<g class="wave" style="animation-delay:${(-i*0.37).toFixed(2)}s">`);
-    if (f[3]==='v') add(`<rect x="${fx}" y="${fy}" width="${w/3}" height="${h}" fill="${f[0]}"/><rect x="${fx+w/3}" y="${fy}" width="${w/3}" height="${h}" fill="${f[1]}"/><rect x="${fx+2*w/3}" y="${fy}" width="${w/3}" height="${h}" fill="${f[2]}"/>`);
-    else if (f[3]==='h') add(`<rect x="${fx}" y="${fy}" width="${w}" height="${h/3}" fill="${f[0]}"/><rect x="${fx}" y="${fy+h/3}" width="${w}" height="${h/3}" fill="${f[1]}"/><rect x="${fx}" y="${fy+2*h/3}" width="${w}" height="${h/3}" fill="${f[2]}"/>`);
-    else add(`<rect x="${fx}" y="${fy}" width="${w}" height="${h/2}" fill="${f[0]}"/><rect x="${fx}" y="${fy+h/2}" width="${w}" height="${h/2}" fill="${f[1]}"/>`);
-    add(`</g>`);
+  // флаги над правыми дверями (как на фото, вдвое крупнее): Индия, Мексика, Колумбия, Украина, Польша
+  function flagArt(code, x, y, w, h){
+    const r = (yy, hh, c) => `<rect x="${x}" y="${(y+yy).toFixed(2)}" width="${w}" height="${hh.toFixed(2)}" fill="${c}"/>`;
+    const v = (xx, ww, c) => `<rect x="${(x+xx).toFixed(2)}" y="${y}" width="${ww.toFixed(2)}" height="${h}" fill="${c}"/>`;
+    const cx = x + w/2, cy = y + h/2;
+    switch (code){
+      case 'in': return r(0,h/3,'#ff9933') + r(h/3,h/3,'#ffffff') + r(2*h/3,h/3,'#138808') + `<circle cx="${cx}" cy="${cy}" r="1.25" fill="none" stroke="#000080" stroke-width=".35"/><circle cx="${cx}" cy="${cy}" r=".35" fill="#000080"/>`;
+      case 'mx': return v(0,w/3,'#006847') + v(w/3,w/3,'#ffffff') + v(2*w/3,w/3,'#ce1126') + `<ellipse cx="${cx}" cy="${cy-0.2}" rx="1.05" ry=".95" fill="#8c5a2b"/><path d="M${cx-1.4} ${cy+0.9} Q${cx} ${cy+1.9} ${cx+1.4} ${cy+0.9}" stroke="#2e7d32" stroke-width=".4" fill="none"/>`;
+      case 'co': return r(0,h/2,'#fcd116') + r(h/2,h/4,'#003893') + r(3*h/4,h/4,'#ce1126');
+      case 'ua': return r(0,h/2,'#0057b7') + r(h/2,h/2,'#ffd700');
+      case 'pl': return r(0,h/2,'#ffffff') + r(h/2,h/2,'#dc143c');
+    }
+  }
+  ['in','mx','co','ua','pl'].forEach((code, i) => {
+    const x = 213 + i*12, tx = x + 3.2, ty = 105, FW = 14, FH = 9.4;
+    add(`<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/><circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`);
+    add(`<g class="wave" style="animation-delay:${(-i*0.37).toFixed(2)}s">${flagArt(code, tx, ty+0.2, FW, FH)}<rect x="${tx}" y="${ty+0.2}" width="${FW}" height="${FH}" fill="url(#oFlagShade)"/><rect x="${tx}" y="${ty+0.2}" width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".25"/></g>`);
   });
 
-  /* ---------- вечеринка-«марионетки» за окнами (отсылка к «Один дома»):
-       кто-то справа тянет верёвку, к ней привязаны руки фигур — все двигаются в такт ---------- */
-  const SIL = '#3a2210';
-  const st = `stroke="${SIL}" stroke-width="2" stroke-linecap="round" fill="none"`;
-  const ROPE = 127;
-  function dancer(x, kind, s){
-    const hy = (ROPE - 164)/s;          // высота верёвки в локальных координатах фигуры
-    const body = kind==='dress'
-      ? `<path d="M-2.6 -18 L2.6 -18 L5.2 -7 L-5.2 -7Z" fill="${SIL}"/><path d="M-1.6 -7 L-2 0 M1.6 -7 L2 0" ${st}/>`
-      : `<path d="M-3 -18 L3 -18 L2.6 -9 L-2.6 -9Z" fill="${SIL}"/><path d="M-1.5 -9 L-3.5 0 M1.5 -9 L3.5 0" ${st}/>`;
-    const hat = kind==='hat' ? `<path d="M-2.4 -23.5 L0 -30 L2.4 -23.5Z" fill="${SIL}"/>` : '';
-    return `<g transform="translate(${x} 164) scale(${s})"><g class="mbody">
-      <circle cx="0" cy="-21.5" r="2.7" fill="${SIL}"/>${hat}${body}
-      <g class="mArmL"><path d="M-2.6 -17 L-7 -23" ${st}/><line x1="-7" y1="-23" x2="-7" y2="${hy}" stroke="#2a1a0c" stroke-width=".45"/></g>
-      <g class="mArmR"><path d="M2.6 -17 L7 -23" ${st}/><line x1="7" y1="-23" x2="7" y2="${hy}" stroke="#2a1a0c" stroke-width=".45"/></g>
-    </g></g>`;
-  }
+  /* ---------- сцена-отсылка к «Один дома»: силуэты за большими окнами первого этажа ----------
+     • картонный баскетболист с рукой на поясе ездит на игрушечном поезде вдоль окон
+     • манекен на подставке вращается вокруг своей оси
+     • двое сидят за столом, от их рук верёвки тянутся к соседнему окну, где их «оживляет» невысокий мальчик */
+  const SIL = '#2a1709';
+  const SA = `fill="${SIL}" stroke="${SIL}" stroke-width=".35" stroke-linejoin="round"`;
   const clipRects = [...shopPanes, ...rightPanes].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
   add(`<clipPath id="cpParty">${clipRects}</clipPath>`);
-  add(`<g clip-path="url(#cpParty)" opacity=".88">
-    <g class="mrope"><line x1="140" y1="${ROPE}" x2="266" y2="${ROPE}" stroke="#2a1a0c" stroke-width=".8"/></g>
-    <g class="mglide">${dancer(150,'up',1.25)}${dancer(161,'dress',1.15)}${dancer(198,'hat',1.25)}${dancer(209,'up',1.2)}${dancer(227,'dress',1.2)}${dancer(245,'up',1.25)}</g>
-    <g transform="translate(265 164) scale(1.3)"><g class="puller">
-      <circle cx="0" cy="-21.5" r="2.7" fill="${SIL}"/>
-      <path d="M-3 -18 L3 -18 L2.6 -9 L-2.6 -9Z" fill="${SIL}"/><path d="M-1.5 -9 L-3.5 0 M1.5 -9 L3.5 0" ${st}/>
-      <path class="pullArm" d="M-1.5 -17 L-6 -26.5" ${st}/>
-    </g></g>
+  const PER = 1.4;
+  const SPL = `calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" dur="${PER}s" repeatCount="indefinite"`;
+  const rotA = (a0,a1,cx,cy) => `<animateTransform attributeName="transform" type="rotate" values="${a0} ${cx} ${cy};${a1} ${cx} ${cy};${a0} ${cx} ${cy}" ${SPL}/>`;
+  const rotP = ([px,py],[cx,cy],deg) => { const r = deg*Math.PI/180, dx = px-cx, dy = py-cy; return [cx + dx*Math.cos(r) - dy*Math.sin(r), cy + dx*Math.sin(r) + dy*Math.cos(r)]; };
+  const toW = ([px,py], X, s, m) => [X + m*s*px, 164 + s*py];
+  const f2 = v => v.toFixed(2);
+
+  // манекен: вид спереди + профиль; их сжатие и разворот дают иллюзию вращения на 360°
+  const MAN_FRONT = `
+    <circle cx="0" cy="-31.6" r="2.35"/>
+    <path d="M-2.4 -31.4 Q-2.8 -34.4 0 -34.5 Q2.8 -34.4 2.5 -31.4 Q1.8 -33 0 -33.1 Q-1.8 -33 -2.4 -31.4Z"/>
+    <circle cx="2.7" cy="-33.6" r="1.25"/>
+    <path d="M-.75 -29.6 L.75 -29.6 L.85 -28.2 L-.85 -28.2Z"/>
+    <path d="M-4.2 -28.3 Q0 -29.1 4.2 -28.3 Q5 -27.7 4.6 -26.1 L3.5 -22.7 Q3.1 -20.8 3.5 -19.2 L7.3 -9.6 L-7.3 -9.6 L-3.5 -19.2 Q-3.1 -20.8 -3.5 -22.7 L-4.6 -26.1 Q-5 -27.7 -4.2 -28.3Z"/>
+    <path d="M-2.9 -9.8 L-2.5 -1.7 L-1.1 -1.7 L-.8 -9.8Z M2.9 -9.8 L2.5 -1.7 L1.1 -1.7 L.8 -9.8Z"/>
+    <path d="M-2.7 -1.9 L-.9 -1.9 L-.8 0 L-3.1 0Z M2.7 -1.9 L.9 -1.9 L.8 0 L3.1 0Z"/>
+    <path d="M-4.3 -27.7 Q-6.9 -25.1 -7.1 -22.6 L-3.5 -20.5 L-3.7 -21.9 L-5.9 -23.2 Q-5.5 -25.3 -3.8 -26.7Z"/>
+    <path d="M4.3 -27.7 Q6.1 -24 6.5 -20 Q6.7 -18 6.3 -16.4 L5.2 -16.4 Q5.2 -18.4 5 -20 Q4.6 -23.4 3.6 -26.5Z"/>`;
+  const MAN_SIDE = `
+    <circle cx="0" cy="-31.6" r="2.35"/>
+    <path d="M2.1 -32.2 L3.1 -31.1 L2.1 -30.7Z"/>
+    <path d="M-2.4 -31 Q-2.8 -34.4 .2 -34.4 Q2.4 -34.2 2.3 -32.6 Q.8 -33.1 -.6 -32.6 Q-1.6 -32 -2.4 -31Z"/>
+    <circle cx="-2.6" cy="-32.8" r="1.35"/>
+    <path d="M-.8 -29.6 L.6 -29.6 L.7 -28.2 L-.9 -28.2Z"/>
+    <path d="M-1.7 -28.5 Q.6 -29 1.6 -28 Q3.3 -26.4 2.7 -24.6 Q1.9 -23.4 1.7 -22 Q1.5 -20.6 1.9 -19.6 L4.2 -9.6 L-4 -9.6 L-2.1 -19.6 Q-2.3 -22 -2.1 -24 Q-2.5 -27 -1.7 -28.5Z"/>
+    <path d="M-1.5 -9.8 L-1.3 -1.7 L.7 -1.7 L.9 -9.8Z"/>
+    <path d="M-1.5 -1.9 L1.9 -1.9 Q2.7 -1 2.5 0 L-1.5 0Z"/>
+    <path d="M-.7 -27.6 Q.7 -24 .9 -20 Q1 -18.4 .7 -17.2 L-.3 -17.2 Q-.2 -18.6 -.3 -20 Q-.6 -24 -1.5 -27Z"/>`;
+  const MAN = `<g transform="translate(150 164) scale(1.05)" ${SA}>
+    <ellipse cx="0" cy="-1.4" rx="6.4" ry="1.5"/><rect x="-6.4" y="-1.4" width="12.8" height="1.4"/>
+    <g transform="translate(0 -2.8)">
+      <g>${MAN_FRONT}<animateTransform attributeName="transform" type="scale" values="1 1;0 1;-1 1;0 1;1 1" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".4 0 1 1;0 0 .6 1;.4 0 1 1;0 0 .6 1" dur="5s" repeatCount="indefinite"/></g>
+      <g>${MAN_SIDE}<animateTransform attributeName="transform" type="scale" values="0 1;1 1;0 1;-1 1;0 1" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines="0 0 .6 1;.4 0 1 1;0 0 .6 1;.4 0 1 1" dur="5s" repeatCount="indefinite"/></g>
+    </g>
+  </g>`;
+
+  // картонный баскетболист: рука на поясе, во второй — мяч; стоит на платформе игрушечного поезда
+  const BALLER = `
+    <circle cx="0" cy="-35.2" r="2.7"/>
+    <path d="M-.9 -32.8 L.9 -32.8 L1.1 -31 L-1.1 -31Z"/>
+    <path d="M-5.6 -31.2 Q-2.5 -32 0 -31.6 Q2.5 -32 5.6 -31.2 Q6.6 -30.6 6.2 -28.6 L4.9 -24.5 Q4.6 -21.5 5 -19.4 L-5 -19.4 Q-4.6 -21.5 -4.9 -24.5 L-6.2 -28.6 Q-6.6 -30.6 -5.6 -31.2Z"/>
+    <path d="M-5.3 -19.8 L5.3 -19.8 L6.2 -11.6 L1 -11.2 L0 -13.6 L-1 -11.2 L-6.2 -11.6Z"/>
+    <path d="M-4.6 -11.6 Q-4.4 -6 -3.9 -1.6 L-1.7 -1.6 Q-1.4 -6 -1.1 -11.4Z"/>
+    <path d="M4.6 -11.6 Q4.4 -6 3.9 -1.6 L1.7 -1.6 Q1.4 -6 1.1 -11.4Z"/>
+    <path d="M-4.4 -2 L-1.4 -2 Q-.9 -.8 -1 0 L-5.4 0 Q-5.4 -1.2 -4.4 -2Z"/>
+    <path d="M4.4 -2 L1.4 -2 Q.9 -.8 1 0 L5.4 0 Q5.4 -1.2 4.4 -2Z"/>
+    <path d="M-5.8 -30.4 Q-8.4 -28 -9.4 -24.6 Q-9.6 -23.4 -8.4 -22.6 L-5 -20.4 L-4.6 -21.8 L-7.4 -23.8 Q-7 -26.6 -5 -28.4Z"/>
+    <path d="M5.8 -30.4 Q7.6 -26 7.6 -22 Q7.8 -18.6 7.6 -16.6 L6.2 -16.6 Q6 -19 5.8 -22 Q5.4 -25.6 4.6 -28.2Z"/>
+    <circle cx="8.4" cy="-14.6" r="2.7"/>
+    <rect x="-8.5" y="0" width="17" height="3" rx=".6"/>
+    <rect x="-9.2" y="-.7" width="18.4" height=".9"/>
+    <circle cx="-5.5" cy="3.8" r="1.4"/><circle cx="0" cy="3.8" r="1.4"/><circle cx="5.5" cy="3.8" r="1.4"/>`;
+  const TRAIN = `<g ${SA}><animateTransform attributeName="transform" type="translate" values="161 158.6;229 158.6;161 158.6" keyTimes="0;.5;1" calcMode="spline" keySplines=".5 0 .5 1;.5 0 .5 1" dur="9s" repeatCount="indefinite"/>${BALLER}</g>`;
+
+  // двое за столом (вид сбоку); руки поднимаются, когда мальчик тянет верёвки
+  function seated(X, m, woman){
+    const s = 1.05, S0 = [-0.2,-22.6], H = [5.2,-23.2], A1 = -45;
+    const hair = woman
+      ? `<path d="M-2.5 -25.6 Q-3.3 -29.9 .2 -29.7 Q2.9 -29.6 2.9 -27.4 Q1.6 -28.3 .2 -28.2 Q-1.2 -27.9 -1.5 -25.3 Q-1.6 -23.5 -2.7 -23.3 Q-3.1 -24.4 -2.5 -25.6Z"/><circle cx="-2.9" cy="-28.6" r="1.25"/>`
+      : `<path d="M-2.4 -27.4 Q-2.5 -29.7 .2 -29.5 Q2.5 -29.5 2.9 -27.6 Q1.6 -28.5 .4 -28.3 Q-1.2 -28.1 -1.6 -26.2Z"/>`;
+    const body = `
+      <path d="M-5 -26.5 L-3.9 -26.5 L-3.6 -12.6 L3.4 -12.6 L3.4 -11.4 L2.9 -11.4 L2.9 0 L2 0 L2 -11.4 L-3.5 -11.4 L-3.5 0 L-4.4 0 L-4.5 -12Z"/>
+      <path d="M-3 -12.8 Q-3.6 -17 -2.6 -22.4 Q-2 -24 0 -24 Q1.6 -24 2 -22.6 Q2.6 -19 2 -15.6 Q1.8 -13.6 2.4 -12.8Z"/>
+      <path d="M-2.6 -14.4 L5.4 -14.4 Q6.4 -14.2 6.4 -13 L6.6 -1.8 L8.6 -1.4 Q9 -.6 8.6 0 L5 0 L5 -11.8 L-2.6 -11.8Z"/>
+      <path d="M-.8 -24.4 L.9 -24.4 L.9 -23.4 L-.8 -23.4Z"/>
+      <circle cx=".2" cy="-26.6" r="2.6"/><path d="M2.6 -27.2 L3.6 -26.2 L2.6 -25.8Z"/>${hair}`;
+    const arm = `<g><path d="M-1.2 -23.2 Q1.2 -21.2 2.6 -19.4 Q3.6 -18.8 4.4 -20 L5.6 -22.4 L4.6 -22.9 L3.4 -20.9 Q2.9 -20.3 2.4 -20.8 Q.8 -22.6 -.2 -24Z"/><circle cx="5.2" cy="-23" r=".95"/>${rotA(0,A1,S0[0],S0[1])}</g>`;
+    return { svg:`<g transform="translate(${X} 164) scale(${m*s} ${s})" ${SA}>${body}${arm}</g>`, hr: toW(H,X,s,m), hp: toW(rotP(H,S0,A1),X,s,m) };
+  }
+  const pA = seated(195, 1, false), pB = seated(213.4, -1, true);
+  const TABLE = `<g ${SA}>
+    <rect x="199" y="146.2" width="10.4" height="1.3" rx=".4"/><rect x="203.6" y="147.4" width="1.2" height="15.6"/><rect x="201.2" y="162.8" width="6" height="1.2"/>
+    <path d="M201.6 146.2 L201.6 142.8 L202.1 141.6 L202.1 140.6 L202.7 140.6 L202.7 141.6 L203.2 142.8 L203.2 146.2Z"/>
+    <path d="M206.4 143.4 L208 143.4 L207.6 146.2 L206.8 146.2Z"/></g>`;
+
+  // невысокий мальчик в крайнем правом окне тянет верёвки (откидывается назад)
+  const XB = 266.5, sb = 1.05, Sb = [-0.2,-16.6], Hb = [-5.8,-18.8];
+  const BOY = `<g transform="translate(${XB} 164) scale(${sb})" ${SA}><g>
+      <path d="M-2.3 -9.6 L-2.6 -1.5 L-.8 -1.5 L-.2 -7 L.4 -1.5 L2.2 -1.5 L2.3 -9.6Z"/>
+      <path d="M-3.7 -1.7 L-.6 -1.7 L-.6 0 L-3.9 0Z M.4 -1.7 L2.7 -1.7 L2.9 0 L-.2 0Z"/>
+      <path d="M-2.8 -16.6 Q0 -17.4 2.8 -16.6 Q3.3 -13 2.7 -9.2 L-2.7 -9.2 Q-3.3 -13 -2.8 -16.6Z"/>
+      <path d="M-.7 -17.6 L.7 -17.6 L.7 -16.6 L-.7 -16.6Z"/>
+      <circle cx="-.2" cy="-19.6" r="2.5"/><path d="M-2.6 -20 L-3.4 -19.2 L-2.6 -18.8Z"/>
+      <path d="M-2.9 -20.3 Q-2.7 -23.3 .2 -22.9 Q3.1 -22.7 2.7 -19.5 Q2.5 -17.9 1.9 -17.5 Q1.6 -19.4 .8 -20.4 Q-.9 -21.1 -2.9 -20.3Z"/>
+      <g><path d="M.4 -16.6 Q-2.6 -17.2 -5.6 -18.3 L-5.3 -19.4 Q-2.4 -18.5 1 -17.6Z"/><path d="M-.2 -15.6 Q-2.8 -16.2 -5.2 -17.4 L-4.9 -18.4 Q-2.4 -17.4 .6 -16.6Z"/><circle cx="-5.8" cy="-18.8" r="1"/>${rotA(0,-50,Sb[0],Sb[1])}</g>
+      ${rotA(0,8,0,0)}</g></g>`;
+  const bR = toW(Hb, XB, sb, 1), bP = toW(rotP(rotP(Hb,Sb,-50),[0,0],8), XB, sb, 1);
+
+  // верёвки: от рук сидящих — вверх к блокам под потолком, оттуда — к рукам мальчика
+  const RC = 'stroke="#1c1006" stroke-width=".55" fill="none"';
+  const an = (attr, a, b) => `<animate attributeName="${attr}" values="${f2(a)};${f2(b)};${f2(a)}" ${SPL}/>`;
+  let ropes = '';
+  for (const p of [pA, pB]){
+    const px = p.hr[0], py = 120.6;
+    ropes += `<line x1="${f2(p.hr[0])}" y1="${f2(p.hr[1])}" x2="${f2(px)}" y2="${py}" ${RC}>${an('x1',p.hr[0],p.hp[0])}${an('y1',p.hr[1],p.hp[1])}</line>`;
+    ropes += `<line x1="${f2(px)}" y1="${py}" x2="${f2(bR[0])}" y2="${f2(bR[1])}" ${RC}>${an('x2',bR[0],bP[0])}${an('y2',bR[1],bP[1])}</line>`;
+    ropes += `<circle cx="${f2(px)}" cy="${py}" r=".9" fill="${SIL}"/>`;
+  }
+
+  add(`<g clip-path="url(#cpParty)" opacity=".92">
+    ${MAN}
+    ${pA.svg}${pB.svg}${TABLE}
+    ${BOY}
+    ${ropes}
+    <rect x="140" y="163.3" width="100" height=".7" fill="${SIL}"/>
+    ${TRAIN}
   </g>`);
-  css.push(`
-  .office .mbody{animation:mbody 1s ease-in-out infinite}
-  @keyframes mbody{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
-  .office .mArmL{animation:mArmL 1s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 100%}
-  .office .mArmR{animation:mArmR 1s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
-  @keyframes mArmL{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
-  @keyframes mArmR{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
-  .office .mrope{animation:mbody 1s ease-in-out infinite}
-  .office .mglide{animation:mglide 4s ease-in-out infinite alternate}
-  @keyframes mglide{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
-  .office .puller{animation:pull 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-  @keyframes pull{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
-  .office .pullArm{animation:pullArm 1s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 100%}
-  @keyframes pullArm{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}`);
 
   /* ---------- дымоход с паром (левая сторона) — рисуется позже, после подарков ---------- */
   const CX = 53, CTOP = 5;   // центр и верх трубы — сюда падают подарки
 
   /* ---------- снег на крыше ---------- */
-  add(`<rect x="108" y="13" width="86" height="7" rx="3.5" fill="url(#oSnow)"/>`);
-  add(`<rect x="17" y="23" width="268" height="8" rx="4" fill="url(#oSnow)"/>`);
+  // толстые «шапки» снега с неровным верхом
+  add(`<path d="M106.5 20.5 Q105.2 14.6 110.8 13.6 C122 12.6 134 13.6 146 12.9 C158 12.3 170 13.5 181 12.8 C188 12.5 193 13.2 195.2 14.2 Q198.2 16 196.4 20.5Z" fill="url(#oSnow)"/>`);
+  add(`<path d="M15.2 29.8 Q14.2 23.2 21.5 22.2 C33 20.4 44 22 55 20.2 C66 18.8 76 21.2 88 20.3 C100 19.4 108 21 118 20.9 C140 20.6 160 21.4 184 20.6 C200 20 212 21.8 226 20.4 C240 19 252 21.3 266 20.5 C274 20.1 281 21 284.6 22.8 Q288.6 25.4 286.6 29.8 Q286 31.6 283 31.6 L18.6 31.6 Q15.6 31.6 15.2 29.8Z" fill="url(#oSnow)"/>`);
+  add(`<path d="M17 30.6 Q150 32.6 285 30.6" stroke="#b8cde0" stroke-width=".9" fill="none" opacity=".7"/>`);
   for (let x=26; x<278; x+=7+rnd()*12){ const h = 3+rnd()*6; add(`<rect x="${x.toFixed(1)}" y="28" width="3.4" height="${h.toFixed(1)}" rx="1.7" fill="#ffffff"/>`); }
 
   /* вывеска (по центру), под ней GROUP как в логотипе */
@@ -238,9 +371,9 @@
      Полёт Деда Мороза + подброшенные подарки (всё по одной шкале времени)
      ================================================================= */
   const CYCLE = 14, RUN = 13.5, S = 1.4;          // 13.5 с в кадре + 0.5 с пауза за кадром
-  const X0 = 356, X1 = -370;                       // от «только что за правым краем» до «только что за левым»
+  const X0 = 356, X1 = -395;                       // от «только что за правым краем» до «шлейф целиком за левым»
   const VX = (X1 - X0) / RUN;
-  const YP = [[0,4],[0.463,2],[0.54,-10],[0.6,-14],[1,-18]];   // высота по доле пути
+  const YP = [[0,-29],[0.3,-34],[0.62,-29],[1,-33]];   // летит высоко — у самой строки с «razem»
   const fx = t => X0 + VX*Math.min(t,RUN);
   const fy = t => { const p = Math.min(t,RUN)/RUN; for (let i=1;i<YP.length;i++){ if (p<=YP[i][0]){ const [p0,y0]=YP[i-1],[p1,y1]=YP[i]; return y0+(y1-y0)*(p-p0)/(p1-p0); } } return YP[YP.length-1][1]; };
   const pc = t => (t/CYCLE*100).toFixed(3) + '%';
@@ -294,10 +427,25 @@
   css.push(ka);
 
   /* ---------- олень ---------- */
-  function deer(x, nose){
+  /* ноги в галопе: бедро и голень вращаются отдельно (CSS, точка вращения — сустав) */
+  function leg(hx, kind, far, delay){
+    const c1 = far ? '#5e3b1c' : '#8a5a2e', c2 = far ? '#4e3016' : '#74481f';
+    return `<g transform="translate(${hx} 1.6)"><g class="leg${kind}" style="animation-delay:${delay}s">
+      <path d="M-1.1 0 L1.1 0 L.75 4.4 L-.75 4.4Z" fill="${c1}"/>
+      <g transform="translate(0 4.1)"><g class="leg${kind}k" style="animation-delay:${delay}s">
+        <path d="M-.75 0 L.75 0 L.5 3.7 L-.5 3.7Z" fill="${c2}"/><rect x="-.85" y="3.4" width="1.7" height="1.15" rx=".35" fill="#2a1a10"/>
+      </g></g>
+    </g></g>`;
+  }
+  const SPARK = 'M0 -1.7 L.42 -.42 L1.7 0 L.42 .42 L0 1.7 L-.42 .42 L-1.7 0 L-.42 -.42Z';
+  function deer(x, i){
+    const dl = -i*0.19;
+    const dust = [[-4.5,11.2,9,3.5,0],[5.5,10.6,12,4.5,.65]].map(([px,py,dx,dy,o])=>
+      `<g transform="translate(${px} ${py})"><path class="dust" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${(dl*1.7-o).toFixed(2)}s" d="${SPARK}" fill="${o?'#fff':'#ffe08a'}"/></g>`).join('');
     return `<g transform="translate(${x} 0)">
-      <path class="leg-a" d="M-4 2 L-7 9 M-2 2 L-1 9" stroke="#6b4226" stroke-width="1.4" stroke-linecap="round"/>
-      <path class="leg-b" d="M4 2 L7 8 M6 1 L10 6" stroke="#6b4226" stroke-width="1.4" stroke-linecap="round"/>
+      ${leg(-4,'F',true,(dl-0.07).toFixed(2))}${leg(6,'H',true,(dl-0.07).toFixed(2))}
+      ${leg(-5.4,'F',false,dl.toFixed(2))}${leg(4.6,'H',false,dl.toFixed(2))}
+      ${dust}
       <ellipse cx="0" cy="0" rx="8" ry="3.8" fill="url(#oDeer)"/>
       <ellipse cx="1" cy="1.4" rx="5.5" ry="1.8" fill="#e8cfa6" opacity=".55"/>
       <circle cx="8" cy="-1" r="1.6" fill="#fff"/>
@@ -306,8 +454,7 @@
       <path d="M-9 -11.5 l1.5 -1.2" stroke="#7a4b22" stroke-width="1.2" stroke-linecap="round"/>
       <path d="M-10 -11 l-1 -5 m1 2 l-3 -2 M-8 -11 l1 -5 m-1 2 l3 -2" stroke="#c9a06b" stroke-width="1" stroke-linecap="round" fill="none"/>
       <circle cx="-11" cy="-10" r=".7" fill="#222"/>
-      <circle cx="-14.4" cy="-8.6" r="${nose?1.7:1.1}" fill="${nose?'#ff2e2e':'#3b2414'}"/>
-      ${nose?'<circle class="nose" cx="-14.4" cy="-8.6" r="3.6" fill="#ff2e2e" opacity=".35"/>':''}
+      <circle cx="-14.4" cy="-8.6" r="1.25" fill="#ff2e2e"/><circle cx="-14.75" cy="-9" r=".38" fill="#fff" opacity=".85"/>
       <path d="M-3 -1.5 Q0 -3.4 3 -1.5" stroke="#d62828" stroke-width="1.6" fill="none"/>
       <circle cx="0" cy="-1.6" r="1" fill="#f6c94c"/><circle cx="-2" cy="-2.2" r=".7" fill="#f6c94c"/><circle cx="2" cy="-2.2" r=".7" fill="#f6c94c"/>
     </g>`;
@@ -379,32 +526,69 @@
       <path d="M1 2 L0 6 M20 2 L21 6" stroke="#f6c94c" stroke-width="1"/>
     </g>`;
 
+  /* ---------- магический оранжевый шлейф за санями: волнуется и рассыпается в пыльцу ---------- */
+  function trailPath(ph){
+    const N = 26, up = [], lo = [];
+    for (let j=0;j<=N;j++){
+      const t = j/N, x = 102 + 160*t, yc = 5.5 + 17*t + 2.8*t*Math.sin(Math.PI*2.5*t + ph), w = 4.2*Math.pow(1-t,0.85) + 0.3;
+      up.push(`${x.toFixed(1)} ${(yc-w).toFixed(2)}`); lo.unshift(`${x.toFixed(1)} ${(yc+w).toFixed(2)}`);
+    }
+    return `M${up.join(' L')} L${lo.join(' L')}Z`;
+  }
+  const TA = trailPath(0), TB = trailPath(Math.PI);
+  const tAnim = `<animate attributeName="d" values="${TA};${TB};${TA}" dur="1.6s" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>`;
+  let trail = `<g class="mtrail"><path d="${TA}" fill="#ff8a1a" opacity=".8" filter="url(#oGlowS)">${tAnim}</path><path d="${TA}" fill="url(#oTrail)">${tAnim}</path>`;
+  const dustCols = ['#ffb347','#ff8a1a','#ffd27a','#ff7a1a'];
+  for (let i=0;i<18;i++){
+    const t = 0.12 + i/18*0.88, x = 102 + 160*t, y = 5.5 + 17*t + (rnd()-0.5)*7;
+    trail += `<circle class="odust" style="--dx:${(16+rnd()*26).toFixed(1)}px;--dy:${(2+rnd()*6).toFixed(1)}px;animation-delay:${(-rnd()*1.8).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.45+rnd()*0.65).toFixed(2)}" fill="${dustCols[i%4]}"/>`;
+  }
+  trail += `</g>`;
+
   add(`<g class="sleigh-fly"><g class="sleigh-bob">
     <path d="M77 -12 Q62 -5 48 -2.4 L24 -2.4 L0 -2.4" stroke="#f6c94c" stroke-width=".8" fill="none"/>
-    ${deer(0,true)}${deer(24,false)}${deer(48,false)}
+    ${deer(0,0)}${deer(24,1)}${deer(48,2)}
+    ${trail}
     <path d="M108 -8 Q115 -4 122 -11" stroke="#f6c94c" stroke-width=".7" fill="none"/>
     <path d="M108 -8 Q115 1 122 8" stroke="#f6c94c" stroke-width=".7" fill="none"/>
     <rect x="${FX0-0.8}" y="-14" width="1.6" height="24" rx=".8" fill="#f6c94c"/>
     <defs>${flag}</defs>
     <g class="banner">${strips}</g>
     ${santa}
-    <g class="trail"><circle cx="234" cy="2" r="1.2" fill="#ffe08a"/><circle cx="242" cy="-1" r=".9" fill="#ffe08a" opacity=".7"/><circle cx="250" cy="3" r=".8" fill="#fff" opacity=".6"/><circle cx="258" cy="0" r=".6" fill="#ffe08a" opacity=".4"/></g>
   </g></g>`);
 
-  /* Санта стартует вместе с появлением здания: сразу над правой частью крыши */
-  const START = 4.3;
+  /* Санта появляется через 1 с после того, как проявилась сцена */
+  const START = 1;
   css.push(`
-  .office .sleigh-fly{transform:translate(${X0}px,4px) scale(${S})}
+  .office .sleigh-fly{transform:translate(${X0}px,${YP[0][1]}px) scale(${S})}
   .scene.on .office .sleigh-fly{animation:fly ${CYCLE}s linear infinite}
   .scene.on .office .throw{animation:throwArm ${CYCLE}s linear infinite}
   .office .throw{transform-box:fill-box;transform-origin:0 100%}
   .office .toss,.office .pop{opacity:0}
   .office .pop{transform-box:fill-box;transform-origin:center}
-  .scene.on .office .sleigh-fly,.scene.on .office .throw,.scene.on .office .toss,.scene.on .office .pop{animation-delay:-${START}s}
-  .office .nose{animation:bulb 1s ease-in-out infinite}`);
+  .scene.on .office .sleigh-fly,.scene.on .office .throw,.scene.on .office .toss,.scene.on .office .pop{animation-delay:${START}s}
+  .office .legF,.office .legH,.office .legFk,.office .legHk{animation-duration:.56s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+  .office .legF{animation-name:legF} .office .legFk{animation-name:legFk}
+  .office .legH{animation-name:legH} .office .legHk{animation-name:legHk}
+  @keyframes legF{0%,100%{transform:rotate(42deg)}50%{transform:rotate(-26deg)}}
+  @keyframes legFk{0%,100%{transform:rotate(-12deg)}30%{transform:rotate(-78deg)}55%{transform:rotate(-8deg)}}
+  @keyframes legH{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(30deg)}}
+  @keyframes legHk{0%,100%{transform:rotate(8deg)}50%{transform:rotate(14deg)}80%{transform:rotate(62deg)}}
+  .office .dust{opacity:0;animation:dust 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes dust{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1;transform:translate(calc(var(--dx)*.25),calc(var(--dy)*.25)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35)}}
+  .office .odust{opacity:0;animation:odust 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes odust{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}`);
 
   const style = document.createElement('style');
   style.textContent = css.join('\n');
   document.head.appendChild(style);
   host.innerHTML = `<svg viewBox="0 -42 300 222" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie">${out.join('')}</svg>`;
+
+  /* «часы» 2027 включаются через 4 с после появления сцены (≈7 с после касания подарка) */
+  const svgEl = host.querySelector('svg'), sceneEl = host.closest('.scene');
+  if (sceneEl){
+    const arm = () => setTimeout(() => svgEl.classList.add('clock'), 4000);
+    if (sceneEl.classList.contains('on')) arm();
+    else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); arm(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
+  }
 })();
