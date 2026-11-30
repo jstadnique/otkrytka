@@ -19,6 +19,8 @@
     <linearGradient id="oRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b0b7"/><stop offset="1" stop-color="#7f868d"/></linearGradient>
     <linearGradient id="oSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcebf7"/></linearGradient>
     <linearGradient id="oTree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa35d"/><stop offset="1" stop-color="#145a2e"/></linearGradient>
+    <linearGradient id="oDeer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a45"/><stop offset="1" stop-color="#7a4b22"/></linearGradient>
+    <linearGradient id="oSleigh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2a"/><stop offset="1" stop-color="#c94a00"/></linearGradient>
     <radialGradient id="oSnowman" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e4f2"/></radialGradient>
   </defs>`);
 
@@ -136,5 +138,43 @@
   }
   tree(12, 168, 1); tree(289, 168, 1.05);
 
-  host.innerHTML = `<svg viewBox="0 0 300 180" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie">${out.join('')}</svg>`;
+
+  /* ---------- Дед Мороз с оленями пролетает над зданием ---------- */
+  function deer(x, nose){
+    return `<g transform="translate(${x} 0)">
+      <path class="leg-a" d="M-4 2 L-7 9 M-2 2 L-1 9" stroke="#6b4226" stroke-width="1.4" stroke-linecap="round"/>
+      <path class="leg-b" d="M4 2 L7 8 M6 1 L10 6" stroke="#6b4226" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="8" ry="3.8" fill="url(#oDeer)"/>
+      <circle cx="8" cy="-1" r="1.6" fill="#fff"/>
+      <path d="M-6 -2 L-10 -8 L-8 -9 L-4 -3Z" fill="url(#oDeer)"/>
+      <ellipse cx="-11" cy="-9" rx="3.6" ry="2.4" fill="url(#oDeer)"/>
+      <path d="M-10 -11 l-1 -5 m1 2 l-3 -2 M-8 -11 l1 -5 m-1 2 l3 -2" stroke="#c9a06b" stroke-width="1" stroke-linecap="round" fill="none"/>
+      <circle cx="-11" cy="-10" r=".7" fill="#222"/>
+      <circle cx="-14.4" cy="-8.6" r="${nose?1.7:1.1}" fill="${nose?'#ff2e2e':'#3b2414'}"/>
+      ${nose?'<circle cx="-14.4" cy="-8.6" r="3.6" fill="#ff2e2e" opacity=".3"/>':''}
+      <path d="M-3 -1.5 Q0 -3.4 3 -1.5" stroke="#d62828" stroke-width="1.6" fill="none"/>
+      <circle cx="0" cy="-1.6" r="1" fill="#f6c94c"/>
+    </g>`;
+  }
+  add(`<g class="sleigh-fly"><g class="sleigh-bob">
+    <path d="M-12 -8 Q10 -2 30 -2 Q48 -2 62 2" stroke="#f6c94c" stroke-width=".8" fill="none"/>
+    ${deer(0,true)}${deer(26,false)}
+    <g transform="translate(58 0)">
+      <path d="M10 -10 Q8 -22 18 -22 L20 -20 Q14 -18 16 -12Z" fill="#8b5a2b"/>
+      <rect x="11" y="-24" width="5" height="5" fill="#ff8a2a" transform="rotate(-12 13 -21)"/><rect x="16" y="-25" width="4" height="4" fill="#3aa35d"/>
+      <circle cx="3" cy="-12" r="5" fill="#d62828"/>
+      <circle cx="1" cy="-17" r="3.2" fill="#ffd9b8"/>
+      <path d="M-2 -16 Q1 -10 4 -16 Q1 -13 -2 -16Z" fill="#fff"/><path d="M-2.5 -15 Q1 -8.5 4.5 -15" fill="#fff"/>
+      <path d="M-2.5 -18.5 Q1 -26 6 -22 L4 -18.5Z" fill="#d62828"/><rect x="-3" y="-19.5" width="7.5" height="1.8" rx=".9" fill="#fff"/><circle cx="6.4" cy="-22" r="1.4" fill="#fff"/>
+      <path d="M-2 -12 L-7 -9" stroke="#d62828" stroke-width="2.2" stroke-linecap="round"/><circle cx="-7.5" cy="-8.8" r="1.1" fill="#fff"/>
+      <path d="M-6 -9 Q-6 2 4 2 L22 2 Q26 2 26 -6 L26 -12 L20 -12 Q18 -6 12 -6 L-2 -6 Q-4 -9 -6 -9Z" fill="url(#oSleigh)"/>
+      <path d="M-4 -5 Q6 -3 22 -4" stroke="#f6c94c" stroke-width=".9" fill="none"/>
+      <path d="M-10 5 L24 5 Q30 5 30 0" stroke="#f6c94c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M-10 5 Q-13 5 -12 2" stroke="#f6c94c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M2 2 L1 5 M18 2 L19 5" stroke="#f6c94c" stroke-width="1"/>
+    </g>
+    <g class="trail"><circle cx="92" cy="2" r="1.2" fill="#ffe08a"/><circle cx="100" cy="-1" r=".9" fill="#ffe08a" opacity=".7"/><circle cx="108" cy="3" r=".8" fill="#fff" opacity=".6"/><circle cx="116" cy="0" r=".6" fill="#ffe08a" opacity=".4"/></g>
+  </g></g>`);
+
+  host.innerHTML = `<svg viewBox="0 -42 300 222" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie">${out.join('')}</svg>`;
 })();

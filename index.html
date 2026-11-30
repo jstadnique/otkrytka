@@ -76,6 +76,14 @@
   @keyframes bulb{0%,100%{opacity:1}50%{opacity:.25}}
   .office .flick{animation:flick 9s steps(1) infinite}
   @keyframes flick{0%,100%{opacity:1}45%{opacity:0}70%{opacity:1}}
+  .office .sleigh-fly{animation:fly 11s linear infinite}
+  .office .sleigh-bob{animation:sbob 1.6s ease-in-out infinite}
+  .office .leg-a{animation:gal .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}
+  .office .leg-b{animation:gal .5s ease-in-out -.25s infinite alternate;transform-box:fill-box;transform-origin:top}
+  .office .trail{animation:bulb .8s ease-in-out infinite}
+  @keyframes fly{0%{transform:translate(330px,-6px) scale(1.4)}100%{transform:translate(-200px,-20px) scale(1.4)}}
+  @keyframes sbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes gal{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
   .office .tstar{animation:twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .line{width:72%;height:1px;margin:26px auto;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
   .lead{font-weight:700;font-size:clamp(15px,4.3vw,18px);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);line-height:1.45;margin-bottom:12px}
