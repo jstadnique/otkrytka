@@ -721,10 +721,23 @@ function snowDump(){
     dump.push({ x: Math.random()*W, y: -20 - Math.random()*60, r, c: clump, d: Math.floor(Math.random()*55), sw: Math.random()*6,
       vy: 2 + Math.random()*3, tv: 7 + Math.random()*7 + r*.3, vx: (Math.random()-.5)*1.2, o: .75 + Math.random()*.25 });
   }
-  snowSound();
+  playFx('snow_fx.m4a', snowSound);   // снег + далёкий крик «Uwaga, śnieg!» + смех убегающих детей
 }
 
-/* шарики: левый — «Хо-хо-хо!», правый — куча снега сверху */
+/* записанные звуки шариков: играют через WebAudio, поверх музыки (на iPhone так надёжнее, чем второй <audio>) */
+const FXRAW = {}, FXBUF = {}, FXSRC = {};
+['santa.m4a', 'snow_fx.m4a'].forEach(u => { FXRAW[u] = fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); FXRAW[u].catch(() => {}); });
+async function playFx(u, fallback){
+  try{
+    const c = actx();
+    FXBUF[u] = FXBUF[u] || FXRAW[u].then(b => c.decodeAudioData(b.slice(0)));
+    const buf = await FXBUF[u];
+    if (FXSRC[u]) try{ FXSRC[u].stop(); }catch(e){}
+    const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); FXSRC[u] = s;
+  }catch(e){ fallback && fallback(); }
+}
+
+/* шарики: левый — Санта (запись), правый — куча снега сверху */
 let ornUsed = false;
 document.querySelectorAll('.orn').forEach(o => o.addEventListener('click', () => {
   ornUsed = true;
@@ -732,7 +745,7 @@ document.querySelectorAll('.orn').forEach(o => o.addEventListener('click', () =>
   cordSound();
   setTimeout(() => {
     if (o.classList.contains('o1')){
-      hoHoHo();
+      playFx('santa.m4a', hoHoHo);
       const b = document.createElement('div'); b.className = 'hoho'; b.textContent = 'Ho! Ho! Ho!';
       topEl.appendChild(b); setTimeout(() => b.remove(), 2100);
     } else snowDump();
@@ -782,7 +795,7 @@ function radioStatic(){
 }
 let toastT;
 function showToast(txt){ const el = document.getElementById('ntoast'); el.textContent = txt; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
-function markFlags(){ document.querySelectorAll('#office .flagbtn').forEach(g => { g.classList.toggle('on', g.dataset.flag === cur.k); g.classList.toggle('wild', g.dataset.flag === 'ua' && cur.k === 'ua' && cur.i === 1); }); }
+function markFlags(){ document.querySelectorAll('#office .flagbtn').forEach(g => { g.classList.toggle('on', g.dataset.flag === cur.k); }); }
 function setTrack(code){
   let next;
   if (code === 'ua') next = (cur.k === 'ua' && cur.i === 0) ? { k:'ua', i:1 } : { k:'ua', i:0 };   // Украина: 2 песни по кругу

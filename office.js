@@ -201,7 +201,9 @@
     let st = '';
     for (let k=0;k<NF;k++){
       const a = (0.1 + 1.1*k/(NF-1)).toFixed(2), d = -(FT*0.9)*(1-k/NF) - i*0.47;
-      st += `<g class="fw" style="--a:${a};animation-delay:${d.toFixed(2)}s"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="animation-delay:${(d-FT/4).toFixed(2)}s" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
+      // фаза волны — в долях периода: так при смене скорости (включённый флаг) волна остаётся цельной
+      const p1 = d/FT, p2 = -1.35*(1-k/NF) - i*0.3;   // p2 — для включённого флага: больше складок вдоль полотна
+      st += `<g class="fw" style="--a:${a};--ph:${p1.toFixed(3)};--ph2:${p2.toFixed(3)}"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="--ph:${(p1-0.25).toFixed(3)};--ph2:${(p2-0.25).toFixed(3)}" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
     }
     FLAGS += `<g class="flagbtn" data-flag="${code}" role="button" style="--fi:${i}"><rect x="${x-2.5}" y="${ty-6}" width="22.5" height="${116.6-ty+7}" fill="#000" fill-opacity="0"/><g class="fbob">`;
     FLAGS += `<rect class="fring" x="${tx-1.2}" y="${ty-1.4}" width="${FW+2.6}" height="${FH+3}" rx="2.2" fill="none" stroke="#ffe08a" stroke-width=".7"/>`;
@@ -213,27 +215,22 @@
   });
   FLAGS += `<defs>${fdefs}</defs>`;   // рисуются позже — поверх гирлянды
   css.push(`
-  .office .fw{animation:fwave ${FT}s ease-in-out infinite}
-  .office .fsh{animation:fshade ${FT}s ease-in-out infinite}
+  .office .flagbtn{--fd:${FT}s}
+  .office .fw{animation:fwave var(--fd) ease-in-out infinite;animation-delay:calc(var(--ph) * var(--fd))}
+  .office .fsh{animation:fshade var(--fd) ease-in-out infinite;animation-delay:calc(var(--ph) * var(--fd))}
   .office .fsway{animation:fsway 3.8s ease-in-out infinite}
   @keyframes fsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2.5deg)}}
   /* флаги-кнопки: по очереди «подмигивают» золотой рамкой, пока их ни разу не нажали; активный — с нотой */
   .office .flagbtn{cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .office .fbob{transform-box:fill-box;transform-origin:50% 100%;transform:var(--fs,none);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
-  /* включённый флаг крупнее и развевается сильнее; под Верку Сердючку — вдвое сильнее и хаотично */
-  .office .flagbtn.on{--fs:scale(1.16)}
-  .office .flagbtn.on .fw{--m:2.3;animation-duration:1s}
-  .office .flagbtn.on .fsh{animation-duration:1s}
-  .office .flagbtn.on .fsway{animation:fswayOn 1.5s ease-in-out infinite}
-  @keyframes fswayOn{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
-  .office .flagbtn.wild{--fs:scale(1.22)}
-  .office .flagbtn.wild .fw{--m:4.6;animation-duration:.46s}
-  .office .flagbtn.wild .fw:nth-child(3n+1){animation-duration:.37s}
-  .office .flagbtn.wild .fw:nth-child(3n+2){animation-duration:.58s}
-  .office .flagbtn.wild .fsh{animation-duration:.46s}
-  .office .flagbtn.wild .fsway{animation:fswayWild 1.3s linear infinite}
-  @keyframes fswayWild{0%,100%{transform:rotate(-9deg)}11%{transform:rotate(12deg) skewY(5deg)}23%{transform:rotate(-4deg)}34%{transform:rotate(15deg) skewY(-4deg)}
-    47%{transform:rotate(-12deg)}58%{transform:rotate(6deg) skewY(6deg)}69%{transform:rotate(-15deg) skewY(-3deg)}81%{transform:rotate(10deg)}92%{transform:rotate(-3deg) skewY(4deg)}}
+  .office .fbob{transform-box:fill-box;transform-origin:50% 100%;transform:var(--fs,none);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+  /* включённый флаг: чуть крупнее, по полотну бегут частые мягкие складки от древка к краю,
+     тени в складках глубже, а полотно «дышит» — поджимается к древку и снова расправляется на ветру */
+  .office .flagbtn.on{--fs:scale(1.12);--fd:1.2s}
+  .office .flagbtn.on .fw{--m:1.7;animation-delay:calc(var(--ph2) * var(--fd))}
+  .office .flagbtn.on .fsh{animation-name:fshadeOn;animation-delay:calc(var(--ph2) * var(--fd))}
+  @keyframes fshadeOn{0%,100%{opacity:0}50%{opacity:.3}}
+  .office .flagbtn.on .fsway{animation:fswayOn 2.6s ease-in-out infinite}
+  @keyframes fswayOn{0%,100%{transform:rotate(-3deg) scaleX(1)}22%{transform:rotate(.5deg) scaleX(.95)}50%{transform:rotate(4deg) scaleX(1)}76%{transform:rotate(.5deg) scaleX(.965)}}
   .office .fring{opacity:0;transform-box:fill-box;transform-origin:center}
   .office svg:not(.fused) .fring{animation:fring 4s ease-out infinite;animation-delay:calc(var(--fi) * .45s + 1s)}
   @keyframes fring{0%{opacity:0;transform:scale(.85)}6%{opacity:1}22%,100%{opacity:0;transform:scale(1.25)}}
@@ -244,7 +241,7 @@
   .office .flagbtn.on .fnote path{animation:fnote 1s ease-in-out infinite alternate}
   @keyframes fnote{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-1.6px) rotate(8deg)}}
   .office .flagbtn.tap .fbob{animation:ftap .5s cubic-bezier(.3,1.6,.5,1)}
-  @keyframes ftap{0%{transform:none}30%{transform:scale(.9,.84)}65%{transform:translateY(-2.5px) scale(1.3)}100%{transform:var(--fs,none)}}`);
+  @keyframes ftap{0%{transform:none}30%{transform:scale(.9,.84)}65%{transform:translateY(-2px) scale(1.2)}100%{transform:var(--fs,none)}}`);
 
   /* ---------- сцена-отсылка к «Один дома»: силуэты за большими окнами первого этажа ----------
      • картонный баскетболист с рукой на поясе ездит на игрушечном поезде вдоль окон
