@@ -782,7 +782,7 @@ function radioStatic(){
 }
 let toastT;
 function showToast(txt){ const el = document.getElementById('ntoast'); el.textContent = txt; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
-function markFlags(){ document.querySelectorAll('#office .flagbtn').forEach(g => g.classList.toggle('on', g.dataset.flag === cur.k)); }
+function markFlags(){ document.querySelectorAll('#office .flagbtn').forEach(g => { g.classList.toggle('on', g.dataset.flag === cur.k); g.classList.toggle('wild', g.dataset.flag === 'ua' && cur.k === 'ua' && cur.i === 1); }); }
 function setTrack(code){
   let next;
   if (code === 'ua') next = (cur.k === 'ua' && cur.i === 0) ? { k:'ua', i:1 } : { k:'ua', i:0 };   // Украина: 2 песни по кругу
