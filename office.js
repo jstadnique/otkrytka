@@ -410,8 +410,9 @@
   add(SIGN + GROUPT);
   // ночью: «smartwork» светится (серое «work» становится светлым, вокруг букв — свечение), а GROUP остаётся тёмным
   night.push(`<filter id="oSignGlow" x="-10%" y="-40%" width="120%" height="180%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="b2"/>
-      <feMerge><feMergeNode in="b1"/><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="b1"/><feComponentTransfer in="b1" result="b1s"><feFuncA type="linear" slope=".42"/></feComponentTransfer>
+      <feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b2"/><feComponentTransfer in="b2" result="b2s"><feFuncA type="linear" slope=".35"/></feComponentTransfer>
+      <feMerge><feMergeNode in="b1s"/><feMergeNode in="b2s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <g class="signlit" filter="url(#oSignGlow)">${SIGN.replace('sign.png', 'sign_night.png')}</g>`);   // ночная вывеска: «work» чисто белое
 
   /* ---------- гирлянды ---------- */
@@ -715,7 +716,7 @@
   body.dark .office .nb{filter:url(#oNightS)}
   body.dark .office .base .lit,body.dark .office .base .bulb,body.dark .office .base .px,body.dark .office .base .dglow,body.dark .office .base .y2027,
   .office .signlit{animation:signHum 6s ease-in-out infinite}
-  @keyframes signHum{0%,100%{opacity:1}50%{opacity:.88}}
+  @keyframes signHum{0%,100%{opacity:.96}50%{opacity:.9}}
   body.dark .office .base .spark,body.dark .office .base .shoot,body.dark .office .base .pop,body.dark .office .base .party,body.dark .office .base .tstar{visibility:hidden}`);
 
   const style = document.createElement('style');
