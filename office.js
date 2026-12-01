@@ -192,27 +192,45 @@
     }
   }
   // флаги стоят с промежутками; ткань идёт плавной волной (полосы со сдвигом фазы), древко слегка покачивается
-  const FW = 14, FH = 9.4, NF = 8, FSW = FW/NF, FT = 1.9;
+  const FW = 16.8, FH = 11.2, NF = 8, FSW = FW/NF, FT = 1.9;   // флаги крупнее и нажимаются (index.html меняет музыку)
   let fdefs = '', FLAGS = '';
   for (let k=0;k<NF;k++) fdefs += `<clipPath id="fsc${k}"><rect x="${(k*FSW-0.05).toFixed(2)}" y="-6" width="${(FSW+0.1).toFixed(2)}" height="${FH+12}"/></clipPath>`;
   ['in','mx','co','ua','pl'].forEach((code, i) => {
-    const x = 166 + i*22.5, tx = x + 3.2, ty = 102.4;
+    const x = 165 + i*22.5, tx = x + 2.6, ty = 100.6;
     fdefs += `<g id="fa${i}">${flagArt(code, 0, 0, FW, FH)}<rect width="${FW}" height="${FH}" fill="url(#oFlagShade)"/><rect width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".25"/></g>`;
     let st = '';
     for (let k=0;k<NF;k++){
       const a = (0.1 + 1.1*k/(NF-1)).toFixed(2), d = -(FT*0.9)*(1-k/NF) - i*0.47;
       st += `<g class="fw" style="--a:${a};animation-delay:${d.toFixed(2)}s"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="animation-delay:${(d-FT/4).toFixed(2)}s" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
     }
+    FLAGS += `<g class="flagbtn" data-flag="${code}" role="button" style="--fi:${i}"><rect x="${x-2.5}" y="${ty-6}" width="22.5" height="${116.6-ty+7}" fill="#000" fill-opacity="0"/><g class="fbob">`;
+    FLAGS += `<rect class="fring" x="${tx-1.2}" y="${ty-1.4}" width="${FW+2.6}" height="${FH+3}" rx="2.2" fill="none" stroke="#ffe08a" stroke-width=".7"/>`;
     FLAGS += `<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/>`;
     FLAGS += `<g transform="translate(${tx} ${ty+0.2})"><g class="fsway" style="animation-delay:${(-i*0.9).toFixed(1)}s">${st}</g></g>`;
     FLAGS += `<circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`;
+    FLAGS += `<g class="fnote" transform="translate(${tx+FW/2} ${ty-4.5})"><path d="M-1.6 2.6 a1.3 1 0 1 1 0 .1 M-.4 2.7 V-2.4 l3 -1 V1.6 a1.3 1 0 1 1 -.1 -.1" fill="#ffe08a" stroke="#ffe08a" stroke-width=".55" stroke-linejoin="round"/></g>`;
+    FLAGS += `</g></g>`;
   });
   FLAGS += `<defs>${fdefs}</defs>`;   // рисуются позже — поверх гирлянды
   css.push(`
   .office .fw{animation:fwave ${FT}s ease-in-out infinite}
   .office .fsh{animation:fshade ${FT}s ease-in-out infinite}
   .office .fsway{animation:fsway 3.8s ease-in-out infinite}
-  @keyframes fsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2.5deg)}}`);
+  @keyframes fsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2.5deg)}}
+  /* флаги-кнопки: по очереди «подмигивают» золотой рамкой, пока их ни разу не нажали; активный — с нотой */
+  .office .flagbtn{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .office .fbob{transform-box:fill-box;transform-origin:50% 100%}
+  .office .fring{opacity:0;transform-box:fill-box;transform-origin:center}
+  .office svg:not(.fused) .fring{animation:fring 4s ease-out infinite;animation-delay:calc(var(--fi) * .45s + 1s)}
+  @keyframes fring{0%{opacity:0;transform:scale(.85)}6%{opacity:1}22%,100%{opacity:0;transform:scale(1.25)}}
+  .office .flagbtn:hover .fring{animation:none;opacity:.8}
+  .office .flagbtn.on .fring{animation:none;opacity:.9;stroke-width:.9}
+  .office .fnote{opacity:0;transition:opacity .3s}
+  .office .flagbtn.on .fnote{opacity:1}
+  .office .flagbtn.on .fnote path{animation:fnote 1s ease-in-out infinite alternate}
+  @keyframes fnote{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-1.6px) rotate(8deg)}}
+  .office .flagbtn.tap .fbob{animation:ftap .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes ftap{0%{transform:none}30%{transform:scale(.9,.84)}65%{transform:translateY(-2.5px) scale(1.06)}100%{transform:none}}`);
 
   /* ---------- сцена-отсылка к «Один дома»: силуэты за большими окнами первого этажа ----------
      • картонный баскетболист с рукой на поясе ездит на игрушечном поезде вдоль окон
@@ -379,7 +397,12 @@
   const SIGN = `<image href="sign.png" x="${sx}" y="30" width="${sw}" height="${sh.toFixed(1)}"/>`;
   const GROUPT = `<text x="${sx+sw-3}" y="60.3" text-anchor="end" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="8.6" letter-spacing=".9" fill="#6d6e70">GROUP</text>`;
   add(SIGN + GROUPT);
-  night.push(SIGN + GROUPT.replace('#6d6e70', '#e4e6e8'));   // вывеска с подсветкой
+  // ночью: «smartwork» светится (серое «work» становится светлым, вокруг букв — свечение), а GROUP остаётся тёмным
+  night.push(`<filter id="oSignGlow" x="-10%" y="-40%" width="120%" height="180%">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 1.15 0 0  0 1 1.15 0 0  0 0 2.15 0 0  0 0 0 1 0" result="lit"/>
+      <feGaussianBlur in="lit" stdDeviation="2.2" result="b1"/><feGaussianBlur in="lit" stdDeviation=".7" result="b2"/>
+      <feMerge><feMergeNode in="b1"/><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="lit"/></feMerge></filter>
+    <g class="signlit" filter="url(#oSignGlow)">${SIGN}</g>`);
 
   /* ---------- гирлянды ---------- */
   const cols = ['#ff4d4d','#ffd84d','#4dc3ff','#7dff7a','#ff9a2a'];
@@ -673,13 +696,16 @@
   @keyframes legHk{0%,100%{transform:rotate(8deg)}50%{transform:rotate(14deg)}80%{transform:rotate(62deg)}}
   .office .dust{opacity:0;animation:dust 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
   @keyframes dust{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1;transform:translate(calc(var(--dx)*.25),calc(var(--dy)*.25)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35)}}
-  .office .night{visibility:hidden}
+  .office .night{visibility:hidden;pointer-events:none}
+  .office .sleigh-fly{pointer-events:none}
   .office .nglow{display:none}
   body.dark .office .night{visibility:visible}
   body.dark .office .nglow{display:inline}
   body.dark .office .base{filter:url(#oNight)}
   body.dark .office .nb{filter:url(#oNightS)}
   body.dark .office .base .lit,body.dark .office .base .bulb,body.dark .office .base .px,body.dark .office .base .dglow,body.dark .office .base .y2027,
+  .office .signlit{animation:signHum 6s ease-in-out infinite}
+  @keyframes signHum{0%,100%{opacity:1}50%{opacity:.88}}
   body.dark .office .base .spark,body.dark .office .base .shoot,body.dark .office .base .pop,body.dark .office .base .party,body.dark .office .base .tstar{visibility:hidden}`);
 
   const style = document.createElement('style');
