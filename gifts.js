@@ -86,11 +86,11 @@
     for (let i=1; i<=10; i++) coil += ` L${i%2 ? 5.5 : -5.5} ${f(-H*i/10.5)}`;
     coil += ` L0 ${-H}`;
     const glove = `<g class="glove"><g transform="translate(0 ${-H-13}) scale(1.3)">
-      <rect x="-7.5" y="5" width="15" height="9" rx="2" fill="#f4f1ea"/><rect x="-7.5" y="8.4" width="15" height="2" fill="#d62828"/>
-      <path d="M-10.5 5.5 C-14 -4 -12.5 -16.5 -2 -18.5 C9 -20.5 14.5 -11 12.5 -1 C11.6 3.6 9.2 5.8 7.5 5.8Z" fill="#e0262b" stroke="#8a0f14" stroke-width=".8"/>
-      <path d="M-10.8 -1 C-16.4 -2.6 -16.6 -11.4 -11.2 -12.2 C-9.4 -9.4 -9.2 -5 -7.6 -1.4Z" fill="#b8161d" stroke="#8a0f14" stroke-width=".8"/>
+      <rect x="-7.5" y="5" width="15" height="9" rx="2" fill="#f4f1ea"/><rect x="-7.5" y="8.4" width="15" height="2" style="fill:var(--gc,#d62828)"/>
+      <path d="M-10.5 5.5 C-14 -4 -12.5 -16.5 -2 -18.5 C9 -20.5 14.5 -11 12.5 -1 C11.6 3.6 9.2 5.8 7.5 5.8Z" style="fill:var(--gc,#e0262b);stroke:var(--gk,#8a0f14)" stroke-width=".8"/>
+      <path d="M-10.8 -1 C-16.4 -2.6 -16.6 -11.4 -11.2 -12.2 C-9.4 -9.4 -9.2 -5 -7.6 -1.4Z" style="fill:var(--gd,#b8161d);stroke:var(--gk,#8a0f14)" stroke-width=".8"/>
       <path d="M-4 -15.5 C2 -17.4 8 -15 9.4 -9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".45"/>
-      <path d="M-2 4.6 L-2 -1.5 M2.4 4.6 L2.4 -1.5" stroke="#8a0f14" stroke-width=".7" opacity=".6"/></g></g>`;
+      <path d="M-2 4.6 L-2 -1.5 M2.4 4.6 L2.4 -1.5" style="stroke:var(--gk,#8a0f14)" stroke-width=".7" opacity=".6"/></g></g>`;
     return `<clipPath id="${id}"><rect x="-70" y="-140" width="140" height="140"/></clipPath>
       <g class="jack" transform="translate(${f(cx)} ${f(top)})" clip-path="url(#${id})">
         <g class="spring"><path d="${coil}" fill="none" stroke="#5f666e" stroke-width="2.8" stroke-linejoin="round"/><path d="${coil}" fill="none" stroke="#dfe3e7" stroke-width="1" stroke-linejoin="round"/></g>
@@ -212,7 +212,7 @@
     { fn: box,      a: [-4, 180, 46, 34, 'light', 'red'] },
     { fn: softBag,  a: [48, 180, 34, 38, 'red', 'gold'] },
     { fn: box,      a: [90, 180, 56, 24, 'orange', 'green'] },
-    { fn: box,      a: [156, 180, 38, 44, 'green', 'gold', true, true] },   // с боксёрской перчаткой
+    { fn: box,      a: [156, 180, 38, 44, 'green', 'gold'] },
     { fn: hatBox,   a: [204, 180, 36, 34, 'orange', 'green'] },
     { fn: box,      a: [250, 180, 60, 26, 'dots', 'white'] },
     { fn: box,      a: [318, 180, 40, 40, 'red', 'gold'] },
@@ -255,57 +255,125 @@
   const layer = document.createElement('div');
   layer.className = 'cfl';
   hill.appendChild(layer);
-  const CL = ['#ffd45a','#ff7a1a','#ffffff','#3aa35d','#ff4d4d','#ffa64d','#4dc3ff'];
+  // у каждой коробки своя палитра конфетти (выбирается заново при каждом открытии)
+  const PALS = [
+    ['#ffd45a','#fff3c4','#ffffff','#f6c94c','#ffb347'],          // золото
+    ['#ff4d4d','#ff9a2a','#ffd45a','#3aa35d','#4dc3ff','#b06cff'], // радуга
+    ['#ff6fb5','#ffb3d9','#b06cff','#ffffff','#ff4d8d'],          // розово-фиолетовая
+    ['#4dc3ff','#a8e6ff','#ffffff','#2f7bff','#c7d2e0'],          // ледяная
+    ['#3aa35d','#7dff7a','#ffd45a','#ffffff','#1f7a3a'],          // ёлочная
+    ['#ff4d4d','#ff7a1a','#ffa64d','#ffffff','#c41e2a'],          // огненная
+    ['#00e0c6','#ffe14d','#ff5fa2','#7a5cff','#ffffff']           // неон
+  ];
+  const GLOVES = [['#e0262b','#b8161d','#8a0f14'],['#2f6fff','#1d4fc4','#11307a'],['#1fae54','#14853f','#0b5226'],
+                  ['#ffcc1f','#e0a800','#8a6600'],['#9b4dff','#7330d6','#45188a'],['#ff4fa0','#d6307e','#8a1450'],
+                  ['#ff7a1a','#d65a00','#8a3a00'],['#2b2b2b','#151515','#000000'],['#00c2d6','#0096a8','#005c66']];
+  const EMO = ['😂','🤩','😍','🥳','😎','😜','🤪','😱','🥰','😇','🤗','😆','🎉','🤑','💸','💰','💵','💶','🤑','💸'];
   let pac;
-  function popSound(big){
+  function ac(){ pac = pac || new (window.AudioContext||window.webkitAudioContext)(); if (pac.state === 'suspended') pac.resume(); return pac; }
+  function noise(c, t, dur, freq, q, vol, type='bandpass'){
+    const len = Math.floor(c.sampleRate*dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 3);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
+    src.connect(f).connect(g).connect(c.destination); src.start(t);
+  }
+  function popSound(){
     try{
-      pac = pac || new (window.AudioContext||window.webkitAudioContext)();
-      if (pac.state === 'suspended') pac.resume();
-      const t = pac.currentTime + 0.005, len = Math.floor(pac.sampleRate*0.09);
-      const buf = pac.createBuffer(1, len, pac.sampleRate), d = buf.getChannelData(0);
-      for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 3);
-      const src = pac.createBufferSource(), bp = pac.createBiquadFilter(), g = pac.createGain();
-      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .8; g.gain.value = .7;
-      src.connect(bp).connect(g).connect(pac.destination); src.start(t);
-      // «пружинка» для перчатки / лёгкий звон для обычных подарков
-      const o = pac.createOscillator(), og = pac.createGain();
-      o.type = big ? 'triangle' : 'sine';
-      o.frequency.setValueAtTime(big ? 180 : 880, t + .02);
-      o.frequency.exponentialRampToValueAtTime(big ? 720 : 1320, t + (big ? .25 : .12));
-      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(big ? .25 : .12, t + .03); og.gain.exponentialRampToValueAtTime(0.0001, t + (big ? .45 : .3));
-      o.connect(og).connect(pac.destination); o.start(t); o.stop(t + .5);
+      const c = ac(), t = c.currentTime + 0.005;
+      noise(c, t, .09, 1300, .8, .7);
+      const o = c.createOscillator(), og = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(880, t + .02); o.frequency.exponentialRampToValueAtTime(1320, t + .12);
+      og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(.12, t + .03); og.gain.exponentialRampToValueAtTime(0.0001, t + .3);
+      o.connect(og).connect(c.destination); o.start(t); o.stop(t + .35);
     }catch(e){}
   }
-  function confetti(px, py, n){
+  // перчатка: «бо-о-оинг» пружины (частота дрожит и затухает) + глухой удар в момент «панча»
+  function boingSound(){
+    try{
+      const c = ac(), t = c.currentTime + 0.01;
+      noise(c, t, .06, 900, .7, .5);
+      const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(420, t + .12); o.frequency.exponentialRampToValueAtTime(260, t + .8);
+      lfo.frequency.setValueAtTime(18, t); lfo.frequency.linearRampToValueAtTime(9, t + .8);
+      lg.gain.setValueAtTime(90, t); lg.gain.exponentialRampToValueAtTime(4, t + .8);
+      lfo.connect(lg).connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .03); g.gain.exponentialRampToValueAtTime(0.0001, t + .85);
+      o.connect(g).connect(c.destination); o.start(t); lfo.start(t); o.stop(t + .9); lfo.stop(t + .9);
+      // удар
+      const tp = t + .86, k = c.createOscillator(), kg = c.createGain();
+      k.type = 'sine'; k.frequency.setValueAtTime(150, tp); k.frequency.exponentialRampToValueAtTime(45, tp + .18);
+      kg.gain.setValueAtTime(0.0001, tp); kg.gain.exponentialRampToValueAtTime(.7, tp + .005); kg.gain.exponentialRampToValueAtTime(0.0001, tp + .22);
+      k.connect(kg).connect(c.destination); k.start(tp); k.stop(tp + .25);
+      noise(c, tp, .08, 2200, .6, .45);
+    }catch(e){}
+  }
+  function confetti(px, py, n, pal){
     const ring = document.createElement('b');
     ring.className = 'cfring'; ring.style.left = px + 'px'; ring.style.top = py + 'px';
+    ring.style.borderColor = pal[0]; ring.style.boxShadow = `0 0 16px ${pal[0]}`;
     layer.appendChild(ring); setTimeout(() => ring.remove(), 800);
     for (let i=0;i<n;i++){
-      const e = document.createElement('i'), a = -Math.PI/2 + (Math.random()-.5)*Math.PI*1.4, dist = 45 + Math.random()*115;
+      const e = document.createElement('i'), a = -Math.PI/2 + (Math.random()-.5)*Math.PI*1.5, dist = 45 + Math.random()*140;
       e.className = 'cf';
       e.style.left = px + 'px'; e.style.top = py + 'px';
-      e.style.background = CL[i % CL.length];
+      e.style.background = pal[i % pal.length];
       e.style.setProperty('--dx', (Math.cos(a)*dist).toFixed(0) + 'px');
       e.style.setProperty('--dy', (Math.sin(a)*dist).toFixed(0) + 'px');
       e.style.setProperty('--r', (Math.random()*900 - 450).toFixed(0) + 'deg');
       if (i%3 === 0){ e.style.width = e.style.height = '6px'; e.style.borderRadius = '50%'; }
       else if (i%3 === 1){ e.style.width = '4px'; e.style.height = '10px'; }
-      e.style.animationDuration = (1.2 + Math.random()*.8).toFixed(2) + 's';
-      layer.appendChild(e); setTimeout(() => e.remove(), 2200);
+      e.style.animationDuration = (1.2 + Math.random()*.9).toFixed(2) + 's';
+      layer.appendChild(e); setTimeout(() => e.remove(), 2300);
     }
+  }
+  function emojis(px, py){
+    const n = 3 + Math.floor(Math.random()*3), money = Math.random() < .4;
+    for (let i=0;i<n;i++){
+      const e = document.createElement('span');
+      e.className = 'emj';
+      e.textContent = money ? EMO[12 + Math.floor(Math.random()*8)] : EMO[Math.floor(Math.random()*EMO.length)];
+      e.style.left = px + 'px'; e.style.top = py + 'px';
+      e.style.setProperty('--dx', ((Math.random()-.5)*150).toFixed(0) + 'px');
+      e.style.setProperty('--dy', (-110 - Math.random()*120).toFixed(0) + 'px');
+      e.style.setProperty('--r', ((Math.random()-.5)*60).toFixed(0) + 'deg');
+      e.style.fontSize = (22 + Math.random()*12).toFixed(0) + 'px';
+      e.style.animationDelay = (i*0.09).toFixed(2) + 's';
+      layer.appendChild(e); setTimeout(() => e.remove(), 2600 + i*90);
+    }
+  }
+  let opens = 0, lastGlove = -1;
+  function addJack(g, lid){
+    const bb = lid.getBBox(), cx = bb.x + bb.width/2, top = bb.y + bb.height*0.72;
+    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    tmp.innerHTML = jackInBox(cx, top);
+    let ci; do { ci = Math.floor(Math.random()*GLOVES.length); } while (ci === lastGlove);   // каждый раз другой цвет
+    lastGlove = ci;
+    const [gc, gd, gk] = GLOVES[ci];
+    const nodes = [...tmp.childNodes];
+    nodes.forEach(nd => lid.parentNode.insertBefore(nd, lid));
+    const jk = nodes.find(nd => nd.classList && nd.classList.contains('jack'));
+    jk.style.setProperty('--gc', gc); jk.style.setProperty('--gd', gd); jk.style.setProperty('--gk', gk);
+    return nodes;
   }
   function bindGift(g){
     g.addEventListener('click', () => {
       if (g.classList.contains('open')) return;
-      const jack = !!g.querySelector('.jack'), lid = g.querySelector('.lid') || g;
+      const lid = g.querySelector('.lid') || g;
       const r = lid.getBoundingClientRect(), h = hill.getBoundingClientRect();
       const side = Math.random() < .5 ? -1 : 1;
       g.style.setProperty('--lx', (side*(10 + Math.random()*10)).toFixed(0) + 'px');
       g.style.setProperty('--lr', (side*(25 + Math.random()*30)).toFixed(0) + 'deg');
+      const jack = (++opens % 4 === 0) && lid !== g;
+      const extra = jack ? addJack(g, lid) : [];
+      void g.getBoundingClientRect();
       g.classList.add('open');
-      popSound(jack);
-      confetti(r.left + r.width/2 - h.left, r.top + r.height/2 - h.top, jack ? 30 : 44);
-      setTimeout(() => g.classList.remove('open'), 3450);
+      const px = r.left + r.width/2 - h.left, py = r.top + r.height/2 - h.top;
+      popSound(); if (jack) boingSound();
+      confetti(px, py, jack ? 60 : 88, PALS[Math.floor(Math.random()*PALS.length)]);
+      if (!jack && Math.random() < .5) emojis(px, py);
+      setTimeout(() => { g.classList.remove('open'); extra.forEach(nd => nd.remove()); }, 3450);
     });
   }
   host.querySelectorAll('.gift').forEach(bindGift);
