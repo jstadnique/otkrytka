@@ -672,7 +672,7 @@ function snowSound(){
   try{
     const c = actx(), t = c.currentTime + .02, s = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain();
     s.buffer = noiseBuf(c, 2.4); lp.type = 'lowpass'; lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(2600, t+.5); lp.frequency.exponentialRampToValueAtTime(400, t+2.2);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.375, t+.35); g.gain.exponentialRampToValueAtTime(0.0001, t+2.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.3, t+.35); g.gain.exponentialRampToValueAtTime(0.0001, t+2.3);
     s.connect(lp).connect(g).connect(c.destination); s.start(t); s.stop(t+2.4);
   }catch(e){}
 }
@@ -683,12 +683,12 @@ function snowDump(){
     dump.push({ x: Math.random()*W, y: -20 - Math.random()*60, r, c: clump, d: Math.floor(Math.random()*55), sw: Math.random()*6,
       vy: 2 + Math.random()*3, tv: 7 + Math.random()*7 + r*.3, vx: (Math.random()-.5)*1.2, o: .75 + Math.random()*.25 });
   }
-  playFx('snow_fx.m4a', ORN_VOL, snowSound);   // снег + далёкий крик «Uwaga, śnieg!» + смех убегающих детей
+  playFx('snow_fx.m4a', SNOW_VOL, snowSound);   // снег + далёкий крик «Uwaga, śnieg!» + смех убегающих детей
 }
 
 /* записанные звуки шариков: играют через WebAudio, поверх музыки (на iPhone так надёжнее, чем второй <audio>) */
 const FXRAW = {}, FXBUF = {}, FXSRC = {};
-const ORN_VOL = .75;   // оба шарика на 25% тише исходной записи
+const ORN_VOL = .75, SNOW_VOL = .6;   // громкость шариков относительно записи: хо-хо-хо −25%, снег ещё на 20% тише
 ['santa_hoho.m4a', 'snow_fx.m4a', 'click.wav'].forEach(u => { FXRAW[u] = fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); FXRAW[u].catch(() => {}); });
 async function playFx(u, vol, fallback){
   try{
@@ -716,11 +716,11 @@ function ornHint(){ if (ornUsed) return; document.querySelectorAll('.orn').forEa
 /* ---------- флаги: у каждой страны своя песня, между песнями — один щелчок ---------- */
 const MAIN = ['music.m4a', '🎄 Brenda Lee — Rockin’ Around the Christmas Tree'];
 const TRACKS = {
-  pl: [['m_pl.m4a', '🇵🇱 Margaret — Coraz bliżej Święta']],
-  ua: [['m_ua_szczedryk.m4a', '🇺🇦 М. Леонтович — Щедрик'], ['m_ua_monatik.m4a', '🇺🇦 MONATIK — Свято наближається']],
-  co: [['m_co.m4a', '🇨🇴 José Feliciano — Feliz Navidad']],
-  br: [['m_br.m4a', '🇧🇷 Novos Baianos — Boas Festas']],
-  in: [['m_in_aaya.m4a', '🇮🇳 Aaya Masih Charni Mein Tu']]
+  pl: [['m_pl.m4a?v=2', '🇵🇱 Margaret — Coraz bliżej Święta']],
+  ua: [['m_ua_szczedryk.m4a?v=2', '🇺🇦 М. Леонтович — Щедрик'], ['m_ua_monatik.m4a?v=2', '🇺🇦 MONATIK — Свято наближається']],
+  co: [['m_co.m4a?v=2', '🇨🇴 José Feliciano — Feliz Navidad']],
+  br: [['m_br.m4a?v=2', '🇧🇷 Novos Baianos — Boas Festas']],
+  in: [['m_in_aaya.m4a?v=2', '🇮🇳 Aaya Masih Charni Mein Tu']]
 };
 let cur = { k: 'main', i: 0 }, mainPos = 0, tuneId = 0;
 let toastT;
@@ -755,7 +755,7 @@ const para = [...document.querySelectorAll('.pine')].map(e=>[e,.35]).concat([...
 addEventListener('scroll', ()=>{ const y = scrollY; for (const [e,k] of para) e.style.translate = `0 ${(y*k).toFixed(1)}px`; }, {passive:true});
 document.getElementById('intro').addEventListener('click', openCard, {once:true});
 </script>
-<script src="office.js?v=3"></script>
+<script src="office.js?v=4"></script>
 <script src="gifts.js"></script>
 </body>
 </html>

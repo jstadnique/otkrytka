@@ -173,8 +173,6 @@
   // витрины (тут вечеринка силуэтов)
   const shopPanes = [];
   [[143,25],[192,24]].forEach(([x,w])=>{ add(`<rect x="${x}" y="117" width="${w}" height="47" fill="#2b3036"/>`); const pw=(w-4.5)/2; pane(x+1.5,119,pw,45,true); pane(x+3+pw,119,pw,45,true); shopPanes.push([x+1.5,119,pw,45],[x+3+pw,119,pw,45]); });
-  // табличка
-  add(`<rect x="171" y="120" width="18" height="11" rx="1" fill="#f7f9fb"/><rect x="173" y="122" width="5" height="2" fill="#2f5aa8"/><rect x="180" y="122" width="7" height="2" fill="#2f5aa8"/><rect x="173" y="126" width="14" height="1.5" fill="#a5afba"/>`);
   // правые окна-двери
   const rightPanes = [];
   [221,239,257].forEach(x=>{ add(`<rect x="${x}" y="117" width="15" height="47" fill="#2b3036"/>`); pane(x+1.5,119,12,45,true); rightPanes.push([x+1.5,119,12,45]); });
