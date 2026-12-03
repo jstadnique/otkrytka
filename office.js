@@ -178,62 +178,57 @@
   // правые окна-двери
   const rightPanes = [];
   [221,239,257].forEach(x=>{ add(`<rect x="${x}" y="117" width="15" height="47" fill="#2b3036"/>`); pane(x+1.5,119,12,45,true); rightPanes.push([x+1.5,119,12,45]); });
-  // флаги над правыми дверями (как на фото, вдвое крупнее): Индия, Мексика, Колумбия, Украина, Польша
+  // флаги над правыми дверями (как на фото, вдвое крупнее): Индия, Бразилия, Колумбия, Украина, Польша
   function flagArt(code, x, y, w, h){
     const r = (yy, hh, c) => `<rect x="${x}" y="${(y+yy).toFixed(2)}" width="${w}" height="${hh.toFixed(2)}" fill="${c}"/>`;
     const v = (xx, ww, c) => `<rect x="${(x+xx).toFixed(2)}" y="${y}" width="${ww.toFixed(2)}" height="${h}" fill="${c}"/>`;
     const cx = x + w/2, cy = y + h/2;
     switch (code){
       case 'in': return r(0,h/3,'#ff9933') + r(h/3,h/3,'#ffffff') + r(2*h/3,h/3,'#138808') + `<circle cx="${cx}" cy="${cy}" r="1.25" fill="none" stroke="#000080" stroke-width=".35"/><circle cx="${cx}" cy="${cy}" r=".35" fill="#000080"/>`;
-      case 'mx': return v(0,w/3,'#006847') + v(w/3,w/3,'#ffffff') + v(2*w/3,w/3,'#ce1126') + `<ellipse cx="${cx}" cy="${cy-0.2}" rx="1.05" ry=".95" fill="#8c5a2b"/><path d="M${cx-1.4} ${cy+0.9} Q${cx} ${cy+1.9} ${cx+1.4} ${cy+0.9}" stroke="#2e7d32" stroke-width=".4" fill="none"/>`;
+      case 'br': return r(0,h,'#009b3a') + `<path d="M${x+1.35} ${cy} L${cx} ${y+1.1} L${x+w-1.35} ${cy} L${cx} ${y+h-1.1}Z" fill="#fedf00"/><circle cx="${cx}" cy="${cy}" r="2.55" fill="#002776"/><path d="M${cx-2.5} ${cy-0.45} Q${cx+0.3} ${cy-0.95} ${cx+2.35} ${cy+0.95}" stroke="#fff" stroke-width=".5" fill="none"/>` + [[-1.3,.8],[-.5,1.5],[.4,.9],[1,1.6],[-.2,.35],[.9,-1.3]].map(([a,b]) => `<circle cx="${cx+a}" cy="${cy+b}" r=".14" fill="#fff"/>`).join('');
       case 'co': return r(0,h/2,'#fcd116') + r(h/2,h/4,'#003893') + r(3*h/4,h/4,'#ce1126');
       case 'ua': return r(0,h/2,'#0057b7') + r(h/2,h/2,'#ffd700');
       case 'pl': return r(0,h/2,'#ffffff') + r(h/2,h/2,'#dc143c');
     }
   }
   // флаги стоят с промежутками; ткань идёт плавной волной (полосы со сдвигом фазы), древко слегка покачивается
-  const FW = 16.8, FH = 11.2, NF = 8, FSW = FW/NF, FT = 1.9;   // флаги крупнее и нажимаются (index.html меняет музыку)
+  const FW = 16.8, FH = 11.2, NF = 8, FSW = FW/NF;   // флаги крупнее и нажимаются (index.html меняет музыку)
   let fdefs = '', FLAGS = '';
   for (let k=0;k<NF;k++) fdefs += `<clipPath id="fsc${k}"><rect x="${(k*FSW-0.05).toFixed(2)}" y="-6" width="${(FSW+0.1).toFixed(2)}" height="${FH+12}"/></clipPath>`;
-  ['in','mx','co','ua','pl'].forEach((code, i) => {
+  ['in','br','co','ua','pl'].forEach((code, i) => {
     const x = 165 + i*22.5, tx = x + 2.6, ty = 100.6;
     fdefs += `<g id="fa${i}">${flagArt(code, 0, 0, FW, FH)}<rect width="${FW}" height="${FH}" fill="url(#oFlagShade)"/><rect width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".25"/></g>`;
     let st = '';
     for (let k=0;k<NF;k++){
-      const a = (0.1 + 1.1*k/(NF-1)).toFixed(2), d = -(FT*0.9)*(1-k/NF) - i*0.47;
-      // фаза волны — в долях периода: так при смене скорости (включённый флаг) волна остаётся цельной
-      const p1 = d/FT, p2 = -1.35*(1-k/NF) - i*0.3;   // p2 — для включённого флага: больше складок вдоль полотна
-      st += `<g class="fw" style="--a:${a};--ph:${p1.toFixed(3)};--ph2:${p2.toFixed(3)}"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="--ph:${(p1-0.25).toFixed(3)};--ph2:${(p2-0.25).toFixed(3)}" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
+      const a = (0.1 + 1.1*k/(NF-1)).toFixed(2), ph = -1.35*(1-k/NF) - i*0.3;   // фаза волны в долях периода
+      st += `<g class="fw" style="--a:${a};--ph:${ph.toFixed(3)}"><use href="#fa${i}" clip-path="url(#fsc${k})"/><rect class="fsh" style="--ph:${(ph-0.25).toFixed(3)}" x="${(k*FSW).toFixed(2)}" width="${FSW.toFixed(2)}" height="${FH}" fill="#000" opacity="0"/></g>`;
     }
     FLAGS += `<g class="flagbtn" data-flag="${code}" role="button" style="--fi:${i}"><rect x="${x-2.5}" y="${ty-6}" width="22.5" height="${116.6-ty+7}" fill="#000" fill-opacity="0"/><g class="fbob">`;
     FLAGS += `<rect class="fring" x="${tx-1.2}" y="${ty-1.4}" width="${FW+2.6}" height="${FH+3}" rx="2.2" fill="none" stroke="#ffe08a" stroke-width=".7"/>`;
     FLAGS += `<line x1="${x}" y1="116.6" x2="${tx}" y2="${ty}" stroke="#eef1f4" stroke-width="1.1" stroke-linecap="round"/>`;
-    FLAGS += `<g transform="translate(${tx} ${ty+0.2})"><g class="fsway" style="animation-delay:${(-i*0.9).toFixed(1)}s">${st}</g></g>`;
+    FLAGS += `<g transform="translate(${tx} ${ty+0.2})"><g class="fsway">${st}</g></g>`;
     FLAGS += `<circle cx="${tx}" cy="${ty-0.5}" r=".95" fill="#f6c94c"/>`;
     FLAGS += `<g class="fnote" transform="translate(${tx+FW/2} ${ty-4.5})"><path d="M-1.6 2.6 a1.3 1 0 1 1 0 .1 M-.4 2.7 V-2.4 l3 -1 V1.6 a1.3 1 0 1 1 -.1 -.1" fill="#ffe08a" stroke="#ffe08a" stroke-width=".55" stroke-linejoin="round"/></g>`;
     FLAGS += `</g></g>`;
   });
   FLAGS += `<defs>${fdefs}</defs>`;   // рисуются позже — поверх гирлянды
   css.push(`
-  .office .flagbtn{--fd:${FT}s}
-  .office .fw{animation:fwave var(--fd) ease-in-out infinite;animation-delay:calc(var(--ph) * var(--fd))}
-  .office .fsh{animation:fshade var(--fd) ease-in-out infinite;animation-delay:calc(var(--ph) * var(--fd))}
-  .office .fsway{animation:fsway 3.8s ease-in-out infinite}
-  @keyframes fsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2.5deg)}}
-  /* флаги-кнопки: по очереди «подмигивают» золотой рамкой, пока их ни разу не нажали; активный — с нотой */
+  /* без нажатия флаги неподвижны: та же волна стоит на паузе с мягкими складками (--m — сила ветра).
+     У включённого волна запускается с той же фазы, и ветер плавно набирает силу, у выключенного — стихает */
+  @property --m{syntax:'<number>';inherits:true;initial-value:1}
+  .office .flagbtn{--fd:1.2s;--m:.45;transition:--m .9s ease-out}
+  .office .flagbtn.on{--m:1.7}
+  .office .fw{animation:fwave var(--fd) ease-in-out infinite paused;animation-delay:calc(var(--ph) * var(--fd))}
+  .office .fsh{animation:fshadeF var(--fd) ease-in-out infinite paused;animation-delay:calc(var(--ph) * var(--fd))}
+  .office .fsway{animation:fswayF 2.6s ease-in-out -.57s infinite paused}
+  .office .flagbtn.on .fw,.office .flagbtn.on .fsh,.office .flagbtn.on .fsway{animation-play-state:running}
+  @keyframes fshadeF{0%,100%{opacity:0}50%{opacity:calc(var(--m) * .18)}}
+  @keyframes fswayF{0%,100%{transform:rotate(calc(var(--m) * -1.8deg)) scaleX(1)}22%{transform:rotate(calc(var(--m) * .3deg)) scaleX(calc(1 - var(--m) * .03))}50%{transform:rotate(calc(var(--m) * 2.35deg)) scaleX(1)}76%{transform:rotate(calc(var(--m) * .3deg)) scaleX(calc(1 - var(--m) * .02))}}
+  /* флаги-кнопки: включённый на 20% крупнее, с золотой рамкой и нотой */
   .office .flagbtn{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .office .fbob{transform-box:fill-box;transform-origin:50% 100%;transform:var(--fs,none);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
-  /* включённый флаг: чуть крупнее, по полотну бегут частые мягкие складки от древка к краю,
-     тени в складках глубже, а полотно «дышит» — поджимается к древку и снова расправляется на ветру */
-  .office .flagbtn.on{--fs:scale(1.12);--fd:1.2s}
-  .office .flagbtn.on .fw{--m:1.7;animation-delay:calc(var(--ph2) * var(--fd))}
-  .office .flagbtn.on .fsh{animation-name:fshadeOn;animation-delay:calc(var(--ph2) * var(--fd))}
-  @keyframes fshadeOn{0%,100%{opacity:0}50%{opacity:.3}}
-  .office .flagbtn.on .fsway{animation:fswayOn 2.6s ease-in-out infinite}
-  @keyframes fswayOn{0%,100%{transform:rotate(-3deg) scaleX(1)}22%{transform:rotate(.5deg) scaleX(.95)}50%{transform:rotate(4deg) scaleX(1)}76%{transform:rotate(.5deg) scaleX(.965)}}
+  .office .flagbtn.on{--fs:scale(1.2)}
   .office .fring{opacity:0;transform-box:fill-box;transform-origin:center}
-  .office svg:not(.fused) .fring{animation:fring 4s ease-out infinite;animation-delay:calc(var(--fi) * .45s + 1s)}
-  @keyframes fring{0%{opacity:0;transform:scale(.85)}6%{opacity:1}22%,100%{opacity:0;transform:scale(1.25)}}
   .office .flagbtn:hover .fring{animation:none;opacity:.8}
   .office .flagbtn.on .fring{animation:none;opacity:.9;stroke-width:.9}
   .office .fnote{opacity:0;transition:opacity .3s}
@@ -241,7 +236,7 @@
   .office .flagbtn.on .fnote path{animation:fnote 1s ease-in-out infinite alternate}
   @keyframes fnote{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-1.6px) rotate(8deg)}}
   .office .flagbtn.tap .fbob{animation:ftap .5s cubic-bezier(.3,1.6,.5,1)}
-  @keyframes ftap{0%{transform:none}30%{transform:scale(.9,.84)}65%{transform:translateY(-2px) scale(1.2)}100%{transform:var(--fs,none)}}`);
+  @keyframes ftap{0%{transform:none}30%{transform:scale(.9,.84)}65%{transform:translateY(-1px) scale(1.25)}100%{transform:var(--fs,none)}}`);
 
   /* ---------- сцена-отсылка к «Один дома»: силуэты за большими окнами первого этажа ----------
      • картонный баскетболист с рукой на поясе ездит на игрушечном поезде вдоль окон
