@@ -272,7 +272,7 @@
   #info.seen::after,#info.seen .badge{display:none}
   #info.open{background:var(--gold);color:#0b4a2b}
   .msg{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:33;max-width:440px;margin-left:auto;display:flex;flex-direction:column;
-    max-height:calc(100vh - 100px - env(safe-area-inset-bottom));border-radius:22px;color:#fff;
+    height:min(640px,calc(100vh - 100px - env(safe-area-inset-bottom)));border-radius:22px;color:#fff;
     background:rgba(14,44,29,.93);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
     box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14);
     transform-origin:calc(100% - 88px) calc(100% + 34px);transform:scale(.06);opacity:0;visibility:hidden;
@@ -284,55 +284,37 @@
   .msg .mfrom{font-weight:700;color:#fff;font-size:13px}
   .msg .mtime{margin-left:auto}
   .msg .mx{width:28px;height:28px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:19px;line-height:28px;cursor:pointer;margin-left:4px}
-  .msg .mbody{overflow-y:auto;padding:2px 16px 8px;font-size:14.5px;line-height:1.5;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .msg .mbody p{margin:0 0 10px}
-  .msg .mwh{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.07)}
-  .msg .whisper{width:46%;max-width:150px;flex:none;height:auto;overflow:visible}
-  .msg .mtry{margin:0!important;font-weight:700;color:var(--gold-2);font-size:15.5px;line-height:1.35}
-  .msg .mhug{text-align:center;margin:2px 0 0}
-  .msg .hug{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;overflow:visible}
-  .msg .msig{margin:0 0 4px!important;font-family:'Great Vibes',cursive;font-size:29px;line-height:1.2;color:var(--gold-2)}
+  .msg .mbody{flex:1;min-height:0;overflow-y:auto;padding:2px 16px 8px;font-size:14.5px;line-height:1.5;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .msg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .msg .chat{padding-top:4px}
+  .msg .bub{position:relative;width:-webkit-fit-content;width:fit-content;max-width:92%;margin:0 0 10px;padding:9px 12px 10px;border-radius:4px 16px 16px 16px;
+    background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transform-origin:0 0;animation:bubIn .35s cubic-bezier(.3,1.3,.5,1) both}
+  @keyframes bubIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+  .msg .bub.media{width:auto;max-width:none;padding:6px;border-radius:4px 18px 18px 18px}
+  .msg .tdots{display:inline-flex;gap:4px;padding:4px 2px}
+  .msg .tdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.75);animation:tdot 1.1s ease-in-out infinite}
+  .msg .tdots i:nth-child(2){animation-delay:.15s}
+  .msg .tdots i:nth-child(3){animation-delay:.3s}
+  @keyframes tdot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+  .msg .car{display:inline-block;width:2px;height:1.05em;margin-left:1px;vertical-align:-2px;background:var(--gold-2);animation:car .9s steps(1) infinite}
+  @keyframes car{50%{opacity:0}}
+  .msg canvas.code{display:block;width:100%;border-radius:13px;background:radial-gradient(ellipse at 50% 38%,#0e2648 0%,#061024 78%);
+    box-shadow:inset 0 0 0 1px rgba(120,190,255,.2),0 0 18px rgba(60,140,255,.12)}
+  .msg canvas.whisper{aspect-ratio:300/170}
+  .msg canvas.hug{aspect-ratio:300/185}
+  .msg .cap{min-height:1.4em;margin:8px 6px 3px;font-weight:700;color:var(--gold-2);font-size:15px;line-height:1.35}
+  .msg .mtime.typing{color:var(--gold-2);font-style:italic}
+  /* гирлянда по краю панели */
+  .msg .mgar{position:absolute;left:-16px;top:-16px;z-index:2;pointer-events:none;overflow:visible}
+  .mgar .gl{animation:gGlow 2.4s ease-in-out infinite}
+  @keyframes gGlow{0%,100%{opacity:.15}50%{opacity:1}}
+  .mgar .bl{animation:gBulb 2.4s ease-in-out infinite}
+  @keyframes gBulb{0%,100%{opacity:.55}50%{opacity:1}}
   .msg .mlang{display:flex;gap:6px;padding:9px 10px 11px;border-top:1px solid rgba(255,255,255,.12)}
   .msg .mlang button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.22);
     background:rgba(255,255,255,.06);color:#fff;font:700 12px Montserrat,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .msg .mlang button.on{background:var(--gold);color:#0b4a2b;border-color:var(--gold)}
   .msg .mlang svg{width:18px;height:12px;border-radius:2px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.3)}
-  /* шёпот на ухо */
-  .whisper .wA{transform-box:view-box;transform-origin:36px 100px;animation:wLean 3.2s ease-in-out infinite}
-  @keyframes wLean{0%,100%{transform:rotate(0)}18%,70%{transform:rotate(9deg)}}
-  .whisper .wB{transform-box:view-box;transform-origin:112px 100px;animation:wB 3.2s ease-in-out infinite}
-  @keyframes wB{0%,62%,100%{transform:none}70%,86%{transform:translateX(3px) rotate(-4deg)}}
-  .whisper .wv path{opacity:0;animation:wWave 3.2s ease-out infinite}
-  .whisper .wv path:nth-child(2){animation-delay:.15s}
-  .whisper .wv path:nth-child(3){animation-delay:.3s}
-  @keyframes wWave{0%,22%{opacity:0}30%{opacity:1}40%{opacity:0}48%{opacity:1}58%,100%{opacity:0}}
-  .whisper .wps{opacity:0;animation:wPs 3.2s ease-out infinite}
-  @keyframes wPs{0%,20%{opacity:0;transform:translateY(4px)}30%,60%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(-6px)}}
-  .whisper .wEx{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:wEx 3.2s ease-out infinite}
-  @keyframes wEx{0%,64%{opacity:0;transform:scale(.3)}71%{opacity:1;transform:scale(1.35)}78%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
-  .whisper .wEyes{transform-box:fill-box;transform-origin:center;animation:wEye 3.2s ease-in-out infinite}
-  @keyframes wEye{0%,62%,94%,100%{transform:scale(1)}68%,88%{transform:scale(1.5)}}
-  .whisper .wMo{animation:wMo 3.2s ease-in-out infinite}
-  @keyframes wMo{0%,62%,94%,100%{opacity:1}66%,90%{opacity:0}}
-  .whisper .wMo2{opacity:0;animation:wMo2 3.2s ease-in-out infinite}
-  @keyframes wMo2{0%,62%,94%,100%{opacity:0}66%,90%{opacity:1}}
-  /* объятия */
-  .hug .hA{transform-box:view-box;transform-origin:108px 184px;animation:hugA 5.2s ease-in-out infinite}
-  .hug .hB{transform-box:view-box;transform-origin:152px 184px;animation:hugB 5.2s ease-in-out infinite}
-  @keyframes hugA{0%,10%{transform:translate(-36px,0) rotate(0)}14%{transform:translate(-27px,-4px) rotate(0)}18%{transform:translate(-18px,0) rotate(0)}22%{transform:translate(-9px,-4px) rotate(0)}27%{transform:translate(0,0) rotate(0)}
-    33%{transform:translate(0,0) rotate(5deg)}45%{transform:translate(0,0) rotate(3deg)}57%{transform:translate(0,0) rotate(6deg)}69%{transform:translate(0,0) rotate(4deg)}76%{transform:translate(0,0) rotate(0)}86%,100%{transform:translate(-36px,0) rotate(0)}}
-  @keyframes hugB{0%,10%{transform:translate(36px,0) rotate(0)}14%{transform:translate(27px,-4px) rotate(0)}18%{transform:translate(18px,0) rotate(0)}22%{transform:translate(9px,-4px) rotate(0)}27%{transform:translate(0,0) rotate(0)}
-    33%{transform:translate(0,0) rotate(-5deg)}45%{transform:translate(0,0) rotate(-3deg)}57%{transform:translate(0,0) rotate(-6deg)}69%{transform:translate(0,0) rotate(-4deg)}76%{transform:translate(0,0) rotate(0)}86%,100%{transform:translate(36px,0) rotate(0)}}
-  .hug .ad{animation:hugAd 5.2s ease-in-out infinite}
-  @keyframes hugAd{0%,26%{opacity:1}31%,73%{opacity:0}78%,100%{opacity:1}}
-  .hug .ahg{transform-box:fill-box;transform-origin:0% 40%;animation:hugAh 5.2s ease-out infinite}
-  @keyframes hugAh{0%,26%{opacity:0;transform:scaleX(.25)}32%,71%{opacity:1;transform:scaleX(1)}77%,100%{opacity:0;transform:scaleX(.25)}}
-  .hug .eo{animation:hugEo 5.2s infinite}
-  @keyframes hugEo{0%,30%{opacity:1}33%,72%{opacity:0}75%,100%{opacity:1}}
-  .hug .ec{opacity:0;animation:hugEc 5.2s infinite}
-  @keyframes hugEc{0%,30%{opacity:0}33%,72%{opacity:1}75%,100%{opacity:0}}
-  .hug .ht{opacity:0;transform-box:fill-box;transform-origin:center;animation:hugHt 5.2s ease-out infinite}
-  @keyframes hugHt{0%,32%{opacity:0;transform:translateY(0) scale(.3)}38%{opacity:1;transform:translateY(-6px) scale(1.15)}60%{opacity:1;transform:translateY(-32px) scale(1)}72%,100%{opacity:0;transform:translateY(-48px) scale(.8)}}
   /* «Ho! Ho! Ho!» — буквы появляются в такт голосу и медленно растворяются */
   .hoho{position:absolute;z-index:7;pointer-events:none;font-family:'Montserrat',sans-serif;font-weight:800;font-size:25px;letter-spacing:.02em;color:#fff;white-space:nowrap;
     text-shadow:0 0 2px #c41e2a,0 2px 0 #c41e2a,0 0 14px rgba(255,90,60,.85),0 4px 10px rgba(0,0,0,.35);animation:hoho 2.1s cubic-bezier(.2,.8,.3,1) forwards}
@@ -442,41 +424,7 @@
 <button id="info" type="button" aria-label="Wiadomość od zespołu" aria-expanded="false" aria-controls="msg"><span class="ii">i</span><b class="badge">1</b></button>
 <div id="msg" class="msg" role="dialog" aria-hidden="true">
   <div class="mhead"><span class="mapp"></span><span class="mfrom" data-t="from"></span><span class="mtime" data-t="now"></span><button class="mx" type="button" aria-label="Zamknij">×</button></div>
-  <div class="mbody">
-    <p data-t="p1"></p>
-    <p data-t="hidden"></p>
-    <div class="mwh">
-      <svg class="whisper" viewBox="0 0 150 100" aria-hidden="true">
-        <g class="wB">
-          <path d="M82 100 C84 80 96 72 112 70 C130 72 140 82 142 100Z" fill="#2e9a52"/>
-          <rect x="106" y="58" width="10" height="14" rx="3" fill="#e2ab84"/>
-          <circle cx="111" cy="45" r="17" fill="#f2c39c"/>
-          <path d="M94 43 C93 26 108 21 119 25 C129 29 131 40 129 48 C125 38 117 34 107 36 C101 37 97 40 94 43Z" fill="#d9822b"/>
-          <ellipse cx="95" cy="48" rx="3.4" ry="5" fill="#e9a982"/>
-          <g class="wEyes"><circle cx="105" cy="45" r="1.9" fill="#2b2b2b"/><circle cx="116" cy="45" r="1.9" fill="#2b2b2b"/></g>
-          <path class="wMo" d="M106 54 q4.5 3.4 9 0" stroke="#9b3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <ellipse class="wMo2" cx="110.5" cy="55" rx="2.4" ry="3" fill="#7a2a1e"/>
-          <text class="wEx" x="128" y="24" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="18" fill="#ffe08a">!</text>
-        </g>
-        <g class="wA">
-          <path d="M8 100 C8 80 18 70 36 68 C54 70 64 80 66 100Z" fill="#ff7a1a"/>
-          <rect x="31" y="56" width="10" height="14" rx="3" fill="#e6b48f"/>
-          <circle cx="38" cy="44" r="17" fill="#f6d2b1"/>
-          <path d="M21 46 C19 28 34 21 45 25 C53 28 57 34 56 39 C48 35 40 34 34 37 C30 41 28 47 24 52Z" fill="#5a3825"/>
-          <circle cx="55" cy="44" r="3" fill="#f6d2b1"/>
-          <circle cx="47" cy="41.5" r="1.9" fill="#2b2b2b"/>
-          <path d="M45.5 52.5 q3 1.4 5 -.6" stroke="#b5533a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-          <path d="M44 72 C51 66 54 60 57 55" stroke="#e8650c" stroke-width="8" stroke-linecap="round" fill="none"/>
-          <path d="M54 52 C58 45 66 45 66.5 51 C67 57 60 60 56 58Z" fill="#f1c7a3"/>
-        </g>
-        <g class="wv" stroke="#ffe08a" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M71 46 q3.5 3.5 0 7"/><path d="M76 43 q6 6 0 13"/><path d="M81 40 q8.5 9 0 19"/></g>
-        <text class="wps" x="56" y="22" font-family="Montserrat,Arial,sans-serif" font-style="italic" font-weight="700" font-size="11" fill="#fff">psst…</text>
-      </svg>
-      <p class="mtry" data-t="try"></p>
-    </div>
-    <p data-t="p3"></p>
-    <div class="mhug"><svg class="hug" viewBox="0 0 260 196" aria-hidden="true"></svg><p class="msig" data-t="sig"></p></div>
-  </div>
+  <div class="mbody"><p class="sr"></p><div class="chat" aria-hidden="true"></div></div>
   <div class="mlang">
     <button type="button" data-l="pl"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#dc143c"/></svg>PL</button>
     <button type="button" data-l="ua"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#0057b7"/><rect y="6" width="18" height="6" fill="#ffd700"/></svg>UA</button>
@@ -976,73 +924,319 @@ document.getElementById('intro').addEventListener('click', openCard, {once:true}
 /* ---------- кнопка «i»: сообщение от отдела маркетинга на 5 языках ---------- */
 const infoBtn = document.getElementById('info'), msg = document.getElementById('msg');
 const I18N = {
-  pl: { code:'pl', from:'Dział marketingu', now:'teraz',
-    p1:'Cześć, tu dział marketingu! 👋 Poklikaliście już wszystko? A może zaczęliście od razu tutaj?',
-    hidden:'Mamy dla Was ukryte przesłanie…', try:'Spróbujcie poklikać flagi 😉',
-    p3:'Zostawiamy Wam cząstkę Waszego domu i kilka wspomnień z nim związanych… A kiedy dojdziecie do Margaret i „Coraz bliżej Święta”, pomyślcie o tym, jak wiele nas łączy.',
-    sig:'Uściski od programisty ❤️', close:'Zamknij' },
-  ua: { code:'uk', from:'Відділ маркетингу', now:'зараз',
-    p1:'Привіт, це відділ маркетингу! 👋 Уже все понатискали? Чи почали одразу звідси?',
-    hidden:'У нас для вас є приховане послання…', try:'Спробуйте понатискати на прапорці 😉',
-    p3:'Залишаємо вам частинку вашого дому й трохи спогадів про нього… А коли дійдете до Margaret і «Coraz bliżej Święta», подумайте про те, як багато нас об’єднує.',
-    sig:'Обійми від програміста ❤️', close:'Закрити' },
-  es: { code:'es', from:'Departamento de marketing', now:'ahora',
-    p1:'¡Hola, les escribe el departamento de marketing! 👋 ¿Ya lo tocaron todo? ¿O empezaron directamente por aquí?',
-    hidden:'Hay un mensaje escondido para ustedes…', try:'Intenten tocar las banderas 😉',
-    p3:'Les dejamos un pedacito de su hogar y algunos recuerdos de él… Y cuando lleguen a Margaret y «Coraz bliżej Święta», piensen en todo lo que nos une.',
-    sig:'Un abrazo del programador ❤️', close:'Cerrar' },
-  pt: { code:'pt-BR', from:'Departamento de marketing', now:'agora',
-    p1:'Oi, aqui é o departamento de marketing! 👋 Vocês já clicaram em tudo? Ou começaram direto por aqui?',
-    hidden:'Tem uma mensagem escondida para vocês…', try:'Experimentem tocar nas bandeiras 😉',
-    p3:'Deixamos para vocês um pedacinho da sua casa e algumas lembranças dela… E quando chegarem à Margaret e «Coraz bliżej Święta», pensem em quanta coisa nos une.',
-    sig:'Um abraço do programador ❤️', close:'Fechar' },
-  hi: { code:'hi', from:'मार्केटिंग विभाग', now:'अभी',
-    p1:'नमस्ते, यह मार्केटिंग विभाग है! 👋 क्या आपने सब कुछ छूकर देख लिया? या सीधे यहीं से शुरुआत की?',
-    hidden:'आपके लिए एक छिपा हुआ संदेश है…', try:'झंडों पर टैप करके देखिए 😉',
-    p3:'हम आपके लिए आपके घर का एक छोटा-सा हिस्सा और उससे जुड़ी कुछ यादें छोड़ रहे हैं… और जब आप Margaret के «Coraz bliżej Święta» तक पहुँचें, तो सोचिए कि हमें कितनी सारी चीज़ें आपस में जोड़ती हैं।',
-    sig:'प्रोग्रामर की ओर से एक प्यारी-सी झप्पी ❤️', close:'बंद करें' }
+  pl: { code:'pl', from:'Dział marketingu', now:'teraz', typing:'pisze…', close:'Zamknij',
+    p1:'Ho-ho-ho! 🎅 Tu dział marketingu. Myślę, że znajdziesz w tej kartce wszystkie przyciski… oprócz jednego. Dlatego łap podpowiedź:',
+    try:'Spróbuj nacisnąć flagi 😉',
+    p3:'Poznaj cząstki innych kultur i pomyśl o tym, że łączy nas o wiele więcej, niż się wydaje.' },
+  ua: { code:'uk', from:'Відділ маркетингу', now:'зараз', typing:'друкує…', close:'Закрити',
+    p1:'Хо-хо-хо! 🎅 Це відділ маркетингу. Думаю, ти знайдеш у цій листівці всі кнопки… крім однієї. Тому тримай підказку:',
+    try:'Спробуй натиснути на прапорці 😉',
+    p3:'Познайомся з частинками інших культур і подумай про те, що нас об’єднує набагато більше, ніж здається.' },
+  es: { code:'es', from:'Departamento de marketing', now:'ahora', typing:'escribiendo…', close:'Cerrar',
+    p1:'¡Jo, jo, jo! 🎅 Aquí el departamento de marketing. Creo que encontrarás todos los botones de esta tarjeta… menos uno. Así que toma una pista:',
+    try:'Prueba a tocar las banderas 😉',
+    p3:'Conoce pedacitos de otras culturas y piensa en que nos une mucho más de lo que parece.' },
+  pt: { code:'pt-BR', from:'Departamento de marketing', now:'agora', typing:'digitando…', close:'Fechar',
+    p1:'Ho-ho-ho! 🎅 Aqui é o departamento de marketing. Acho que você vai encontrar todos os botões deste cartão… menos um. Então, toma uma dica:',
+    try:'Experimente tocar nas bandeiras 😉',
+    p3:'Conheça pedacinhos de outras culturas e pense em como o que nos une é muito maior do que parece.' },
+  hi: { code:'hi', from:'मार्केटिंग विभाग', now:'अभी', typing:'लिख रहे हैं…', close:'बंद करें',
+    p1:'हो-हो-हो! 🎅 यह मार्केटिंग विभाग है। मुझे लगता है कि आप इस कार्ड के सारे बटन ढूँढ लेंगे… बस एक को छोड़कर। इसलिए यह रहा एक संकेत:',
+    try:'झंडों पर टैप करके देखिए 😉',
+    p3:'दूसरी संस्कृतियों की छोटी-छोटी झलकियों से मिलिए और सोचिए कि जो चीज़ें हमें जोड़ती हैं, वे जितनी लगती हैं उससे कहीं ज़्यादा हैं।' }
 };
+let curLang = 'pl';
 function setLang(k){
-  const d = I18N[k];
+  const d = I18N[k]; curLang = k;
   msg.querySelectorAll('[data-t]').forEach(e => e.textContent = d[e.dataset.t]);
   msg.querySelector('.mx').setAttribute('aria-label', d.close);
   msg.querySelectorAll('.mlang button').forEach(b => b.classList.toggle('on', b.dataset.l === k));
   msg.setAttribute('lang', d.code);
+  msg.querySelector('.sr').textContent = `${d.p1} ${d.try} ${d.p3}`;
 }
+
+/* «живой код»: фигуры рисуются в крошечный холст (1 пиксель = 1 символ), затем каждый пиксель
+   становится символом кода — плотность по яркости, цвет по цвету пикселя; символы всё время «мутируют»,
+   на фоне бежит дождь из кода. Сцены: шёпот на ухо и объятие. */
+const CodeArt = (() => {
+  const LV = ['.,:\'`', ';-~=_"^', '+<>/\\|(){}[]', '*%x0123456789$', '#&@8B0WM'];
+  const RAIN = '01{}[]<>/=+;:.-*#$&%';
+  const MONO = 'ui-monospace,Menlo,Consolas,"Courier New",monospace';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const W = 300, body = msg.querySelector('.mbody');
+  let scenes = [], raf = 0, last = 0;
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3 - 2*x);
+  const seg = (t, a, b) => ease((t - a)/(b - a));
+
+  // человек в профиль, смотрит вправо (dir = −1 — влево); o.cup — ладонь у рта (шёпот)
+  function profile(g, o){
+    g.save(); g.translate(o.x, o.base); g.rotate(o.lean); g.scale(o.dir*(o.s||1), o.s||1);
+    g.fillStyle = o.sw; g.beginPath(); g.moveTo(-36,6); g.bezierCurveTo(-36,-30,-24,-44,0,-46); g.bezierCurveTo(24,-44,36,-30,36,6); g.closePath(); g.fill();
+    g.fillStyle = o.sk2; g.fillRect(-6,-60,12,18);
+    g.fillStyle = o.sk; g.beginPath(); g.arc(2,-76,20,0,7); g.fill();
+    g.beginPath(); g.arc(21.5,-75,3.8,0,7); g.fill();
+    g.fillStyle = o.hair; g.beginPath();
+    g.moveTo(-19,-68); g.bezierCurveTo(-24,-102,8,-106,20,-90); g.bezierCurveTo(22,-87,22,-84,21,-82);
+    g.bezierCurveTo(10,-88,0,-88,-6,-83); g.bezierCurveTo(-10,-78,-12,-72,-15,-62); g.closePath(); g.fill();
+    g.fillStyle = o.sk2; g.beginPath(); g.arc(-4,-74,4.2,0,7); g.fill();
+    g.fillStyle = '#161616'; g.beginPath(); g.arc(12,-79,2.5,0,7); g.fill();
+    g.fillRect(12,-67,6,2);
+    if (o.cup){ g.strokeStyle = o.sw2; g.lineWidth = 11; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(14,-36); g.quadraticCurveTo(30,-44,33,-62); g.stroke();
+      g.fillStyle = o.sk; g.beginPath(); g.ellipse(32,-68,6,8,.2,0,7); g.fill(); }
+    g.restore();
+  }
+  // человек анфас (слушает: ухо повёрнуто к шепчущему)
+  function front(g, o){
+    g.save(); g.translate(o.x, o.base); g.rotate(o.lean); g.scale(o.s || 1, o.s || 1);
+    g.fillStyle = o.sw; g.beginPath(); g.moveTo(-38,6); g.bezierCurveTo(-38,-30,-26,-44,0,-46); g.bezierCurveTo(26,-44,38,-30,38,6); g.closePath(); g.fill();
+    g.fillStyle = o.sk2; g.fillRect(-7,-60,14,18);
+    g.fillStyle = o.sk; g.beginPath(); g.arc(0,-76,20,0,7); g.fill();
+    g.beginPath(); g.arc(-20,-74,5,0,7); g.arc(20,-74,5,0,7); g.fill();
+    g.fillStyle = o.hair; g.beginPath(); g.moveTo(-21,-72); g.bezierCurveTo(-26,-106,26,-106,21,-72);
+    g.bezierCurveTo(14,-90,-14,-90,-21,-72); g.closePath(); g.fill();
+    g.fillStyle = '#161616'; const er = 2.3 + o.wow*1.4;
+    g.beginPath(); g.arc(-7,-77,er,0,7); g.arc(7,-77,er,0,7); g.fill();
+    if (o.wow > .3){ g.beginPath(); g.ellipse(0,-65,2.6,3.4,0,0,7); g.fill(); } else g.fillRect(-5,-66,10,2);
+    g.restore();
+  }
+  const A = { sw:'#ff7a1a', sw2:'#e8650c', sk:'#f6d2b1', sk2:'#e3b08c', hair:'#5a3825' };
+  const B = { sw:'#2e9a52', sw2:'#23813f', sk:'#ebb68d', sk2:'#d39b74', hair:'#d9822b' };
+
+  const SCN = {
+    whisper: { H:170, still:1.25,
+      draw(g, t){
+        const ph = (t % 3.4)/3.4, k = seg(ph,.04,.2)*(1 - seg(ph,.72,.86)), wow = seg(ph,.6,.66)*(1 - seg(ph,.9,.97));
+        front(g, { ...B, x:205, base:180, s:1.3, lean:-.06*wow, wow });
+        profile(g, { ...A, x:98, base:180, s:1.3, dir:1, lean:.06 + .2*k, cup:true });
+        // звуковые волны от губ к уху
+        const mx = 149, my = 99;
+        g.strokeStyle = '#ffe08a'; g.lineWidth = 2.6; g.lineCap = 'round';
+        [7,13,19].forEach((r, i) => { const v = seg(ph,.26 + i*.06,.3 + i*.06)*(1 - seg(ph,.56 + i*.03,.62 + i*.03));
+          if (v > .05){ g.globalAlpha = v; g.beginPath(); g.arc(mx, my, r, -1.0, .15); g.stroke(); } });
+        g.globalAlpha = 1;
+      },
+      over(c, t, sx, sy){
+        const ph = (t % 3.4)/3.4, ps = seg(ph,.16,.24)*(1 - seg(ph,.58,.66)), wow = seg(ph,.6,.66)*(1 - seg(ph,.9,.97));
+        c.textBaseline = 'alphabetic';
+        if (ps > .02){ c.globalAlpha = ps; c.fillStyle = '#ffe08a'; c.font = `700 ${13*sx}px ${MONO}`;
+          c.fillText('psst…', 22*sx, (48 - 6*ps)*sy); }
+        if (wow > .02){ c.globalAlpha = wow; c.fillStyle = '#ffe08a'; const z = 1 + .35*(1 - seg(ph,.62,.7));
+          c.font = `800 ${22*z*sx}px ${MONO}`; c.fillText('!', 240*sx, 54*sy); }
+        c.globalAlpha = 1;
+      } },
+    hug: { H:185, still:4,
+      draw(g, t){
+        const ph = t % 8, near = seg(ph,.6,1.8)*(1 - seg(ph,6.9,7.9)), wrap = seg(ph,1.7,2.3)*(1 - seg(ph,6.3,6.9));
+        const walk = (ph > .6 && ph < 1.8) || (ph > 6.9 && ph < 7.9), bob = walk ? Math.abs(Math.sin(ph*Math.PI*2.5))*4 : 0;
+        const sway = Math.sin((ph - 2.3)*2.1)*.05*wrap, ax = 78 + 34*near, bx = 222 - 34*near, base = 196 - bob;
+        profile(g, { ...A, x:ax, base, dir:1, lean:.1*wrap + sway, s:1.3 });
+        profile(g, { ...B, x:bx, base, dir:-1, lean:-.1*wrap + sway, s:1.3 });
+        // руки: в покое висят, при объятии обхватывают спину другого
+        const arm = (o, sx0, sy0, ex, ey, cy) => { g.strokeStyle = o.sw2; g.lineWidth = 15; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(sx0, sy0); g.quadraticCurveTo((sx0 + ex)/2, cy, ex, ey); g.stroke();
+          g.fillStyle = o.sk; g.beginPath(); g.arc(ex, ey, 8, 0, 7); g.fill(); };
+        const lerp = (a, b) => a + (b - a)*wrap;
+        arm(B, bx - 18, base - 52, lerp(bx - 23, ax - 32), lerp(base - 5, base - 40), lerp(base - 26, base - 68));
+        arm(A, ax + 18, base - 55, lerp(ax + 23, bx + 32), lerp(base - 5, base - 58), lerp(base - 26, base - 82));
+      },
+      over(c, t, sx, sy){
+        const ph = t % 8; c.textBaseline = 'alphabetic'; c.fillStyle = '#ff5c8a';
+        for (let k = 0; k < 8; k++){ const ts = 2.3 + k*.5, age = ph - ts; if (age < 0 || age > 1.7 || ts > 6.1) continue;
+          const x = 150 + Math.sin(k*2.3)*20, y = 62 - age*36, z = 12 + (k % 3)*3;
+          c.globalAlpha = Math.min(1, age*4)*(1 - age/1.7); c.font = `700 ${z*sx}px ${MONO}`; c.fillText('♥', (x - z*.3)*sx, y*sy); }
+        c.globalAlpha = 1;
+      } }
+  };
+
+  function setup(s){
+    const cssW = s.cv.clientWidth; if (!cssW) return false;
+    const H = SCN[s.kind].H, cssH = Math.round(cssW*H/W), dpr = Math.min(2, window.devicePixelRatio || 1);
+    s.cv.style.height = cssH + 'px'; s.cv.width = Math.round(cssW*dpr); s.cv.height = Math.round(cssH*dpr);
+    s.ctx = s.cv.getContext('2d'); s.ctx.setTransform(dpr,0,0,dpr,0,0);
+    s.fs = 7; s.font = `700 ${s.fs}px ${MONO}`; s.ctx.font = s.font; s.cw = s.ctx.measureText('M').width || 4.8;
+    s.cols = Math.floor(cssW/s.cw); s.rows = Math.floor(cssH/s.fs);
+    const oc = document.createElement('canvas'); oc.width = s.cols; oc.height = s.rows; s.o = oc.getContext('2d', { willReadFrequently: true });
+    const n = s.cols*s.rows;
+    s.seed = new Uint16Array(n).map(() => Math.random()*6e4);
+    s.rv = new Float32Array(n).map((_, i) => Math.random()*.65 + Math.floor(i/s.cols)/s.rows*.35);
+    s.bg = document.createElement('canvas'); s.bg.width = s.cv.width; s.bg.height = s.cv.height;
+    s.bctx = s.bg.getContext('2d'); s.bctx.setTransform(dpr,0,0,dpr,0,0);
+    s.hp = new Float32Array(s.cols).map(() => Math.random()*s.rows*1.6 - s.rows*.6);
+    s.sp = new Float32Array(s.cols).map(() => .22 + Math.random()*.45);
+    s.tick = 0; s.lastRain = -1; s.cssW = cssW; s.cssH = cssH; return true;
+  }
+  function rain(s){
+    const b = s.bctx; b.clearRect(0, 0, s.cssW, s.cssH); b.font = s.font; b.textBaseline = 'top';
+    for (let c = 0; c < s.cols; c++){
+      s.hp[c] += s.sp[c];
+      if (s.hp[c] - 8 > s.rows){ s.hp[c] = -Math.random()*s.rows*.8; s.sp[c] = .22 + Math.random()*.45; }
+      const h = Math.floor(s.hp[c]);
+      for (let k = 0; k < 7; k++){ const r = h - k; if (r < 0 || r >= s.rows) continue;
+        b.fillStyle = k ? `rgba(70,150,255,${(.2*(1 - k/7)).toFixed(3)})` : 'rgba(170,230,255,.34)';
+        b.fillText(RAIN[(c*7 + r*13 + (s.tick >> 1)) % RAIN.length], c*s.cw, r*s.fs); }
+    }
+    s.tick++;
+  }
+  function draw(s, t){
+    const sc = SCN[s.kind], { ctx, o, cols, rows, cw, fs } = s;
+    if (t - s.lastRain > .11){ rain(s); s.lastRain = t; }
+    o.setTransform(1,0,0,1,0,0); o.clearRect(0, 0, cols, rows);
+    o.setTransform(cols/W, 0, 0, rows/sc.H, 0, 0); sc.draw(o, t);
+    const px = o.getImageData(0, 0, cols, rows).data;
+    ctx.clearRect(0, 0, s.cssW, s.cssH); ctx.drawImage(s.bg, 0, 0, s.cssW, s.cssH);
+    // под фигурами дождь «вырезается», чтобы силуэты читались чётко
+    ctx.globalCompositeOperation = 'destination-out'; ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(o.canvas, 0, 0, cols*cw, rows*fs); ctx.globalCompositeOperation = 'source-over';
+    ctx.font = s.font; ctx.textBaseline = 'top';
+    for (let i = 0, n = cols*rows; i < n; i++){
+      const a = px[i*4 + 3]; if (a < 34 || t < s.rv[i]) continue;
+      const R = px[i*4], G = px[i*4 + 1], Bl = px[i*4 + 2];
+      let ch, col;
+      if (t < s.rv[i] + .3){ ch = LV[4][(Math.random()*8) | 0]; col = '#eaffff'; }
+      else {
+        const L = (.3*R + .59*G + .11*Bl)/255, d = (a/255)*(.35 + .65*L), set = LV[Math.min(4, (d*5) | 0)];
+        if (Math.random() < .035) s.seed[i] = (Math.random()*6e4) | 0;
+        ch = set[s.seed[i] % set.length];
+        col = `rgb(${Math.min(255, R*1.1 + 45) | 0},${Math.min(255, G*1.1 + 45) | 0},${Math.min(255, Bl*1.1 + 45) | 0})`;
+      }
+      ctx.fillStyle = col; ctx.fillText(ch, (i % cols)*cw, ((i/cols) | 0)*fs);
+    }
+    sc.over(ctx, t, cols*cw/W, rows*fs/sc.H);
+  }
+  function frame(now){
+    raf = 0;
+    if (!msg.classList.contains('open') || !scenes.length) return;
+    raf = requestAnimationFrame(frame);
+    if (now - last < 42) return; last = now;
+    const br = body.getBoundingClientRect();
+    for (const s of scenes){
+      if (!s.cv.isConnected) continue;
+      if (s.cv.clientWidth !== s.cssW && !setup(s)) continue;
+      const r = s.cv.getBoundingClientRect(); if (r.bottom < br.top || r.top > br.bottom) continue;
+      if (RM){ if (!s.done){ s.done = true; draw(s, SCN[s.kind].still + 1); } continue; }
+      draw(s, (now - s.t0)/1000);
+    }
+  }
+  return {
+    add(cv, kind){ const s = { cv, kind, t0: performance.now(), cssW: -1 }; scenes.push(s); this.run(); },
+    clear(){ scenes = []; },
+    run(){ if (!raf) raf = requestAnimationFrame(frame); }
+  };
+})();
+
+/* чат: сначала «печатает…», затем текст появляется по буквам, будто его пишут прямо сейчас.
+   Пока панель закрыта — время чата стоит; тап по тексту — показать всё сразу. */
+const Chat = (() => {
+  const body = msg.querySelector('.mbody'), box = msg.querySelector('.chat'), st = msg.querySelector('.mtime');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let run = 0, started = false, skip = false, acc = 0, since = 0, isOpen = false, stick = true;
+  const vnow = () => acc + (isOpen ? performance.now() - since : 0);
+  const wait = (ms, id) => new Promise((res, rej) => { const end = vnow() + ms;
+    (function chk(){ if (id !== run) return rej(0); if (skip || vnow() >= end) return res(); setTimeout(chk, 15); })(); });
+  const follow = () => { if (stick) body.scrollTop = body.scrollHeight; };
+  body.addEventListener('scroll', () => { stick = body.scrollHeight - body.scrollTop - body.clientHeight < 30; }, { passive: true });
+  const graphemes = (s, code) => (window.Intl && Intl.Segmenter)
+    ? [...new Intl.Segmenter(code, { granularity: 'grapheme' }).segment(s)].map(x => x.segment) : Array.from(s);
+  async function typeInto(el, text, id, code){
+    const tn = document.createTextNode(''), car = document.createElement('i'); car.className = 'car'; el.append(tn, car);
+    const g = graphemes(text, code);
+    for (let i = 0; i < g.length; i++){
+      if (skip){ tn.data = text; break; }
+      tn.data += g[i]; if (i % 3 === 0) follow();
+      const c = g[i]; let ms = 22 + Math.random()*28;
+      if (/[,;]/.test(c)) ms += 150; else if (/[.!?…:।]/.test(c)) ms += 320; else if (c === ' ' && Math.random() < .08) ms += 170;
+      await wait(ms, id);
+    }
+    car.remove(); follow();
+  }
+  function bubble(cls){ const b = document.createElement('div'); b.className = 'bub' + (cls ? ' ' + cls : ''); box.append(b); follow(); return b; }
+  async function say(text, id, code){
+    const b = bubble(); b.innerHTML = '<span class="tdots"><i></i><i></i><i></i></span>'; follow();
+    await wait(650 + Math.random()*450, id);
+    b.textContent = ''; await typeInto(b, text, id, code);
+  }
+  function scene(kind){ const m = bubble('media'), cv = document.createElement('canvas'); cv.className = 'code ' + kind; m.append(cv);
+    CodeArt.add(cv, kind); follow(); return m; }
+  async function play(k){
+    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear();
+    st.textContent = d.typing; st.classList.add('typing');
+    try {
+      await wait(400, id);
+      await say(d.p1, id, d.code);
+      await wait(450, id);
+      const m = scene('whisper'), cap = document.createElement('p'); cap.className = 'cap'; m.append(cap);
+      await wait(1500, id);
+      await typeInto(cap, d.try, id, d.code);
+      await wait(1000, id);
+      await say(d.p3, id, d.code);
+      await wait(500, id);
+      scene('hug');
+      setTimeout(follow, 60);
+      st.textContent = d.now; st.classList.remove('typing');
+    } catch(e){}
+  }
+  body.addEventListener('click', () => { skip = true; });
+  return {
+    open(){ if (!isOpen){ isOpen = true; since = performance.now(); } if (!started){ started = true; play(curLang); } CodeArt.run(); },
+    close(){ if (isOpen){ acc += performance.now() - since; isOpen = false; } },
+    lang(k){ if (started) play(k); }
+  };
+})();
+
+/* гирлянда по краю панели: провод с лампочками, огоньки бегут по кругу */
+const Garland = (() => {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'mgar'); svg.setAttribute('aria-hidden', 'true'); msg.append(svg);
+  const COLS = ['#ff3b3b', '#ffd23f', '#3ddc84', '#4db5ff', '#ff6ad5'];
+  let lw = 0, lh = 0;
+  function build(){
+    const w = msg.offsetWidth, h = msg.offsetHeight; if (!w || (w === lw && h === lh)) return; lw = w; lh = h;
+    const P = 16, R = 22, L1 = w - 2*R, L2 = h - 2*R, arc = Math.PI*R/2, per = 2*L1 + 2*L2 + 4*arc;
+    const at = s => { s = ((s % per) + per) % per; let a;
+      if (s < L1) return [R + s, 0, 0, -1]; s -= L1;
+      if (s < arc){ a = -Math.PI/2 + s/R; return [w - R + R*Math.cos(a), R + R*Math.sin(a), Math.cos(a), Math.sin(a)]; } s -= arc;
+      if (s < L2) return [w, R + s, 1, 0]; s -= L2;
+      if (s < arc){ a = s/R; return [w - R + R*Math.cos(a), h - R + R*Math.sin(a), Math.cos(a), Math.sin(a)]; } s -= arc;
+      if (s < L1) return [w - R - s, h, 0, 1]; s -= L1;
+      if (s < arc){ a = Math.PI/2 + s/R; return [R + R*Math.cos(a), h - R + R*Math.sin(a), Math.cos(a), Math.sin(a)]; } s -= arc;
+      if (s < L2) return [0, h - R - s, -1, 0]; s -= L2;
+      a = Math.PI + s/R; return [R + R*Math.cos(a), R + R*Math.sin(a), Math.cos(a), Math.sin(a)]; };
+    const n = Math.max(12, Math.round(per/27)), st = per/n;
+    let wire = '';
+    for (let i = 0; i <= n*6; i++){ const [x, y, nx, ny] = at(i*st/6), f = (i % 6)/6, sag = Math.sin(f*Math.PI)*3.4;
+      wire += (i ? 'L' : 'M') + (x + nx*sag).toFixed(1) + ' ' + (y + ny*sag).toFixed(1); }
+    let defs = '', bulbs = '';
+    COLS.forEach((c, i) => { defs += `<radialGradient id="gg${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".45" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`; });
+    for (let i = 0; i < n; i++){
+      const [x, y, nx, ny] = at(i*st), ang = Math.atan2(ny, nx)*180/Math.PI - 90 + (i % 2 ? 14 : -14), ci = i % COLS.length;
+      const dl = `style="animation-delay:${(-(i*.17) % 2.4).toFixed(2)}s"`;
+      bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})">
+        <circle class="gl" ${dl} cy="8" r="10" fill="url(#gg${ci})"/>
+        <rect x="-2.2" y="-1" width="4.4" height="4" rx="1" fill="#1b3a25"/>
+        <ellipse class="bl" ${dl} cy="8" rx="3.2" ry="4.8" fill="${COLS[ci]}"/>
+        <ellipse cx="-1" cy="6.4" rx=".9" ry="1.6" fill="#fff" opacity=".7"/></g>`;
+    }
+    svg.setAttribute('width', w + 2*P); svg.setAttribute('height', h + 2*P);
+    svg.setAttribute('viewBox', `${-P} ${-P} ${w + 2*P} ${h + 2*P}`);
+    svg.innerHTML = `<defs>${defs}</defs><path d="${wire}" fill="none" stroke="#0f2a18" stroke-width="1.8"/>
+      <path d="${wire}" fill="none" stroke="#3f7a4f" stroke-width=".6" opacity=".6"/>${bulbs}`;
+  }
+  addEventListener('resize', () => { if (msg.classList.contains('open')) build(); });
+  return { build };
+})();
+
 function toggleMsg(open){
   if (open === undefined) open = !msg.classList.contains('open');
   msg.classList.toggle('open', open); infoBtn.classList.toggle('open', open); infoBtn.classList.add('seen');
   infoBtn.setAttribute('aria-expanded', open); msg.setAttribute('aria-hidden', !open);
-  if (open) msg.querySelector('.mbody').scrollTop = 0;
+  if (open){ Garland.build(); Chat.open(); } else Chat.close();
 }
 infoBtn.addEventListener('click', e => { e.stopPropagation(); toggleMsg(); });
 msg.querySelector('.mx').addEventListener('click', () => toggleMsg(false));
-msg.querySelector('.mlang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); });
+msg.querySelector('.mlang').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.l !== curLang){ setLang(b.dataset.l); Chat.lang(b.dataset.l); } });
 document.addEventListener('click', e => { if (msg.classList.contains('open') && !msg.contains(e.target) && !infoBtn.contains(e.target)) toggleMsg(false); });
 setLang('pl');
-
-/* объятия двух человечков — «привет от программиста» */
-(function(){
-  const hug = msg.querySelector('.hug');
-  const fig = o => `<ellipse cx="0" cy="0" rx="24" ry="4" fill="#000" opacity=".18"/>
-    <rect x="-10" y="-50" width="11" height="48" rx="5" fill="${o.j2}"/><rect x="-2" y="-50" width="11" height="48" rx="5" fill="${o.j1}"/>
-    <ellipse cx="-3" cy="-3" rx="9" ry="4" fill="#2a2a2a"/><ellipse cx="6" cy="-3" rx="9" ry="4" fill="#3a3a3a"/>
-    <path d="M-18 -46 C-20 -72 -16 -102 0 -106 C16 -102 20 -74 18 -46Z" fill="${o.sw}"/>
-    <path d="M-19 -66 H19" stroke="#fff" stroke-width="4" stroke-dasharray="4 3" opacity=".9"/>
-    <rect x="-5" y="-114" width="10" height="10" rx="3" fill="${o.sk2}"/>
-    <circle cx="2" cy="-130" r="20" fill="${o.sk}"/><circle cx="21" cy="-128" r="3.6" fill="${o.sk}"/>${o.hair}
-    <circle class="eo" cx="12" cy="-134" r="2.5" fill="#222"/><path class="ec" d="M8.2 -133 q3.8 3.2 7.6 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <circle cx="11" cy="-123" r="3.6" fill="#ff8a80" opacity=".55"/><path d="M10 -121 q5 4.5 10 -.5" stroke="#9b3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <g class="ad"><path d="M2 -98 C7 -84 9 -70 7 -58" stroke="${o.sw2}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="7" cy="-55" r="6" fill="${o.sk}"/></g>`;
-  const arm = o => `<g class="ahg"><path d="M0 -98 C18 -106 42 -104 56 -92" stroke="${o.sw2}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="57" cy="-90" r="6" fill="${o.sk}"/></g>`;
-  const A = { sw:'#ff7a1a', sw2:'#e8650c', j1:'#3b4d70', j2:'#2c3a56', sk:'#f4cba8', sk2:'#e6b48f',
-    hair:`<path d="M-17 -128 C-20 -150 2 -158 14 -151 C23 -146 24 -139 22 -136 C13 -142 3 -143 -4 -139 C-9 -134 -12 -126 -15 -120Z" fill="#4a2c1d"/>` };
-  const B = { sw:'#2e9a52', sw2:'#23813f', j1:'#4a4f6a', j2:'#383c52', sk:'#ebb68d', sk2:'#d9a279',
-    hair:`<path d="M-19 -126 C-22 -152 6 -160 17 -150 C25 -144 25 -137 22 -134 C12 -142 1 -142 -6 -136 C-11 -128 -12 -114 -19 -104 C-25 -110 -22 -118 -19 -126Z" fill="#d9822b"/><circle cx="-17" cy="-143" r="7" fill="#d9822b"/>` };
-  const hearts = [[130,56,0],[116,70,.35],[144,70,.7]].map(([x,y,d]) => `<g transform="translate(${x} ${y})"><path class="ht" style="animation-delay:${d}s" d="M0 -3 C-2 -8 -9 -7 -9 -2 C-9 3 -3 6 0 9 C3 6 9 3 9 -2 C9 -7 2 -8 0 -3Z" fill="#ff4d6d"/></g>`).join('');
-  hug.innerHTML = `<g class="hA"><g transform="translate(108 184)">${fig(A)}</g></g><g class="hB"><g transform="translate(152 184) scale(-1 1)">${fig(B)}</g></g>
-    <g class="hA"><g transform="translate(108 184)">${arm(A)}</g></g><g class="hB"><g transform="translate(152 184) scale(-1 1)">${arm(B)}</g></g>${hearts}`;
-})();
 </script>
 <script src="office.js?v=6"></script>
 <script src="gifts.js"></script>
