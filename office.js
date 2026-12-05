@@ -502,7 +502,7 @@
   /* =================================================================
      Полёт Деда Мороза + подброшенные подарки (всё по одной шкале времени)
      ================================================================= */
-  const CYCLE = 14, RUN = 13.5, S = 1.4;          // 13.5 с в кадре + 0.5 с пауза за кадром
+  const CYCLE = 21, RUN = 9, S = 1.4;             // 9 с в кадре + 12 с пауза за кадром (Гринч успевает похулиганить)
   const X0 = 356, X1 = -375;                       // от «только что за правым краем» до «флаг целиком за левым»
   const VX = (X1 - X0) / RUN;
   const YP = [[0,-29],[0.3,-34],[0.62,-29],[1,-33]];   // летит высоко — у самой строки с «razem»
@@ -521,7 +521,7 @@
   const G = 120, throws = [], DROPS = [];   // DROPS: когда подарок i уходит в трубу (с начала цикла)
   let gseed = 5; const gr = ()=>{ gseed = (gseed*9301+49297)%233280; return gseed/233280; };
   for (let i=0;i<6;i++){
-    const tr = 7.35 + i*0.3, T = 1.25 + gr()*0.55;
+    const tr = 7.35*RUN/13.5 + i*0.28, T = 1.25 + gr()*0.55;
     const x0 = fx(tr) + SACK[0] + (gr()-0.5)*4, y0 = fy(tr) + SACK[1];
     const vx = (CX - x0)/T, vy = (CTOP - y0 - 0.5*G*T*T)/T;
     const wob = (gr()<.5?-1:1)*(3+gr()*4), spin = (gr()<.5?-1:1)*(360+gr()*540), kk = 2 + Math.floor(gr()*2);
@@ -581,13 +581,8 @@
   const SHOE_GLOW = dx => `<ellipse cx="${X(-3.6,dx)}" cy="-1.1" rx="5.4" ry="2.7" fill="url(#grShoeG)"/>` +
     `<path d="M${X(-6.5,dx)} -1 C${X(-5.6,dx)} .3 ${X(-2.2,dx)} .35 ${X(-.3,dx)} -.1" stroke="#fff3c4" stroke-width=".45" stroke-linecap="round" fill="none" opacity=".9"/>` +
     `<circle cx="${X(-7.35,dx)}" cy="-3.25" r="1.5" fill="url(#grShoeG)"/>`;
-  const GRINCH = `<g class="grFlip"><g class="grBody">
-    <g class="grInk" filter="url(#oInk)">
-      <g class="grLegB"><path d="M.9 -8.6 L1.3 -1.8" stroke="#3d6816" stroke-width="1.5" stroke-linecap="round"/>${SHOE(3, '#8e1b22', '#5c0f14')}</g>
-      <g class="grArmB"><path d="M1 -14.6 C1.5 -12.4 1.4 -10.3 1 -8.3" stroke="#44711a" stroke-width="1.3" stroke-linecap="round" fill="none"/>${grHand(1, -8.3, '#44711a')}</g>
-      <g class="grLegF"><path d="M-1.4 -8.6 L-1.7 -1.8" stroke="#5a8a26" stroke-width="1.6" stroke-linecap="round"/>${SHOE(0, '#c3242e', '#7a1015')}<path d="M-2.9 -2.5 l.4 -1 .4 .8 .5 -1 .4 .9 .5 -.8 .2 1.1Z" fill="#5a8a26"/></g>
-      <path d="${furry(grBodyF, 30, () => .7, -.5, -12)}" fill="url(#grFur)"/>
-      <ellipse cx="-1.9" cy="-10.6" rx="2.2" ry="2.5" fill="#d6ef98" opacity=".33"/>
+  // голова с лицом — отдельно: её же показывает сцена с подарками внизу (gifts.js), когда Гринч выглядывает из-за сугроба
+  const GR_HEAD = `
       <path d="M1.8 -22.4 Q4.8 -23.7 6 -22.2 Q4.3 -21.6 2.4 -20.9Z" fill="#5f9128"/><path d="M2.6 -22.1 Q4.4 -22.8 5.2 -22.2 Q4.1 -21.9 2.9 -21.5Z" fill="#a5cf62"/>
       <path d="${furry(grHeadF, 28, a => Math.cos(a) < -.3 ? (Math.sin(a) > .55 ? .45 : 0) : .65, -1.9, -20.3)}" fill="url(#grHead)"/>
       <ellipse cx="-.3" cy="-19.5" rx="1.1" ry=".8" fill="#b9e070" opacity=".55"/>
@@ -601,7 +596,17 @@
       <path d="M-6.2 -18.9 Q-3.6 -17.9 -.1 -18.5 Q.6 -18.7 .9 -19.5 Q.7 -18.1 -.3 -17.5 Q-3.3 -15.9 -6.2 -18.9Z" fill="#2b130b"/>
       <path d="M-5.8 -18.75 Q-3.5 -17.85 -.4 -18.4 L-.5 -17.9 Q-3.4 -17.3 -5.6 -18.3Z" fill="#f2eed2"/>
       <path d="M-4.7 -18.4 v.5 M-3.5 -18.15 v.55 M-2.3 -18.1 v.5 M-1.2 -18.2 v.45" stroke="#2b130b" stroke-width=".14"/>
-      <path d="M.7 -19.5 q.6 -.3 .7 -1" stroke="#2c4a0f" stroke-width=".35" stroke-linecap="round" fill="none"/>
+      <path d="M.7 -19.5 q.6 -.3 .7 -1" stroke="#2c4a0f" stroke-width=".35" stroke-linecap="round" fill="none"/>`;
+  window.GRINCH_PARTS = { head: GR_HEAD, hand: grHand(0, 0, '#69a02d', '#1d3009'), handB: grHand(0, 0, '#5a8a26', '#1d3009'),
+    neck: '<path d="M-3.4 -16.9 C-3.5 -13.2 -3.8 -10 -4.2 -5 L.7 -5 C.3 -10 0 -13.2 -.3 -16.9Z" fill="url(#grFur)"/>' };
+  const GRINCH = `<g class="grFlip"><g class="grBody">
+    <g class="grInk" filter="url(#oInk)">
+      <g class="grLegB"><path d="M.9 -8.6 L1.3 -1.8" stroke="#3d6816" stroke-width="1.5" stroke-linecap="round"/>${SHOE(3, '#8e1b22', '#5c0f14')}</g>
+      <g class="grArmB"><path d="M1 -14.6 C1.5 -12.4 1.4 -10.3 1 -8.3" stroke="#44711a" stroke-width="1.3" stroke-linecap="round" fill="none"/>${grHand(1, -8.3, '#44711a')}</g>
+      <g class="grLegF"><path d="M-1.4 -8.6 L-1.7 -1.8" stroke="#5a8a26" stroke-width="1.6" stroke-linecap="round"/>${SHOE(0, '#c3242e', '#7a1015')}<path d="M-2.9 -2.5 l.4 -1 .4 .8 .5 -1 .4 .9 .5 -.8 .2 1.1Z" fill="#5a8a26"/></g>
+      <path d="${furry(grBodyF, 30, () => .7, -.5, -12)}" fill="url(#grFur)"/>
+      <ellipse cx="-1.9" cy="-10.6" rx="2.2" ry="2.5" fill="#d6ef98" opacity=".33"/>
+      ${GR_HEAD}
       <g class="grArmF"><path d="${ARM_F}" stroke="#1d3009" stroke-width="2" stroke-linecap="round" fill="none"/><path d="${ARM_F}" stroke="#69a02d" stroke-width="1.35" stroke-linecap="round" fill="none"/>${grHand(-1.9, -8.3, '#69a02d', '#1d3009')}</g>
     </g>
     <g class="grShoeGlow"><g class="gsB">${SHOE_GLOW(3)}</g><g class="gsF">${SHOE_GLOW(0)}</g></g>
@@ -888,8 +893,8 @@
     }, 120);
   }
   /* ---------- Гринч: только в темноте. Вылезает из трубы, крадётся на цыпочках и по очереди роняет цифры 7-2-0-2.
-     Санта на подлёте — прячется за парапет; Санта искрами поднимает
-     упавшие цифры, Гринч вылезает, грозит кулаком и начинает заново. Включили свет — «!», бежит к трубе и ныряет в неё.
+     Санта Гринча не пугает: когда тот пролетает, Гринч грозит ему кулаком; Санта искрами поднимает
+     все упавшие цифры, и Гринч начинает заново. Включили свет — «!», бежит к трубе и ныряет в неё.
      Упавшие цифры лежат, пока над ними не пролетит Санта (и днём тоже). ---------- */
   function runGrinch(){
     const lay = svgEl.querySelector('.grLayer'), gr = lay && lay.querySelector('.grinch'), fly = svgEl.querySelector('.sleigh-fly'), fxL = svgEl.querySelector('.dfx');
@@ -906,7 +911,7 @@
       const a = fly.getAnimations ? fly.getAnimations()[0] : null;
       if (!a || a.currentTime == null) return null;
       const t = a.currentTime/1000 - START, c = t < 0 ? 0 : t % CYCLE;
-      return { x: fx(c) + 123, hx: fx(c) + 133, hy: fy(c) - 33 };
+      return { n: t < 0 ? -1 : Math.floor(t/CYCLE), x: fx(c) + 123, hx: fx(c) + 133, hy: fy(c) - 33 };
     }
     const near = (s, x) => !!s && s.x > x - 45 && s.x < x + 175;
 
@@ -941,7 +946,7 @@
     }
 
     /* ----- цифры: up → wobble → fall → down → rise → up ----- */
-    const D = DIGS.map(([x, ch, L, R], i) => ({ i, L, R, px: R - .3, els: [...svgEl.querySelectorAll('.dg' + i)], st: 'up', t: 0, ang: 0, lt: 1, a0: 0 }));
+    const D = DIGS.map(([x, ch, L, R], i) => ({ i, L, R, pend: 0, px: R - .3, els: [...svgEl.querySelectorAll('.dg' + i)], st: 'up', t: 0, ang: 0, lt: 1, a0: 0 }));
     function drawDigit(d){
       d.els.forEach(el => {
         if (d.ang) tr(el, `rotate(${d.ang.toFixed(2)} ${d.px} 12)`); else el.removeAttribute('transform');
@@ -950,7 +955,8 @@
       });
     }
     function stepDigit(d, dt, s){
-      d.t += dt; const t = d.t;
+      d.t += dt; const t = d.t, over = s && s.x < d.R + 45 && s.x > d.R - 60;
+      if (over && (d.st === 'wobble' || d.st === 'fall')) d.pend = 1;     // Санта пролетает, пока цифра падает — поднимет сразу после
       if (d.st === 'wobble'){                    // качается от толчка…
         d.ang = 6*Math.sin(t*28)*(1 - t/.4) + 14*t;
         if (t >= .4){ d.st = 'fall'; d.t = 0; d.a0 = d.ang; }
@@ -960,7 +966,7 @@
         d.lt = t < .5 ? (Math.random() < .45 ? .12 : 1 - t) : 0;
         if (t >= 1.1){ d.st = 'down'; d.ang = 90; d.lt = 0; d.thud = 0; }
       } else if (d.st === 'down'){
-        if (s && s.x < d.R + 45 && s.x > d.R - 60){ d.st = 'rise'; d.t = 0; stream(s, d); }   // Санта над цифрой
+        if (s && (over || d.pend)){ d.st = 'rise'; d.t = 0; d.pend = 0; stream(s, d); }   // Санта над цифрой
         else return false;
       } else if (d.st === 'rise'){               // искры долетели — цифра встаёт (с перелётом) и мигая загорается
         const v = t - .5;
@@ -984,11 +990,11 @@
       const dk = isDark();
       if (G.st === 'off'){
         if (!dk){ G.wait = 0; return; }
-        G.wait += dt; if (G.wait < 1.2 || near(s, CX)) return;
+        G.wait += dt; if (G.wait < 1.2) return;
         G.x = CX; go('emerge');
       }
       if (!dk && !RUNAWAY.has(G.st)){ if (G.st === 'emerge' && G.t < 1.0) go('dive'); else go('flee'); }
-      else if (dk && CALM.has(G.st) && near(s, G.x)) go('duck');
+      else if (dk && CALM.has(G.st) && G.st !== 'fist' && s && s.n !== G.shook && near(s, G.x + 40)){ G.shook = s.n; go('fist'); }   // не прячется — грозит Санте кулаком
       G.t += dt; const t = G.t;
       switch (G.st){
         case 'emerge': if (t >= 1.6){ G.x = CX + 14; go('pick'); } break;
@@ -1001,7 +1007,7 @@
         case 'pace': if (target()) go('pick'); else if (stepTo(9, dt)) G.goal = 100 + Math.random()*110; break;
         case 'duck': if (s && s.x < G.x - 45) go('pop'); break;            // Санта пролетел
         case 'pop': if (t >= .35) go('fist'); break;
-        case 'fist': if (t >= 1.5) go('pick'); break;
+        case 'fist': if (t >= 1.6 && !(s && near(s, G.x + 40))) go('pick'); break;
         case 'flee': if (t >= .55){ G.goal = CX + 9; go('run'); } break;
         case 'run': if (stepTo(75, dt)) go('climb'); break;
         case 'climb': if (t >= .4){ G.x = CX; go('dive'); } break;
@@ -1031,7 +1037,7 @@
         case 'dance': { const p = t*2*Math.PI/.5, w = Math.sin(p); P.y = ROOF - 3*Math.abs(w); P.lf = 25*w; P.lb = -25*w; P.af = 150 + 20*w; P.ab = 140 - 20*w; P.face = Math.sin(t*Math.PI*1.5) > 0 ? 1 : -1; break; }
         case 'duck': { const u = ease(Math.min(1, t/.3)); P.y = G.sy + (HIDE - G.sy)*u; P.x = G.x + (t > .3 ? .35*Math.sin(t*31) : 0); P.af = 160; P.ab = 150; break; }
         case 'pop': { const u = Math.min(1, t/.35); P.y = HIDE + (ROOF - HIDE)*ease(u) - 5*Math.sin(Math.PI*u); P.af = 150; P.ab = 140; break; }
-        case 'fist': { const r = Math.sin(t*24); P.face = 1; P.af = 150 + 22*r; P.ab = -15; P.y = ROOF - 1.6*Math.abs(Math.sin(t*9)); P.lean = 6; break; }   // грозит кулаком вслед
+        case 'fist': { const r = Math.sin(t*24), s = santa(); P.face = s && s.x > G.x ? -1 : 1; P.af = 150 + 22*r; P.ab = -15; P.y = ROOF - 1.6*Math.abs(Math.sin(t*9)); P.lean = 6; break; }   // грозит кулаком вслед
         case 'flee': { const u = Math.min(1, t/.55); P.y = G.sy + (ROOF - G.sy)*ease(Math.min(1, u*2)) - 8*Math.sin(Math.PI*u); P.af = 165; P.ab = 160; P.lf = 25; P.lb = -25; P.bang = 1; break; }
         case 'run': { const [w, c] = cyc(.3, 42); Object.assign(P, { af: 130 + 35*w, ab: 120 - 35*w, bob: -1.6*c, lean: 14, bang: t < .35 ? 1 : 0 }); break; }
         case 'climb': { const u = Math.min(1, t/.4); P.x = G.sx + (CX - G.sx)*u; P.y = ROOF + (TOP - ROOF)*ease(u) - 6*Math.sin(Math.PI*u); P.af = 165; P.ab = 160; P.lf = 20; P.lb = -20; break; }

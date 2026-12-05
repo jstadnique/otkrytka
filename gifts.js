@@ -225,7 +225,8 @@
   let svg = defs + '<g class="hb">';
 
   // задний сугроб — большой, виден в просветах между подарками; подарки выше его гребня
-  const back = snowBank([[-10,104,90,26],[110,96,96,24],[236,104,92,26],[352,98,96,24],[470,104,90,26]], 'h_back',
+  const BACKD = [[-10,104,90,26],[110,96,96,24],[236,104,92,26],[352,98,96,24],[470,104,90,26]];
+  const back = snowBank(BACKD, 'h_back',
     { inner: castShadows(shadowBoxes(BACK)) + grain(104, 150, 24) });
   svg += back.svg;
   for (const g of BACK) svg += g.fn(...g.a);
@@ -409,4 +410,99 @@
       if (added.length > 12){ const old = added.shift(); old.classList.add('gone'); setTimeout(() => old.remove(), 900); }
     }
   };
+  /* ---------- Днём (свет включён) Гринч раз в 5 с подтягивается из-за заднего сугроба — видны только голова и шея,
+     высовывает руку, хватает подарок из заднего ряда и утаскивает его за сугроб. Через 12 с подарок снова на месте ---------- */
+  (function grinchThief(){
+    const SV = 'http://www.w3.org/2000/svg', K = 3.1;
+    const crest = x => Math.min(...BACKD.map(d => domeY(d, x)));
+    const backG = [...hbG.children].filter(n => n.classList && n.classList.contains('gift')).slice(0, BACK.length);
+    // кого можно утащить: мешок, шляпная коробка, картина; side — с какой стороны выглядывать (0 — любой), off — насколько в стороне
+    const TG = [[3, 0, 15], [6, 0, 15], [7, -1, 22]].map(([i, side, off]) => backG[i] && Object.assign(backG[i], { tSide: side, tOff: off })).filter(Boolean);
+    if (TG.length < 3) return;
+    const mk = (tag, cls) => { const e = document.createElementNS(SV, tag); if (cls) e.setAttribute('class', cls); return e; };
+    const layB = mk('g', 'gtB'), layF = mk('g', 'gtF');          // за задним сугробом / перед ним (под нижним валом)
+    hbG.insertBefore(layB, hbG.firstChild);
+    hbG.insertBefore(layF, backG[backG.length - 1].nextSibling);
+    const head = mk('g'), carryB = mk('g'), carryF = mk('g'), armO = mk('path'), arm = mk('path'), hF = mk('g'), hB = mk('g');
+    layB.append(head, carryB); layF.append(armO, arm, carryF, hB, hF);
+    [layB, layF].forEach(l => { l.style.pointerEvents = 'none'; l.setAttribute('visibility', 'hidden'); });
+    armO.setAttribute('fill', 'none'); armO.setAttribute('stroke', '#1d3009'); armO.setAttribute('stroke-width', 2*K); armO.setAttribute('stroke-linecap', 'round');
+    arm.setAttribute('fill', 'none'); arm.setAttribute('stroke', '#69a02d'); arm.setAttribute('stroke-width', 1.35*K); arm.setAttribute('stroke-linecap', 'round');
+    let built = false, busy = false;
+    function build(){
+      const P = window.GRINCH_PARTS; if (!P) return false;
+      head.innerHTML = `<g filter="url(#oInk)">${P.neck}${P.head}</g>`;
+      hF.innerHTML = P.hand; hB.innerHTML = P.handB;
+      return built = true;
+    }
+    const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+    const back = u => 1 + 2.70158*Math.pow(u - 1, 3) + 1.70158*Math.pow(u - 1, 2);
+    const cl = u => Math.max(0, Math.min(1, u));
+    const n2 = v => v.toFixed(2);
+    const hand = (el, x, y, sx, op) => { el.setAttribute('transform', `translate(${n2(x)} ${n2(y)}) scale(${n2(sx*K)} ${K})`); el.setAttribute('opacity', n2(op)); };
+
+    function grab(g){
+      busy = true;
+      const bb = g.getBBox(), gx = bb.x + bb.width/2, top = bb.y, h = bb.height;
+      const side = g.tSide || (Math.random() < .5 ? -1 : 1);      // 1 — Гринч справа от подарка (смотрит влево)
+      const hx = gx + side*g.tOff, cy = crest(hx);
+      const ax = hx - side*11, ay = crest(ax), bx = hx + side*12, by = crest(bx), sx = hx - side*5, sy = crest(sx);
+      const s1 = .72, lift = top + h*s1 - crest(gx) + 8;          // подарок уменьшается и поднимается, пока весь не выше гребня
+      const clone = g.cloneNode(true); clone.removeAttribute('class'); clone.removeAttribute('style');
+      let grabbed = false, behind = false;
+      layB.setAttribute('visibility', 'visible'); layF.setAttribute('visibility', 'visible');
+      arm.setAttribute('d', ''); armO.setAttribute('d', '');
+      const t0 = performance.now();
+      (function frame(now){
+        const t = (now - t0)/1000;
+        // голова: подтягивается (с перелётом), оглядывается, после кражи ныряет обратно
+        let off = t < .2 ? 48 : t < .85 ? 48*(1 - back(cl((t - .2)/.65))) : 0;
+        if (t > 2.15) off = 50*ease(cl((t - 2.15)/.5));
+        const tilt = t > .9 && t < 1.3 ? side*7*Math.sin((t - .9)/.4*Math.PI*2) : t >= 1.3 && t < 2.15 ? -side*6 : 0;
+        head.setAttribute('transform', `translate(${n2(hx)} ${n2(cy + off + (t > .2 && t < .85 ? 0 : 0))}) rotate(${n2(tilt)}) scale(${n2(side*K)} ${K}) translate(1.9 13)`);
+        // руки: цепляются за гребень, ближняя тянется к подарку
+        const hop = t < 2.15 ? cl(t/.15) : 1 - cl((t - 2.15)/.15);
+        const press = t > .2 && t < .85 ? 1.5*Math.sin(cl((t - .2)/.65)*Math.PI) : 0;    // упирается, когда подтягивается
+        hand(hB, bx, by - 1.2 + press, side, hop);
+        let px = ax, py = ay - 1.2 + press;
+        if (t >= 1.3){
+          const u = ease(cl((t - 1.3)/.4)); px = ax + (gx - ax)*u; py = (ay - 1.2) + (top + 2 - (ay - 1.2))*u;
+          if (t >= 1.7 && !grabbed){ grabbed = true; g.style.opacity = '0'; g.style.pointerEvents = 'none'; carryF.appendChild(clone); }
+          if (t >= 1.85){
+            const v = cl((t - 1.85)/.3), e = v*v, sc = 1 - (1 - s1)*e;
+            const tf = `translate(0 ${n2(-lift*e)}) translate(${n2(gx)} ${n2(top)}) scale(${n2(sc)}) translate(${n2(-gx)} ${n2(-top)})`;
+            if (t < 2.15){ clone.setAttribute('transform', tf); py = top + 2*sc - lift*e; }
+            else {
+              if (!behind){ behind = true; carryB.appendChild(clone); }
+              const w = ease(cl((t - 2.15)/.5));
+              clone.setAttribute('transform', `translate(0 ${n2(-lift + 60*w)}) translate(${n2(gx)} ${n2(top)}) scale(${n2(s1)}) translate(${n2(-gx)} ${n2(-top)})`);
+            }
+          }
+        }
+        hand(hF, px, py, side, hop);
+        if (t < 2.15 && Math.hypot(px - ax, py - ay) > 2){
+          const d = `M${n2(sx)} ${n2(sy + 2)} C${n2(sx)} ${n2(sy - 10)} ${n2(px)} ${n2(Math.min(py, sy) - 10)} ${n2(px)} ${n2(py)}`;
+          arm.setAttribute('d', d); armO.setAttribute('d', d);
+        } else { arm.setAttribute('d', ''); armO.setAttribute('d', ''); }
+        if (t < 2.75) return requestAnimationFrame(frame);
+        layB.setAttribute('visibility', 'hidden'); layF.setAttribute('visibility', 'hidden');
+        clone.remove(); busy = false;
+        setTimeout(() => {                                         // подарок «вернулся» на место
+          g.style.transition = 'opacity .8s'; g.style.opacity = ''; g.classList.add('landing');
+          setTimeout(() => { g.style.transition = ''; g.style.pointerEvents = ''; g.classList.remove('landing'); g.stolen = false; }, 900);
+        }, 12000);
+      })(t0);
+    }
+    setInterval(() => {
+      if (busy || document.hidden || document.body.classList.contains('dark')) return;
+      const r = svgH.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      if (!built && !build()) return;
+      const pool = TG.filter(g => !g.stolen && !g.classList.contains('open'));
+      if (!pool.length) return;
+      const g = pool[Math.floor(Math.random()*pool.length)]; g.stolen = true;
+      grab(g);
+    }, 5000);
+  })();
+
 })();
