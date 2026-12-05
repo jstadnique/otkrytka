@@ -33,7 +33,7 @@
   body.opened{overflow-y:auto}
 
   /* ===== Карточка ===== */
-  .card{position:relative;width:100%;max-width:460px;margin:0 auto;min-height:100vh;overflow:hidden;
+  .card{position:relative;width:100%;max-width:460px;margin:0 auto;min-height:100vh;overflow:hidden;background:var(--green-2);
         box-shadow:0 20px 60px rgba(20,60,100,.25)}
   @media (min-width:520px){ .card{margin:28px auto;min-height:0;border-radius:22px} }
 
@@ -158,23 +158,18 @@
   .bstars svg{width:26px;height:26px;fill:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.6));animation:twinkle 2.4s ease-in-out infinite}
 
   /* появление */
-  .rv{opacity:0;transform:translateY(-26px) scale(.96)}
+  .rv{opacity:0;transform:translateY(30px) scale(.97)}
   .rv.on{animation:fadeUp 1.05s cubic-bezier(.2,.8,.25,1) forwards}
   /* в конце фильтр не задаётся — остаётся «обычный» (нужно, чтобы ночью логотип можно было притушить) */
-  @keyframes fadeUp{0%{opacity:0;transform:translateY(-26px) scale(.96);filter:blur(5px)}60%{opacity:1;transform:translateY(5px) scale(1.005);filter:blur(0)}100%{opacity:1;transform:none}}
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(30px) scale(.97);filter:blur(5px)}60%{opacity:1;transform:translateY(-4px) scale(1.003);filter:blur(0)}100%{opacity:1;transform:none}}
   .content .logo{filter:none}
 
-  /* ===== Крупный пролёт Санты сразу после открытия подарка ===== */
-  #flyby{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:none}
+  /* ===== Пролёт Санты во всю ширину после двери: хвост баннера «стирает» свет и открывает сцену ===== */
+  #flyby{position:fixed;inset:0;z-index:32;pointer-events:none;overflow:hidden;display:none}
   body.flying #flyby{display:block}
-  #flyby .fb{position:absolute;left:0;top:0;--fw:min(130vw,900px);width:var(--fw);max-width:none;transform-origin:46% 41%;
-    filter:drop-shadow(0 14px 24px rgba(0,0,0,.35));animation:flyin 2.15s cubic-bezier(.42,.05,.58,.95) both}
-  @keyframes flyin{
-    0%{transform:translate(calc(112vw - var(--fw)*.46),calc(9vh - var(--fw)*.092)) scale(.95) rotate(-6deg)}
-    35%{transform:translate(calc(60vw - var(--fw)*.46),calc(19vh - var(--fw)*.092)) scale(.8) rotate(5deg)}
-    66%{transform:translate(calc(var(--tx) + 13vw - var(--fw)*.46),calc(var(--ty) - 11vh - var(--fw)*.092)) scale(.42) rotate(13deg);opacity:1}
-    88%{opacity:1}
-    100%{transform:translate(calc(var(--tx) - var(--fw)*.46),calc(var(--ty) - var(--fw)*.092)) scale(.03) rotate(20deg);opacity:0}}
+  #flyby .fb{position:absolute;left:0;top:0;width:min(104vw,1100px);max-width:none;will-change:transform;
+    filter:drop-shadow(0 16px 26px rgba(90,45,0,.28))}
+  #flyby .fb svg{display:block;width:100%;height:auto;overflow:visible}
   #flyby .throw{animation:fbwave .42s ease-in-out infinite alternate}
   @keyframes fbwave{from{transform:rotate(-80deg)}to{transform:rotate(-25deg)}}
 
@@ -239,56 +234,30 @@
 
   canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
 
-  /* ---- Заставка: входная дверь (тап — дверь открывается, Санта влетает внутрь, «лист» уезжает вниз) ---- */
-  #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:0 16px;cursor:pointer;overflow:hidden;
-         background:radial-gradient(ellipse at 50% 45%, var(--green-1) 0%, var(--green-2) 75%);box-shadow:0 -24px 50px rgba(0,0,0,.45);
-         transform-origin:50% 0;transition:transform 1.05s cubic-bezier(.6,.02,.8,.45)}
-  #intro.hide{visibility:hidden}
-  #intro.leaving{transform:translateY(112%) rotate(4deg)}
-  #intro .ilogo{display:block;width:min(230px,60vw);filter:drop-shadow(0 2px 8px rgba(0,0,0,.35));transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .6s}
-  #intro.zoom .ilogo{transform:translateY(-30vh);opacity:0}
-  #intro .dwrap{position:relative;width:min(250px,64vw,calc((100vh - 200px)*.727));aspect-ratio:240/330;transform-origin:50% 59%;transition:transform 1s cubic-bezier(.6,0,.35,1)}
-  #intro.zoom .dwrap{transform:scale(5)}
-  #intro .dframe{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  #intro .dglow{position:absolute;left:50%;top:60%;width:180%;height:120%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-     background:radial-gradient(closest-side,rgba(255,214,130,.38),rgba(255,214,130,.1) 55%,transparent);animation:dglow 3s ease-in-out infinite}
-  @keyframes dglow{0%,100%{opacity:.65}50%{opacity:1}}
-  #intro.opening .dglow{animation:none;opacity:1;background:radial-gradient(closest-side,rgba(255,226,150,.85),rgba(255,200,110,.28) 55%,transparent)}
-  #intro .doorway{position:absolute;left:26.667%;top:28.788%;width:46.667%;height:60.606%;perspective:700px}
-  #intro .inside{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,#fff7dc 0%,#ffd27a 38%,#e9822e 78%,#8a3a12 100%)}
-  #intro .inside svg{position:absolute;inset:0;width:100%;height:100%}
-  #intro .irays{position:absolute;left:50%;top:55%;width:340%;height:240%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;border-radius:50%;
-     background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.55) 0deg 7deg,transparent 7deg 20deg);
-     -webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)}
-  #intro.opening .irays{animation:irays 2.4s ease-out .5s forwards}
-  @keyframes irays{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}30%{opacity:1}100%{opacity:.9;transform:translate(-50%,-50%) scale(1.15) rotate(40deg)}}
-  #intro .leaf{position:absolute;inset:0;transform-origin:0 50%;transition:transform 1.3s cubic-bezier(.5,0,.2,1) .2s}
+  /* ---- Заставка: дверь «7A» как в видео-референсе. Тап — дверь открывается внутрь, камера влетает в свет ---- */
+  #intro{position:fixed;inset:0;z-index:30;overflow:hidden;cursor:pointer;background:#86181e;-webkit-tap-highlight-color:transparent}
+  #intro.hide{display:none}
+  #intro .stage{position:absolute;left:50%;top:50%;--sw:min(100vw,calc(100vh * .5625));width:var(--sw);height:calc(var(--sw) * 16 / 9);
+     margin-left:calc(var(--sw) / -2);margin-top:calc(var(--sw) * 8 / -9);will-change:transform}
+  #intro .wall{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #intro .doorway{position:absolute;left:15.556%;top:7.5%;width:68.889%;height:86.25%;overflow:hidden;
+     border-radius:50% 50% 0 0/22.464% 22.464% 0 0;perspective:900px;
+     background:radial-gradient(ellipse at 50% 58%,#fff 0%,#fffaf0 45%,#ffe6bb 100%)}
+  #intro .leaf{position:absolute;inset:0;transform-origin:0 50%;will-change:transform}
   #intro .leaf svg{display:block;width:100%;height:100%}
-  #intro:not(.opening) .leaf{animation:knock 4.6s ease-in-out 1.6s infinite}
-  @keyframes knock{0%,76%,100%{transform:rotateY(0)}80%{transform:rotateY(-8deg)}84%{transform:rotateY(-1deg)}88%{transform:rotateY(-5deg)}93%{transform:rotateY(0)}}
-  #intro.opening .leaf{transform:rotateY(-110deg)}
-  #intro .knob{transform-box:fill-box;transform-origin:center;transition:transform .3s}
-  #intro.opening .knob{transform:rotate(-70deg)}
-  #intro .knocker{transform-box:view-box;transform-origin:53px 37px;animation:knk 4.6s ease-in-out 1.6s infinite}
-  @keyframes knk{0%,76%,100%{transform:rotate(0)}80%{transform:rotate(16deg)}86%{transform:rotate(-11deg)}92%{transform:rotate(5deg)}}
-  #intro .igap{animation:igap 2.2s ease-in-out infinite}
-  @keyframes igap{0%,100%{opacity:.85}45%{opacity:.35}55%{opacity:.95}}
-  #intro .iflame{transform-box:fill-box;transform-origin:50% 80%;animation:iflame .9s ease-in-out infinite alternate}
-  @keyframes iflame{from{transform:scale(1);opacity:.95}to{transform:scale(.86,1.08);opacity:.72}}
-  #intro .ib{animation:ib 1.8s ease-in-out infinite}
-  @keyframes ib{0%,100%{opacity:1}50%{opacity:.4}}
-  #intro .iring{position:absolute;left:69.58%;top:62.73%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,230,150,.95);pointer-events:none;animation:iring2 1.6s ease-out infinite}
+  #intro:not(.opening) .leaf{animation:knock 5s ease-in-out 1.8s infinite}
+  @keyframes knock{0%,76%,100%{transform:rotateY(0)}80%{transform:rotateY(7deg)}84%{transform:rotateY(1deg)}88%{transform:rotateY(4deg)}93%{transform:rotateY(0)}}
+  #intro .spill{position:absolute;left:-25%;right:-25%;top:80%;height:45%;pointer-events:none;opacity:0;
+     background:radial-gradient(ellipse 46% 50% at 50% 18%,rgba(255,244,214,.75),rgba(255,226,170,.22) 55%,transparent 78%)}
+  #intro .iring{position:absolute;left:80%;top:58.6%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(255,230,150,.95);pointer-events:none;animation:iring2 1.6s ease-out infinite}
   @keyframes iring2{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
-  #intro .ihand{position:absolute;left:72%;top:66%;width:34px;height:41px;pointer-events:none;transform-origin:46% 0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:ihand 1.6s ease-in-out infinite}
+  #intro .ihand{position:absolute;left:81.5%;top:61.5%;width:34px;height:41px;pointer-events:none;transform-origin:46% 0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:ihand 1.6s ease-in-out infinite}
   @keyframes ihand{0%,100%{transform:rotate(-28deg) translate(0,0) scale(1)}40%,55%{transform:rotate(-28deg) translate(-2px,-9px) scale(.9)}}
-  #intro .tap{font-size:16px;letter-spacing:.05em;text-align:center;animation:pulse 2s ease-in-out infinite}
+  #intro .tap{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));font-size:16px;letter-spacing:.05em;text-align:center;
+     color:#ffe9c4;text-shadow:0 1px 6px rgba(0,0,0,.55);animation:pulse 2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
   #intro.opening .iring,#intro.opening .ihand,#intro.opening .tap{opacity:0;transition:opacity .25s;animation:none}
-  #intro .iflash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s ease;
-     background:radial-gradient(ellipse at 50% 58%,#fff8e0 0%,#ffd98a 45%,rgba(255,190,100,.65) 100%)}
-  #intro.zoom .iflash{opacity:.96}
-  body.opened .card{animation:cardIn 1.4s cubic-bezier(.2,.75,.25,1) both}
-  @keyframes cardIn{from{transform:translateY(-70px) scale(1.04);opacity:.35}to{transform:none;opacity:1}}
+  #intro .wfill{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff 0%,#fffaf0 55%,#ffeccc 100%)}
 
   #sound{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;
     border:1px solid rgba(255,255,255,.5);background:rgba(11,74,43,.75);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(6px);display:none}
@@ -394,25 +363,15 @@
 <canvas id="snow"></canvas>
 
 <div id="intro">
-  <img class="ilogo" src="logo.png" alt="SmartWork Group">
-  <div class="dwrap">
-    <div class="dglow"></div>
-    <svg class="dframe" viewBox="0 0 240 330" aria-hidden="true"></svg>
-    <div class="doorway">
-      <div class="inside"><svg viewBox="0 0 112 200" preserveAspectRatio="none" aria-hidden="true">
-        <rect y="160" width="112" height="40" fill="#b6531a" opacity=".35"/>
-        <path d="M84 58 L99 94 H92 L103 120 H95 L107 150 H61 L73 120 H65 L76 94 H69Z" fill="#8a3d10" opacity=".5"/><rect x="80" y="150" width="8" height="10" fill="#8a3d10" opacity=".5"/>
-        <path d="M84 50 l2 4.5 4.8.4 -3.7 3 1.2 4.7 -4.3 -2.6 -4.3 2.6 1.2 -4.7 -3.7 -3 4.8 -.4Z" fill="#fff3b0"/>
-        <circle class="ib" cx="78" cy="104" r="2" fill="#fff6c8"/><circle class="ib" cx="92" cy="114" r="2" fill="#fff6c8" style="animation-delay:-.6s"/><circle class="ib" cx="74" cy="136" r="2" fill="#fff6c8" style="animation-delay:-1.1s"/><circle class="ib" cx="96" cy="140" r="2" fill="#fff6c8" style="animation-delay:-.3s"/>
-      </svg></div>
-      <div class="irays"></div>
-      <div class="leaf"><svg viewBox="0 0 112 200" aria-hidden="true"></svg></div>
-    </div>
+  <div class="stage">
+    <svg class="wall" viewBox="0 0 360 640" aria-hidden="true"></svg>
+    <div class="doorway"><div class="leaf"><svg viewBox="0 0 248 552" aria-hidden="true"></svg></div></div>
+    <div class="spill"></div>
     <div class="iring"></div>
     <svg class="ihand" viewBox="0 0 40 48" aria-hidden="true"><path d="M15 3.5a3.6 3.6 0 0 1 7.2 0V20l1.4-.4a3.5 3.5 0 0 1 4.1 1.6l.3.5 1-.2a3.5 3.5 0 0 1 4 2l.3.6.6-.1a3.4 3.4 0 0 1 3.8 3.4V36c0 6.6-5.2 11-11.6 11h-3.4c-4.4 0-7.4-2.4-9.4-6.4L6.4 29.8a3.3 3.3 0 0 1 5.6-3.4l3 4.2z" fill="#fff" stroke="#2a2a2a" stroke-width="1.8" stroke-linejoin="round"/></svg>
   </div>
   <div class="tap">🔔 Dotknij drzwi, aby je otworzyć</div>
-  <div class="iflash"></div>
+  <div class="wfill"></div>
 </div>
 
 <div id="flyby" aria-hidden="true"><div class="office fb" id="fbHost"></div></div>
@@ -533,6 +492,7 @@
 </div>
 <div class="ntoast" id="ntoast"></div>
 
+<script src="gsap.min.js"></script>
 <script>
 /* ---------- Еловые ветки (рисуются кодом) ---------- */
 const NS = 'http://www.w3.org/2000/svg';
@@ -630,51 +590,83 @@ soundBtn.onclick=()=>{ if(isPlaying()){pauseMusic();soundBtn.textContent='🔇';
 
 /* ---------- Открытие ---------- */
 const intro = document.getElementById('intro');
-/* заставка: рамка двери и сама дверь рисуются кодом */
+/* заставка: стена, зелёная арка и дверь «7A» с венком рисуются кодом (по видео-референсу) */
 (function(){
-  const fr = intro.querySelector('.dframe'), leaf = intro.querySelector('.leaf svg');
-  let sd = 3; const rnd = () => (sd = (sd*9301+49297)%233280)/233280;
-  let s = `<defs>
-    <linearGradient id="iStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8ccb2"/><stop offset=".45" stop-color="#f6efdf"/><stop offset="1" stop-color="#cbbd9f"/></linearGradient>
-    <linearGradient id="iStep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c8ce"/><stop offset="1" stop-color="#868d95"/></linearGradient>
-    <radialGradient id="iWin" cx="50%" cy="100%" r="95%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".55" stop-color="#ffcf6e"/><stop offset="1" stop-color="#e2852b"/></radialGradient>
-    <radialGradient id="iHalo"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="iFlame"><stop offset="0" stop-color="#fff7d0"/><stop offset=".4" stop-color="#ffc24a"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient></defs>`;
-  s += `<ellipse cx="120" cy="190" rx="114" ry="150" fill="#04170c" opacity=".3"/>`;
-  s += `<rect x="60" y="92" width="120" height="208" fill="#2a1306"/>`;
-  s += `<rect x="42" y="88" width="22" height="212" fill="url(#iStone)"/><rect x="176" y="88" width="22" height="212" fill="url(#iStone)"/>`;
-  s += `<path d="M38 96 V84 Q38 22 120 20 Q202 22 202 84 V96Z" fill="url(#iStone)"/>`;
-  s += `<path d="M64 92 V84 Q66 46 120 44 Q174 46 176 84 V92Z" fill="url(#iWin)"/>`;
-  s += `<path d="M120 92 V45 M120 92 L80 56 M120 92 L160 56 M120 92 L68 74 M120 92 L172 74" stroke="#efe5cd" stroke-width="2.6"/>`;
-  s += `<path d="M64 92 H176" stroke="#cdbf9f" stroke-width="5"/><path d="M111 18 H129 L126 38 H114Z" fill="#e3d6b8" stroke="#c7b893"/>`;
-  s += `<path d="M34 64 Q44 20 120 14 Q196 20 206 64 Q198 52 186 54 Q178 40 160 40 Q146 28 130 32 Q120 24 108 32 Q92 28 80 40 Q62 40 54 54 Q42 52 34 64Z" fill="#fff"/>`;
-  // еловая гирлянда с огоньками по арке
-  const q = (a,b,c,t) => [(1-t)*(1-t)*a[0]+2*(1-t)*t*b[0]+t*t*c[0], (1-t)*(1-t)*a[1]+2*(1-t)*t*b[1]+t*t*c[1]];
-  const pts = []; for (let i=0;i<=64;i++){ const t = i/64; pts.push(t < .5 ? q([36,104],[36,24],[120,20],t*2) : q([120,20],[204,24],[204,104],t*2-1)); }
-  ['#174a2b','#1f6b3a','#2f8a4c'].forEach((col,l) => { let g = ''; pts.forEach(([x,y]) => { for (let k=0;k<4;k++){ const a = rnd()*6.28, L = 4 + rnd()*4.5 - l; g += `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*L).toFixed(1)} ${(Math.sin(a)*L).toFixed(1)}`; } }); s += `<path d="${g}" stroke="${col}" stroke-width="${2.2-l*.4}" stroke-linecap="round"/>`; });
-  const cols = ['#ff5252','#ffd54f','#4fc3f7','#9ccc65','#ff8a3d'];
-  pts.filter((_,i) => i%4 === 2).forEach(([x,y],i) => { s += `<g class="ib" style="animation-delay:${(-i*.37).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="6" fill="url(#iHalo)"/><circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="2.1" fill="${cols[i%5]}"/></g>`; });
-  s += `<rect class="igap" x="64" y="294" width="112" height="4" fill="#ffd27a"/>`;
-  s += `<rect x="34" y="298" width="172" height="13" rx="2" fill="url(#iStep)"/><rect x="20" y="310" width="200" height="16" rx="2" fill="url(#iStep)"/>`;
-  s += `<path d="M34 300 Q40 295 52 297 Q62 294 70 298 L34 302Z M206 300 Q200 295 188 297 Q178 294 170 298 L206 302Z M20 312 Q30 306 48 309 Q60 305 74 310 L20 314Z M220 312 Q206 306 190 309 Q178 305 168 310 L220 314Z" fill="#fff"/>`;
-  s += `<rect x="84" y="299" width="72" height="10" rx="2" fill="#7a4a1f"/><text x="120" y="306.6" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="6.4" letter-spacing=".8" fill="#f3dca6">WITAJCIE</text>`;
-  [16,224].forEach(x => { s += `<g transform="translate(${x} 160)"><path d="M0 -14 V-6" stroke="#2b2b2b" stroke-width="2"/><path d="M-8 -6 H8 L6 -2 H-6Z" fill="#2b2b2b"/><rect x="-6" y="-2" width="12" height="20" rx="1.5" fill="#ffe3a0" fill-opacity=".35" stroke="#2b2b2b" stroke-width="1.6"/><circle class="iflame" cy="9" r="9" fill="url(#iFlame)"/><ellipse class="iflame" cy="9" rx="1.6" ry="3" fill="#fff4c8"/><path d="M-7 18 H7 L5 22 H-5Z" fill="#2b2b2b"/></g>`; });
-  fr.innerHTML = s;
-  // дверь: красная, с филёнками, молотком, табличкой «2027» и латунной ручкой
-  const panel = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#a41428"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" rx="2" fill="#b81a31"/>
-    <path d="M${x} ${y+h} V${y} H${x+w}" stroke="#d8475a" stroke-width="1.4" fill="none"/><path d="M${x+w} ${y} V${y+h} H${x}" stroke="#5c0712" stroke-width="1.4" fill="none"/>
-    <path d="M${x+5} ${y+h-5} V${y+5} H${x+w-5}" stroke="#6e0916" fill="none"/><path d="M${x+w-5} ${y+5} V${y+h-5} H${x+5}" stroke="#e0606f" fill="none"/>`;
-  leaf.innerHTML = `<defs><linearGradient id="dRed" x1="0" x2="1"><stop offset="0" stop-color="#8e0f22"/><stop offset=".55" stop-color="#c0182f"/><stop offset="1" stop-color="#7c0c1c"/></linearGradient>
-      <linearGradient id="dGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#dcab45"/><stop offset="1" stop-color="#8a6012"/></linearGradient></defs>
-    <rect width="112" height="200" fill="url(#dRed)"/>
-    ${panel(10,12,38,64)}${panel(58,12,38,64)}${panel(10,96,38,84)}${panel(58,96,38,84)}
-    <rect x="33" y="80" width="40" height="12" rx="2" fill="url(#dGold)"/><text x="53" y="89.2" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8.6" fill="#5a3b06">2027</text>
-    <circle cx="53" cy="37" r="3.2" fill="url(#dGold)"/><g class="knocker"><circle cx="53" cy="47" r="7.5" fill="none" stroke="url(#dGold)" stroke-width="2.6"/></g>
-    <rect x="99" y="98" width="10" height="34" rx="5" fill="url(#dGold)"/>
-    <g class="knob"><circle cx="104" cy="110" r="5.6" fill="url(#dGold)" stroke="#7a5410" stroke-width=".6"/><circle cx="102.4" cy="108.4" r="1.7" fill="#fff8d8" opacity=".85"/></g>
-    <path d="M104 118 a1.7 1.7 0 1 1 .01 0 l1.1 4.4 h-2.2z" fill="#3a2404"/>
-    <rect x="6" y="186" width="100" height="8" rx="1.2" fill="url(#dGold)"/>
-    <rect x=".75" y=".75" width="110.5" height="198.5" fill="none" stroke="#4e0610" stroke-width="1.5"/>`;
+  const wall = intro.querySelector('.wall'), leaf = intro.querySelector('.leaf svg');
+  let sd = 7; const rnd = () => (sd = (sd*9301+49297)%233280)/233280;
+  wall.innerHTML = `<defs>
+      <linearGradient id="iFrame" x1="0" x2="1"><stop offset="0" stop-color="#155a2c"/><stop offset=".5" stop-color="#237a40"/><stop offset="1" stop-color="#135429"/></linearGradient>
+      <radialGradient id="iWallLight" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="#ffb0a0" stop-opacity=".10"/><stop offset="1" stop-color="#ffb0a0" stop-opacity="0"/></radialGradient></defs>
+    <rect x="-3000" y="-3000" width="6360" height="3606" fill="#86181e"/>
+    <ellipse cx="180" cy="320" rx="260" ry="360" fill="url(#iWallLight)"/>
+    <rect x="-3000" y="605" width="6360" height="3000" fill="#5a1013"/>
+    <rect x="-3000" y="604" width="6360" height="2" fill="#a33a3f" opacity=".55"/>
+    <path d="M37 607 V172 A143 143 0 0 1 323 172 V607" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="6"/>
+    <path d="M42 605 V172 A138 138 0 0 1 318 172 V605Z" fill="url(#iFrame)"/>
+    <path d="M44.5 605 V172 A135.5 135.5 0 0 1 315.5 172 V605" fill="none" stroke="#43a564" stroke-width="1.2" opacity=".55"/>
+    <path d="M54 603 V172 A126 126 0 0 1 306 172 V603" fill="none" stroke="#0c3a1b" stroke-width="4"/>
+    <rect x="50" y="598" width="260" height="8" rx="1.5" fill="#6d3b22"/><rect x="50" y="598" width="260" height="1.6" fill="#9a6040"/>`;
+
+  // дверь: зелёное полотно с аркой, филёнками, венком с бантом, «7A» и латунной ручкой
+  const W = 248, H = 552, R = 124;
+  const ty = (x, r) => R - Math.sqrt(Math.max(0, r*r - (x-R)*(x-R)));
+  const archP = (x0, x1, yb, r) => `M${x0} ${yb} V${ty(x0,r).toFixed(1)} A${r} ${r} 0 0 1 ${x1} ${ty(x1,r).toFixed(1)} V${yb}Z`;
+  const rectP = (x0, x1, y0, y1) => `M${x0} ${y1} V${y0} H${x1} V${y1}Z`;
+  const panel = (o, i) => `<path d="${o}" fill="#3c9a5b" transform="translate(-1.3 -1.3)"/><path d="${o}" fill="#164f27" transform="translate(1.6 1.6)"/>
+    <path d="${o}" fill="#21693a"/><path d="${i}" fill="url(#lRaise)"/><path d="${i}" fill="none" stroke="#123f1e" stroke-opacity=".5"/>`;
+  let grain = '';
+  for (let k = 0; k < 34; k++){ const x = 4 + rnd()*240, w = (rnd()-.5)*5; grain += `M${x.toFixed(1)} 0 q${w.toFixed(1)} 180 ${(w*.3).toFixed(1)} 360 t${(-w*.4).toFixed(1)} 192 `; }
+  // венок
+  const cx = 124, cy = 157; let wr = '';
+  const greens = ['#123620','#173f25','#1c4d2c','#235c35','#2c6f40','#3a8550'];
+  for (let k = 0; k < 230; k++){
+    const a = rnd()*Math.PI*2, rr = 44 + rnd()*35, x = cx + Math.cos(a)*rr, y = cy + Math.sin(a)*rr;
+    const rot = a*180/Math.PI + 90 + (rnd()-.5)*70, L = 7 + rnd()*5, c = greens[Math.min(5, Math.floor(rnd()*rnd()*7))];
+    wr += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${L.toFixed(1)}" ry="${(L*.38).toFixed(1)}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${c}"/>`;
+  }
+  let berries = '';
+  for (let k = 0; k < 22; k++){
+    const a = k/22*Math.PI*2 + rnd()*.2, rr = 50 + rnd()*22, x = cx + Math.cos(a)*rr, y = cy + Math.sin(a)*rr;
+    if (y < cy - 58 && Math.abs(x - cx) < 26) continue;   // под бантом ягод нет
+    const n = 1 + Math.floor(rnd()*3);
+    for (let m = 0; m < n; m++){ const bx = x + (rnd()-.5)*8, by = y + (rnd()-.5)*8, br = 3.6 + rnd()*1.4;
+      berries += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${br.toFixed(1)}" fill="url(#lBerry)"/><circle cx="${(bx-1.1).toFixed(1)}" cy="${(by-1.2).toFixed(1)}" r="1" fill="#ffd0c8" opacity=".8"/>`; }
+  }
+  leaf.innerHTML = `<defs>
+      <linearGradient id="lDoor" x1="0" x2="1"><stop offset="0" stop-color="#246a39"/><stop offset=".42" stop-color="#2f8247"/><stop offset="1" stop-color="#215f34"/></linearGradient>
+      <linearGradient id="lRaise" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#33894c"/><stop offset="1" stop-color="#28743f"/></linearGradient>
+      <linearGradient id="lGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e3b54d"/><stop offset="1" stop-color="#9a6a14"/></linearGradient>
+      <radialGradient id="lBrass" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#ffe8b0"/><stop offset=".45" stop-color="#c98a3e"/><stop offset="1" stop-color="#6e4214"/></radialGradient>
+      <radialGradient id="lBerry" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6a5c"/><stop offset=".6" stop-color="#d32222"/><stop offset="1" stop-color="#8e0f12"/></radialGradient>
+      <linearGradient id="lRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04438"/><stop offset="1" stop-color="#b3161b"/></linearGradient>
+      <clipPath id="lClip"><path d="M0 ${H} V${R} A${R} ${R} 0 0 1 ${W} ${R} V${H}Z"/></clipPath></defs>
+    <g clip-path="url(#lClip)">
+      <rect width="${W}" height="${H}" fill="url(#lDoor)"/>
+      <path d="${grain}" stroke="#0f3a1c" stroke-opacity=".10" stroke-width=".9" fill="none"/>
+      <path d="M7 ${H} V${R} A117 117 0 0 1 241 ${R} V${H}" fill="none" stroke="#174f29" stroke-width="2.2" opacity=".7"/>
+      <path d="M9.5 ${H} V${R} A114.5 114.5 0 0 1 238.5 ${R} V${H}" fill="none" stroke="#3f9d5e" stroke-width=".9" opacity=".45"/>
+      ${panel(archP(36,106,307,96), archP(43,99,300,89))}
+      ${panel(archP(142,212,307,96), archP(149,205,300,89))}
+      ${panel(rectP(36,106,357,492), rectP(43,99,364,485))}
+      ${panel(rectP(142,212,357,492), rectP(149,205,364,485))}
+      <path d="M0 ${H-2} H${W}" stroke="#0e3519" stroke-width="4" opacity=".6"/>
+      <rect x="${W-5}" y="0" width="5" height="${H}" fill="#0f3b1c" opacity=".35"/>
+    </g>
+    <rect x="117" y="-4" width="14" height="96" fill="url(#lRed)"/><rect x="117" y="-4" width="3" height="96" fill="#ff8a7a" opacity=".35"/>
+    <circle cx="${cx}" cy="${cy+3}" r="63" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="40"/>
+    <circle cx="${cx}" cy="${cy}" r="61" fill="none" stroke="#10301b" stroke-width="36"/>
+    ${wr}${berries}
+    <g transform="translate(${cx} 96)">
+      <path d="M-4 3 L-20 40 L-12 36 L-8 46 L3 6Z" fill="#a8141a"/><path d="M4 3 L20 40 L12 36 L8 46 L-3 6Z" fill="#c21c22"/>
+      <path d="M-2 0 C-20 -26 -44 -18 -40 0 C-37 14 -16 12 -2 0Z" fill="url(#lRed)"/><path d="M2 0 C20 -26 44 -18 40 0 C37 14 16 12 2 0Z" fill="url(#lRed)"/>
+      <path d="M-6 -4 C-18 -16 -32 -14 -33 -4" stroke="#ff9a8a" stroke-width="1.6" fill="none" opacity=".55"/><path d="M6 -4 C18 -16 32 -14 33 -4" stroke="#ff9a8a" stroke-width="1.6" fill="none" opacity=".55"/>
+      <ellipse rx="9" ry="8" fill="#c91e24"/><ellipse cx="-2" cy="-2" rx="4" ry="3" fill="#ff7a6a" opacity=".55"/>
+    </g>
+    <text x="${cx}" y="${cy+13}" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-weight="700" font-size="40" letter-spacing="1"
+      fill="url(#lGold)" stroke="#6e4c0c" stroke-width=".7" paint-order="stroke">7A</text>
+    <circle cx="230" cy="290" r="10" fill="#5a3410" opacity=".45"/><circle cx="230" cy="290" r="8.5" fill="url(#lBrass)"/><rect x="228.8" y="285.5" width="2.4" height="9" rx="1.2" fill="#5a3410"/>
+    <circle cx="232" cy="328" r="14" fill="#5a3410" opacity=".35"/><circle cx="232" cy="327" r="12.5" fill="url(#lBrass)" opacity=".9"/>
+    <g class="knob"><circle cx="232" cy="327" r="9.5" fill="url(#lBrass)"/><circle cx="229" cy="324" r="3" fill="#fff4d6" opacity=".75"/><rect x="223" y="325.6" width="18" height="2.8" rx="1.4" fill="#7a4a16" opacity=".35"/></g>`;
 })();
 
 /* скрип двери: щелчок защёлки и петли */
@@ -694,8 +686,8 @@ function doorSound(){
   }catch(e){}
 }
 
-/* тап по двери → дверь открывается, Санта пролетает и влетает в неё, камера «въезжает» в свет,
-   заставка уезжает вниз, как лист бумаги, — и элементы открытки по очереди опускаются на место */
+/* тап по двери → дверь открывается внутрь, камера влетает в свет, через весь экран пролетает Санта с баннером,
+   хвост баннера «стирает» свет, и камера опускается к открытке — элементы поднимаются в кадр по очереди */
 const lightSw = document.getElementById('lightSw');
 function openCard(){
   window.cardOpenedAt = performance.now();
@@ -703,18 +695,40 @@ function openCard(){
   playMusic();
   doorSound();
   intro.classList.add('opening');
-  const dw = intro.querySelector('.doorway').getBoundingClientRect(), fb = document.getElementById('flyby');
-  fb.style.setProperty('--tx', (dw.left + dw.width/2).toFixed(0) + 'px');
-  fb.style.setProperty('--ty', (dw.top + dw.height*.55).toFixed(0) + 'px');
-  setTimeout(()=>{ document.body.classList.add('flying'); santaSound(); }, 450);
-  setTimeout(()=>intro.classList.add('zoom'), 2350);
-  setTimeout(()=>{ document.body.classList.add('opened'); intro.classList.add('leaving'); window.scrollTo(0,0); }, 2950);
-  setTimeout(()=>document.body.classList.remove('flying'), 2750);
-  setTimeout(()=>intro.classList.add('hide'), 4100);
-  const rv = [...document.querySelectorAll('.rv')], T0 = 3350;
-  rv.forEach((el,i)=>setTimeout(()=>el.classList.add('on'), T0 + i*380));
-  setTimeout(()=>lightSw.classList.add('show','hint'), T0 + 450);
-  [T0+2500, T0+11000, T0+22000].forEach(t => setTimeout(ornHint, t));
+  const rv = [...document.querySelectorAll('.rv')], card = document.getElementById('card');
+  const showCard = t => {
+    rv.forEach((el, i) => setTimeout(() => el.classList.add('on'), t + i*300));
+    setTimeout(() => lightSw.classList.add('show','hint'), t + 450);
+    [t+2500, t+11000, t+22000].forEach(x => setTimeout(ornHint, x));
+  };
+  if (!window.gsap){ intro.classList.add('hide'); document.body.classList.add('opened'); showCard(200); return; }
+  window.scrollTo(0, 0);
+  const stage = intro.querySelector('.stage'), leaf = intro.querySelector('.leaf'), knob = intro.querySelector('.knob'),
+        spill = intro.querySelector('.spill'), wfill = intro.querySelector('.wfill'),
+        fly = document.getElementById('flyby'), fb = fly.querySelector('.fb'), fbSvg = fb.querySelector('svg');
+  const vw = innerWidth, vh = innerHeight;
+  fly.style.display = 'block'; const fw = fb.offsetWidth, fh = fb.offsetHeight; fly.style.display = '';
+  const wipe = () => {           // всё, что правее хвоста баннера, уже «стёрто» — там видна открытка
+    const r = Math.max(0, Math.min(vw, vw - (gsap.getProperty(fb, 'x') + fw)));
+    wfill.style.clipPath = wfill.style.webkitClipPath = `inset(0 ${r.toFixed(1)}px 0 0)`;
+  };
+  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+  tl.to(knob, { rotation: -70, transformOrigin: '50% 50%', duration: .28, ease: 'power1.out' }, 0)
+    .to(leaf, { rotationY: 84, duration: 1.3 }, .15)
+    .to(spill, { opacity: 1, duration: 1.1, ease: 'power1.out' }, .35)
+    .addLabel('dolly', 1.05)
+    .to(stage, { scale: 9, transformOrigin: '50% 52%', duration: 1.1, ease: 'power3.in' }, 'dolly')
+    .to(wfill, { opacity: 1, duration: .35, ease: 'power1.in' }, 'dolly+=0.8')
+    .call(() => { stage.style.visibility = 'hidden'; intro.style.background = 'transparent';
+                  document.body.classList.add('opened'); gsap.set(card.children, { y: vh*.42 }); }, null, 'dolly+=1.15')
+    .addLabel('fly', 'dolly+=1.05')
+    .call(() => { document.body.classList.add('flying'); santaSound(); }, null, 'fly')
+    .fromTo(fb, { x: vw + 10, y: vh*.40 - fh/2, rotation: -3 },
+                { x: -fw - 30, y: vh*.34 - fh/2, rotation: 2, duration: 2.4, ease: 'none', onUpdate: wipe }, 'fly')
+    .fromTo(fbSvg, { y: -fh*.05 }, { y: fh*.05, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 'fly')
+    .to(card.children, { y: 0, duration: 2, ease: 'power3.out', clearProps: 'transform' }, 'fly+=1.15')
+    .call(() => showCard(0), null, 'fly+=1.3')
+    .call(() => { intro.classList.add('hide'); document.body.classList.remove('flying'); }, null, 'fly+=2.45');
 }
 
 /* звук пролёта Санты: свист ветра справа налево, бубенцы оленей и волшебный звон-арпеджио */
@@ -1038,7 +1052,7 @@ setLang('pl');
     <g class="hA"><g transform="translate(108 184)">${arm(A)}</g></g><g class="hB"><g transform="translate(152 184) scale(-1 1)">${arm(B)}</g></g>${hearts}`;
 })();
 </script>
-<script src="office.js?v=5"></script>
+<script src="office.js?v=6"></script>
 <script src="gifts.js"></script>
 </body>
 </html>

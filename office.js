@@ -227,7 +227,7 @@
   /* флаги-кнопки: включённый вдвое крупнее, с золотой рамкой и нотой; ночью он светится */
   .office .flagbtn{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .office .fbob{transform-box:fill-box;transform-origin:50% 100%;transform:var(--fs,none);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
-  .office .flagbtn.on{--fs:scale(2)}
+  .office .flagbtn.on{--fs:scale(1.5)}
   .office .flagbtn.on.tap .fbob{animation:none}
   body.dark .office .flagbtn .fbob{filter:url(#oNightS)}
   body.dark .office .flagbtn.on .fbob{filter:url(#oFlagGlow)}
