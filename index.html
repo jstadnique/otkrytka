@@ -187,35 +187,40 @@
   @keyframes logoIn{from{opacity:0;scale:.3}}
 
   /* ===== Венок вокруг логотипа (рисуется кодом) ===== */
-  .wreath{position:relative;width:min(262px,76vw);margin:0 auto}
+  /* венок поднят: верх уходит за край экрана, центр ~62px от верха открытки */
+  .wreath{position:relative;width:min(262px,76vw);margin:calc(40px - min(131px,38vw)) auto 0}
   .wreath .wr,.wreath .wlights{display:block;width:100%;height:auto;overflow:visible;transition:filter .6s}
-  .wreath .wlights{position:absolute;left:0;top:0;pointer-events:none}
+  .wreath .wr{position:relative;z-index:1}
+  .wreath .wlights{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
   .wreath .wglow{position:absolute;left:50%;top:43%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
     background:radial-gradient(closest-side,rgba(255,190,90,.42),rgba(255,170,70,.16) 55%,transparent)}
-  .wreath .logo{position:absolute;left:50%;top:43.1%;width:80%;margin:0;transform:translate(-50%,-50%);padding:9px 11px;border-radius:14px;
-    background:linear-gradient(180deg,#126b3d,#0c512e);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(246,201,76,.6);transition:filter .6s,box-shadow .6s}
+  /* логотип внутри венка и ЗА ним: сверху иконка с рукопожатием в шапке, под ней «smartwork GROUP»; кольцо чуть перекрывает «s» и «k».
+     Обе части — вырезки из того же logo.png */
+  .wreath .logo{position:absolute;left:50%;top:43.1%;z-index:0;width:65.6%;margin:0;padding:0;transform:translate(-50%,-59%);
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));transition:filter .6s}
+  .wreath .logo i{display:block;margin:0 auto;background:url(logo.png) no-repeat}
+  .wreath .logo .lgI{width:32.6%;aspect-ratio:370/352;background-size:375.95% auto;background-position:0 0}
+  .wreath .logo .lgT{width:100%;aspect-ratio:983/216;background-size:141.5% auto;background-position:98.28% 83.83%}
   .wreath .wb{animation:wtw 2.4s ease-in-out infinite}
   @keyframes wtw{0%,100%{opacity:1}50%{opacity:.5}}
   .wreath .halo{opacity:0;transition:opacity .8s}
-  body.dark .wreath .wr{filter:brightness(.5) saturate(.85) drop-shadow(0 0 6px rgba(255,180,90,.45))}
+  /* ночью венок мягко светится (тёплый ореол дышит) */
+  body.dark .wreath .wr{filter:brightness(.55) saturate(.9) drop-shadow(0 0 5px rgba(255,190,100,.75)) drop-shadow(0 0 14px rgba(255,170,70,.45))}
   body.dark .wreath .wglow,body.dark .wreath .halo{opacity:1}
-  body.dark .content .wreath .logo{filter:brightness(.95);box-shadow:0 0 24px rgba(255,190,90,.45),inset 0 0 0 1.5px rgba(246,201,76,.85)}
+  body.dark .wreath .wglow{animation:wpulse 3.2s ease-in-out infinite}
+  @keyframes wpulse{0%,100%{opacity:.7}50%{opacity:1}}
+  body.dark .content .wreath .logo{filter:brightness(.95) drop-shadow(0 0 8px rgba(255,190,90,.45))}
 
-  /* ===== Рубильник (выключатель света): нож поднимается к зрителю ===== */
-  .lsw{position:relative;display:block;width:124px;height:76px;margin:-30px auto 16px;z-index:6;border:0;padding:0;background:none;cursor:pointer;perspective:240px;
+  /* ===== Выключатель света: рисованная кремовая пластина с клавишей (как на примере), ON / OFF ===== */
+  .lsw{position:relative;display:block;width:124px;height:76px;margin:-30px auto 16px;z-index:6;border:0;padding:0;background:none;cursor:pointer;
        opacity:0;transform:translateY(-16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1);-webkit-tap-highlight-color:transparent}
   .lsw.show{opacity:1;transform:none}
-  .lsw .kbase{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 9px rgba(0,0,0,.4))}
-  .lsw .blade{position:absolute;left:28px;top:32px;width:70px;height:9px;border-radius:3px;transform-origin:4px 50%;transform-style:preserve-3d;
-     background:linear-gradient(180deg,#ffffff 0%,#c9d0d7 45%,#848c94 100%);box-shadow:0 2px 3px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
-  .lsw .knobb{position:absolute;right:-16px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;
-     background:radial-gradient(circle at 34% 30%,#ffb3b3 0%,#f3202d 36%,#a00a14 78%,#6a050b 100%);box-shadow:0 3px 6px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
-  .lsw .pin{position:absolute;left:25px;top:30px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff 0%,#aab2ba 55%,#5b636b 100%);box-shadow:0 1px 2px rgba(0,0,0,.5)}
-  .lsw .led{fill:#39d353;transition:fill .3s}
-  body.dark .lsw .blade{transform:rotateY(-72deg)}
-  body.dark .lsw .knobb{transform:rotateY(72deg) scale(1.12)}
-  body.dark .lsw .led{fill:#ff3b30;filter:drop-shadow(0 0 3px #ff3b30)}
-  .lsw .kspark{position:absolute;left:82px;top:27px;width:22px;height:22px;border-radius:50%;pointer-events:none;opacity:0;
+  .lsw .kbase{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 9px rgba(0,0,0,.4));transition:filter .6s}
+  .lsw .kOn,.lsw .kOff{transition:opacity .12s}
+  .lsw .kOff,body.dark .lsw .kOn{opacity:0}
+  body.dark .lsw .kOff{opacity:1}
+  body.dark .lsw .kbase{filter:brightness(.62) drop-shadow(0 0 7px rgba(255,214,120,.55))}   /* ночью чуть подсвечен — легко найти */
+  .lsw .kspark{position:absolute;left:51px;top:27px;width:22px;height:22px;border-radius:50%;pointer-events:none;opacity:0;
      background:radial-gradient(circle,#fff 0%,#fff3a0 25%,rgba(255,190,60,.7) 45%,transparent 70%)}
   .lsw.tap .kspark{animation:kspark .4s ease-out}
   @keyframes kspark{0%{opacity:1;transform:scale(.4)}40%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(2.2)}}
@@ -382,25 +387,39 @@
         <div class="wglow"></div>
         <svg class="wr" viewBox="-125 -125 250 290" aria-hidden="true"></svg>
         <svg class="wlights" viewBox="-125 -125 250 290" aria-hidden="true"></svg>
-        <img class="logo" src="logo.png" alt="SmartWork Group">
+        <div class="logo" role="img" aria-label="SmartWork Group"><i class="lgI"></i><i class="lgT"></i></div>
       </div>
       <button id="lightSw" class="lsw" type="button" aria-label="Wyłącz światło" aria-pressed="false">
         <svg class="kbase" viewBox="0 0 120 74" aria-hidden="true">
-          <defs><linearGradient id="kPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".5" stop-color="#c3c9cf"/><stop offset="1" stop-color="#8f979f"/></linearGradient>
-            <linearGradient id="kIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d646c"/><stop offset="1" stop-color="#2f343a"/></linearGradient>
-            <linearGradient id="kCu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a1c"/><stop offset=".5" stop-color="#f2cf73"/><stop offset="1" stop-color="#9a6a1c"/></linearGradient></defs>
-          <rect x="2" y="2" width="116" height="70" rx="7" fill="url(#kPlate)" stroke="#6b737b" stroke-width="1.2"/>
-          <rect x="7" y="7" width="106" height="60" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".55"/>
-          <g fill="#9aa2aa" stroke="#5b636b" stroke-width=".7"><circle cx="10" cy="10" r="3"/><circle cx="110" cy="10" r="3"/><circle cx="10" cy="64" r="3"/><circle cx="110" cy="64" r="3"/></g>
-          <path d="M8 10h4M108 10h4M8.6 65.4l2.8-2.8M108.6 65.4l2.8-2.8" stroke="#4a5158" stroke-width=".9"/>
-          <rect x="20" y="24" width="82" height="24" rx="4" fill="url(#kIn)"/>
-          <rect x="23" y="26" width="16" height="20" rx="2" fill="#b9c0c7" stroke="#6b737b" stroke-width=".8"/>
-          <rect x="83" y="25.5" width="5" height="21" rx="1.2" fill="url(#kCu)"/><rect x="92" y="25.5" width="5" height="21" rx="1.2" fill="url(#kCu)"/>
-          <rect x="13" y="52" width="24" height="12" rx="2" fill="#1d1f22"/><text x="25" y="61" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8" fill="#fff">OFF</text>
-          <rect x="84" y="52" width="22" height="12" rx="2" fill="#1d1f22"/><text x="95" y="61" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8" fill="#fff">ON</text>
-          <circle cx="60" cy="58" r="4.2" fill="#3a3f45"/><circle class="led" cx="60" cy="58" r="2.8"/>
+          <defs><linearGradient id="kPlate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#ebe2cd"/></linearGradient>
+            <linearGradient id="kRock" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6dcc6"/></linearGradient></defs>
+          <g stroke="#2f2a24" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <rect x="3" y="3" width="114" height="68" rx="10" fill="url(#kPlate)" stroke-width="2.4"/>
+            <path d="M8.5 15 Q8.5 8.5 15 8.5 M105 8.5 Q111.5 8.5 111.5 15 M111.5 59 Q111.5 65.5 105 65.5 M15 65.5 Q8.5 65.5 8.5 59" stroke-width="1.1" opacity=".55"/>
+            <path d="M22 66.5 h12 M88 7.5 h9 M113 30 v8" stroke-width=".9" opacity=".4"/>
+            <circle cx="17" cy="37" r="6" fill="#efe6d2" stroke-width="1.4"/><circle cx="103" cy="37" r="6" fill="#efe6d2" stroke-width="1.4"/>
+            <path d="M13.3 39.6 L20.7 34.4 M99.3 39.6 L106.7 34.4" stroke-width="1.6"/>
+            <rect x="33" y="16" width="54" height="42" rx="4" fill="#ddd2bb" stroke-width="1.8"/>
+            <rect x="36.5" y="19.5" width="47" height="35" rx="2" fill="#4a4036" stroke="none"/>
+          </g>
+          <g class="kOn" stroke="#2f2a24" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="59" y="21" width="23" height="32" rx="1.6" fill="#d6cbb3" stroke-width="1.2"/>
+            <text x="70.5" y="40.3" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8.5" fill="#2f2a24" stroke="none">ON</text>
+            <path d="M58 15.5 L62.5 20.5 L62.5 53.5 L58 58.5Z" fill="#c9bc9f" stroke-width="1.2"/>
+            <rect x="31" y="15.5" width="27" height="43" rx="2.2" fill="url(#kRock)" stroke-width="1.6"/>
+            <path d="M35 20 v34" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+            <path d="M25 13 l3.5 3.5 M24 21 l4 .5 M25 61 l3.5 -3.5 M24 53 l4 -.5" stroke-width="1.2" fill="none"/>
+          </g>
+          <g class="kOff" stroke="#2f2a24" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="38" y="21" width="23" height="32" rx="1.6" fill="#d6cbb3" stroke-width="1.2"/>
+            <text x="49.5" y="40.3" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="7.6" fill="#2f2a24" stroke="none">OFF</text>
+            <path d="M62 15.5 L57.5 20.5 L57.5 53.5 L62 58.5Z" fill="#c9bc9f" stroke-width="1.2"/>
+            <rect x="62" y="15.5" width="27" height="43" rx="2.2" fill="url(#kRock)" stroke-width="1.6"/>
+            <path d="M66 20 v34" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+            <path d="M95 13 l-3.5 3.5 M96 21 l-4 .5 M95 61 l-3.5 -3.5 M96 53 l-4 -.5" stroke-width="1.2" fill="none"/>
+          </g>
         </svg>
-        <span class="blade"><i class="knobb"></i></span><span class="pin"></span><span class="kspark"></span>
+        <span class="kspark"></span>
       </button>
       <div class="rv">
         <div class="h-caps">Dobrze być z Wami</div>
