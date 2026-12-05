@@ -188,12 +188,12 @@
 
   /* ===== Венок вокруг логотипа (рисуется кодом) ===== */
   /* венок поднят: верх уходит за край экрана, центр ~62px от верха открытки */
-  .wreath{position:relative;width:min(210px,61vw);margin:calc(40px - min(105px,30.5vw)) auto 0}
+  .wreath{position:relative;width:min(210px,61vw);margin:calc(58px - min(105px,30.5vw)) auto 0}
   .wreath .wr,.wreath .wlights{display:block;width:100%;height:auto;overflow:visible;transition:filter .6s}
   .wreath .wr{position:relative;z-index:1}
   .wreath .wlights{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
-  .wreath .wglow{position:absolute;left:50%;top:43%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
-    background:radial-gradient(closest-side,rgba(255,190,90,.42),rgba(255,170,70,.16) 55%,transparent)}
+  .wreath .wglow{position:absolute;left:50%;top:43%;width:116%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
+    background:radial-gradient(closest-side,rgba(255,190,90,.32),rgba(255,170,70,.12) 55%,transparent)}
   /* логотип внутри венка и ЗА ним: сверху иконка с рукопожатием в шапке, под ней «smartwork GROUP»; кольцо чуть перекрывает «s» и «k».
      Обе части — вырезки из того же logo.png */
   .wreath .logo{position:absolute;left:50%;top:43.1%;z-index:0;width:65.6%;margin:0;padding:0;transform:translate(-50%,-59%);
@@ -205,14 +205,14 @@
   @keyframes wtw{0%,100%{opacity:1}50%{opacity:.5}}
   .wreath .halo{opacity:0;transition:opacity .8s}
   /* ночью венок мягко светится (тёплый ореол дышит) */
-  body.dark .wreath .wr{filter:brightness(.55) saturate(.9) drop-shadow(0 0 5px rgba(255,190,100,.75)) drop-shadow(0 0 14px rgba(255,170,70,.45))}
+  body.dark .wreath .wr{filter:brightness(.55) saturate(.9) drop-shadow(0 0 3.75px rgba(255,190,100,.75)) drop-shadow(0 0 10.5px rgba(255,170,70,.45))}
   body.dark .wreath .wglow,body.dark .wreath .halo{opacity:1}
   body.dark .wreath .wglow{animation:wpulse 3.2s ease-in-out infinite}
   @keyframes wpulse{0%,100%{opacity:.7}50%{opacity:1}}
   body.dark .content .wreath .logo{filter:brightness(.95) drop-shadow(0 0 8px rgba(255,190,90,.45))}
 
   /* ===== Выключатель света: рисованная кремовая пластина с клавишей (как на примере), ON / OFF ===== */
-  .lsw{position:relative;display:block;width:62px;height:38px;margin:-14px auto 16px;z-index:6;border:0;padding:0;background:none;cursor:pointer;
+  .lsw{position:relative;display:block;width:62px;height:38px;margin:8px auto 16px;z-index:6;border:0;padding:0;background:none;cursor:pointer;
        opacity:0;transform:translateY(-16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1);-webkit-tap-highlight-color:transparent}
   .lsw.show{opacity:1;transform:none}
   .lsw .kbase{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 9px rgba(0,0,0,.4));transition:filter .6s}
@@ -1245,7 +1245,7 @@ const Chat = (() => {
     for (let i = 0; i < g.length; i++){
       if (skip){ tn.data = text; break; }
       tn.data += g[i]; if (i % 3 === 0) follow();
-      const c = g[i]; let ms = 15 + Math.random()*20;
+      const c = g[i]; let ms = 21 + Math.random()*27;
       if (/[,;]/.test(c)) ms += 105; else if (/[.!?…:।]/.test(c)) ms += 225; else if (c === ' ' && Math.random() < .08) ms += 120;
       await wait(ms, id);
     }
@@ -1296,6 +1296,6 @@ document.addEventListener('click', e => { if (msg.classList.contains('open') && 
 setLang('pl');
 </script>
 <script src="office.js?v=11"></script>
-<script src="gifts.js?v=10"></script>
+<script src="gifts.js?v=11"></script>
 </body>
 </html>

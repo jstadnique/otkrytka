@@ -413,11 +413,11 @@
   /* ---------- Днём (свет включён) Гринч раз в 5 с подтягивается из-за заднего сугроба — видны только голова и шея,
      высовывает руку, хватает подарок из заднего ряда и утаскивает его за сугроб. Через 12 с подарок снова на месте ---------- */
   (function grinchThief(){
-    const SV = 'http://www.w3.org/2000/svg', K = 3.1;
+    const SV = 'http://www.w3.org/2000/svg', S = 1.5, K = 3.1*S;   // S — во сколько раз Гринч крупнее исходного
     const crest = x => Math.min(...BACKD.map(d => domeY(d, x)));
     const backG = [...hbG.children].filter(n => n.classList && n.classList.contains('gift')).slice(0, BACK.length);
     // кого можно утащить: мешок, шляпная коробка, картина; side — с какой стороны выглядывать (0 — любой), off — насколько в стороне
-    const TG = [[3, 0, 15], [6, 0, 15], [7, -1, 22]].map(([i, side, off]) => backG[i] && Object.assign(backG[i], { tSide: side, tOff: off })).filter(Boolean);
+    const TG = [[3, 0, 15], [6, 0, 15], [7, -1, 22]].map(([i, side, off]) => backG[i] && Object.assign(backG[i], { tSide: side, tOff: off*S })).filter(Boolean);
     if (TG.length < 3) return;
     const mk = (tag, cls) => { const e = document.createElementNS(SV, tag); if (cls) e.setAttribute('class', cls); return e; };
     const layB = mk('g', 'gtB'), layF = mk('g', 'gtF');          // за задним сугробом / перед ним (под нижним валом)
@@ -446,7 +446,7 @@
       const bb = g.getBBox(), gx = bb.x + bb.width/2, top = bb.y, h = bb.height;
       const side = g.tSide || (Math.random() < .5 ? -1 : 1);      // 1 — Гринч справа от подарка (смотрит влево)
       const hx = gx + side*g.tOff, cy = crest(hx);
-      const ax = hx - side*11, ay = crest(ax), bx = hx + side*12, by = crest(bx), sx = hx - side*5, sy = crest(sx);
+      const ax = hx - side*11*S, ay = crest(ax), bx = hx + side*12*S, by = crest(bx), sx = hx - side*5*S, sy = crest(sx);
       const s1 = .72, lift = top + h*s1 - crest(gx) + 8;          // подарок уменьшается и поднимается, пока весь не выше гребня
       const clone = g.cloneNode(true); clone.removeAttribute('class'); clone.removeAttribute('style');
       let grabbed = false, behind = false;
@@ -456,17 +456,17 @@
       (function frame(now){
         const t = (now - t0)/1000;
         // голова: подтягивается (с перелётом), оглядывается, после кражи ныряет обратно
-        let off = t < .2 ? 48 : t < .85 ? 48*(1 - back(cl((t - .2)/.65))) : 0;
-        if (t > 2.15) off = 50*ease(cl((t - 2.15)/.5));
+        let off = t < .2 ? 48*S : t < .85 ? 48*S*(1 - back(cl((t - .2)/.65))) : 0;
+        if (t > 2.15) off = 50*S*ease(cl((t - 2.15)/.5));
         const tilt = t > .9 && t < 1.3 ? side*7*Math.sin((t - .9)/.4*Math.PI*2) : t >= 1.3 && t < 2.15 ? -side*6 : 0;
         head.setAttribute('transform', `translate(${n2(hx)} ${n2(cy + off + (t > .2 && t < .85 ? 0 : 0))}) rotate(${n2(tilt)}) scale(${n2(side*K)} ${K}) translate(1.9 13)`);
         // руки: цепляются за гребень, ближняя тянется к подарку
         const hop = t < 2.15 ? cl(t/.15) : 1 - cl((t - 2.15)/.15);
         const press = t > .2 && t < .85 ? 1.5*Math.sin(cl((t - .2)/.65)*Math.PI) : 0;    // упирается, когда подтягивается
-        hand(hB, bx, by - 1.2 + press, side, hop);
-        let px = ax, py = ay - 1.2 + press;
+        hand(hB, bx, by - 1.2*S + press*S, side, hop);
+        let px = ax, py = ay - 1.2*S + press*S;
         if (t >= 1.3){
-          const u = ease(cl((t - 1.3)/.4)); px = ax + (gx - ax)*u; py = (ay - 1.2) + (top + 2 - (ay - 1.2))*u;
+          const u = ease(cl((t - 1.3)/.4)); px = ax + (gx - ax)*u; py = (ay - 1.2*S) + (top + 2 - (ay - 1.2*S))*u;
           if (t >= 1.7 && !grabbed){ grabbed = true; g.style.opacity = '0'; g.style.pointerEvents = 'none'; carryF.appendChild(clone); }
           if (t >= 1.85){
             const v = cl((t - 1.85)/.3), e = v*v, sc = 1 - (1 - s1)*e;
@@ -475,13 +475,13 @@
             else {
               if (!behind){ behind = true; carryB.appendChild(clone); }
               const w = ease(cl((t - 2.15)/.5));
-              clone.setAttribute('transform', `translate(0 ${n2(-lift + 60*w)}) translate(${n2(gx)} ${n2(top)}) scale(${n2(s1)}) translate(${n2(-gx)} ${n2(-top)})`);
+              clone.setAttribute('transform', `translate(0 ${n2(-lift + 60*S*w)}) translate(${n2(gx)} ${n2(top)}) scale(${n2(s1)}) translate(${n2(-gx)} ${n2(-top)})`);
             }
           }
         }
         hand(hF, px, py, side, hop);
         if (t < 2.15 && Math.hypot(px - ax, py - ay) > 2){
-          const d = `M${n2(sx)} ${n2(sy + 2)} C${n2(sx)} ${n2(sy - 10)} ${n2(px)} ${n2(Math.min(py, sy) - 10)} ${n2(px)} ${n2(py)}`;
+          const d = `M${n2(sx)} ${n2(sy + 2*S)} C${n2(sx)} ${n2(sy - 10*S)} ${n2(px)} ${n2(Math.min(py, sy) - 10*S)} ${n2(px)} ${n2(py)}`;
           arm.setAttribute('d', d); armO.setAttribute('d', d);
         } else { arm.setAttribute('d', ''); armO.setAttribute('d', ''); }
         if (t < 2.75) return requestAnimationFrame(frame);
