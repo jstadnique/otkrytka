@@ -442,7 +442,7 @@
   /* ---------- венок на воротах ---------- */
   add(`<circle cx="82.5" cy="136" r="7" fill="none" stroke="#1f7a3a" stroke-width="4"/><circle cx="82.5" cy="136" r="7" fill="none" stroke="#3aa35d" stroke-width="1.5" stroke-dasharray="2 3"/>`);
   add(`<circle cx="78.5" cy="131" r="1.2" fill="#ff7a1a"/><circle cx="87.5" cy="134" r="1.2" fill="#ff7a1a"/><circle cx="80.5" cy="142" r="1.2" fill="#ff7a1a"/>`);
-  add(`<path d="M82.5 143 l-4 -3 v6z M82.5 143 l4 -3 v6z" fill="#ff7a1a"/><circle cx="82.5" cy="143" r="1.6" fill="#e05a00"/>`);
+  add(`<path fill-rule="evenodd" d="M82.5 143 l-4 -3 v6z M80.5 143 L79.4 141.6 V144.4Z M82.5 143 l4 -3 v6z M84.5 143 L85.6 141.6 V144.4Z" fill="#ff7a1a"/><circle cx="82.5" cy="143" r="1.6" fill="#e05a00"/>`);
 
   /* ---------- сугроб перед зданием ---------- */
   const DRIFT = 'M0 166 C30 158 60 162 90 165 C130 169 160 159 200 162 C240 165 270 158 300 163 L300 180 L0 180Z';
