@@ -164,11 +164,10 @@
   @keyframes fadeUp{0%{opacity:0;transform:translateY(30px) scale(.97);filter:blur(5px)}60%{opacity:1;transform:translateY(-4px) scale(1.003);filter:blur(0)}100%{opacity:1;transform:none}}
   .content .logo{filter:none}
 
-  /* ===== Пролёт Санты во всю ширину после двери: хвост баннера «стирает» свет и открывает сцену ===== */
-  #flyby{position:fixed;inset:0;z-index:32;pointer-events:none;overflow:hidden;display:none}
-  body.flying #flyby{display:block}
-  #flyby .fb{position:absolute;left:0;top:0;width:min(104vw,1100px);max-width:none;will-change:transform;
-    filter:drop-shadow(0 16px 26px rgba(90,45,0,.28))}
+  /* ===== Огромный Санта пролетает внутри проёма двери (за открытой створкой) ===== */
+  #flyby{position:absolute;inset:0;pointer-events:none;display:none}
+  #intro.opening #flyby{display:block}
+  #flyby .fb{position:absolute;left:0;top:0;width:2000px;max-width:none;will-change:transform;filter:none}
   #flyby .fb svg{display:block;width:100%;height:auto;overflow:visible}
   #flyby .throw{animation:fbwave .42s ease-in-out infinite alternate}
   @keyframes fbwave{from{transform:rotate(-80deg)}to{transform:rotate(-25deg)}}
@@ -242,7 +241,7 @@
   #intro .wall{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   #intro .doorway{position:absolute;left:15.556%;top:7.5%;width:68.889%;height:86.25%;overflow:hidden;
      border-radius:50% 50% 0 0/22.464% 22.464% 0 0;perspective:900px;
-     background:radial-gradient(ellipse at 50% 58%,#fff 0%,#fffaf0 45%,#ffe6bb 100%)}
+     background:radial-gradient(ellipse at 50% 40%,var(--green-1) 0%,var(--green-2) 75%)}
   #intro .leaf{position:absolute;inset:0;transform-origin:0 50%;will-change:transform}
   #intro .leaf svg{display:block;width:100%;height:100%}
   #intro:not(.opening) .leaf{animation:knock 5s ease-in-out 1.8s infinite}
@@ -257,7 +256,6 @@
      color:#ffe9c4;text-shadow:0 1px 6px rgba(0,0,0,.55);animation:pulse 2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
   #intro.opening .iring,#intro.opening .ihand,#intro.opening .tap{opacity:0;transition:opacity .25s;animation:none}
-  #intro .wfill{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#fff 0%,#fffaf0 55%,#ffeccc 100%)}
 
   #sound{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;
     border:1px solid rgba(255,255,255,.5);background:rgba(11,74,43,.75);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(6px);display:none}
@@ -365,16 +363,13 @@
 <div id="intro">
   <div class="stage">
     <svg class="wall" viewBox="0 0 360 640" aria-hidden="true"></svg>
-    <div class="doorway"><div class="leaf"><svg viewBox="0 0 248 552" aria-hidden="true"></svg></div></div>
+    <div class="doorway"><div id="flyby" aria-hidden="true"><div class="office fb" id="fbHost"></div></div><div class="leaf"><svg viewBox="0 0 248 552" aria-hidden="true"></svg></div></div>
     <div class="spill"></div>
     <div class="iring"></div>
     <svg class="ihand" viewBox="0 0 40 48" aria-hidden="true"><path d="M15 3.5a3.6 3.6 0 0 1 7.2 0V20l1.4-.4a3.5 3.5 0 0 1 4.1 1.6l.3.5 1-.2a3.5 3.5 0 0 1 4 2l.3.6.6-.1a3.4 3.4 0 0 1 3.8 3.4V36c0 6.6-5.2 11-11.6 11h-3.4c-4.4 0-7.4-2.4-9.4-6.4L6.4 29.8a3.3 3.3 0 0 1 5.6-3.4l3 4.2z" fill="#fff" stroke="#2a2a2a" stroke-width="1.8" stroke-linejoin="round"/></svg>
   </div>
   <div class="tap">🔔 Dotknij drzwi, aby je otworzyć</div>
-  <div class="wfill"></div>
 </div>
-
-<div id="flyby" aria-hidden="true"><div class="office fb" id="fbHost"></div></div>
 
 <div class="card" id="card">
   <section class="top" id="top">
@@ -704,31 +699,28 @@ function openCard(){
   if (!window.gsap){ intro.classList.add('hide'); document.body.classList.add('opened'); showCard(200); return; }
   window.scrollTo(0, 0);
   const stage = intro.querySelector('.stage'), leaf = intro.querySelector('.leaf'), knob = intro.querySelector('.knob'),
-        spill = intro.querySelector('.spill'), wfill = intro.querySelector('.wfill'),
-        fly = document.getElementById('flyby'), fb = fly.querySelector('.fb'), fbSvg = fb.querySelector('svg');
-  const vw = innerWidth, vh = innerHeight;
-  fly.style.display = 'block'; const fw = fb.offsetWidth, fh = fb.offsetHeight; fly.style.display = '';
-  const wipe = () => {           // всё, что правее хвоста баннера, уже «стёрто» — там видна открытка
-    const r = Math.max(0, Math.min(vw, vw - (gsap.getProperty(fb, 'x') + fw)));
-    wfill.style.clipPath = wfill.style.webkitClipPath = `inset(0 ${r.toFixed(1)}px 0 0)`;
-  };
+        door = intro.querySelector('.doorway'), fb = document.getElementById('fbHost'), fbSvg = fb.querySelector('svg');
+  const vh = innerHeight, dw = door.offsetWidth, dh = door.offsetHeight;
+  // масштаб: баннер (21 ед. из 56 по высоте рисунка 250×56) ≈ 40% высоты проёма
+  const u = dh * .40 / 21, fw = 250 * u, fh = 56 * u;
+  fb.style.width = fw + 'px';
+  const by = dh * .64 - 36.5 * u;          // центр баннера (y = −1.5 в рисунке) — чуть ниже середины проёма
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
   tl.to(knob, { rotation: -70, transformOrigin: '50% 50%', duration: .28, ease: 'power1.out' }, 0)
-    .to(leaf, { rotationY: 84, duration: 1.3 }, .15)
-    .to(spill, { opacity: 1, duration: 1.1, ease: 'power1.out' }, .35)
-    .addLabel('dolly', 1.05)
+    .to(leaf, { rotationY: 58, duration: 1.05, ease: 'power2.out' }, .15)        // дверь приоткрылась — внутри зелёная открытка
+    .addLabel('fly', .7)
+    .call(() => santaSound(), null, 'fly')
+    .fromTo(fb, { x: dw, y: by + fh*.04, rotation: -2 },
+                { x: -fw, y: by - fh*.03, rotation: 1.5, duration: 2.7, ease: 'none' }, 'fly')
+    .fromTo(fbSvg, { y: -fh*.035 }, { y: fh*.035, duration: .45, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 'fly')
+    .addLabel('dolly', 'fly+=2.25')                                               // хвост баннера ещё в проёме — камера входит в дверь
+    .to(leaf, { rotationY: 86, duration: .9 }, 'dolly')
     .to(stage, { scale: 9, transformOrigin: '50% 52%', duration: 1.1, ease: 'power3.in' }, 'dolly')
-    .to(wfill, { opacity: 1, duration: .35, ease: 'power1.in' }, 'dolly+=0.8')
-    .call(() => { stage.style.visibility = 'hidden'; intro.style.background = 'transparent';
-                  document.body.classList.add('opened'); gsap.set(card.children, { y: vh*.42 }); }, null, 'dolly+=1.15')
-    .addLabel('fly', 'dolly+=1.05')
-    .call(() => { document.body.classList.add('flying'); santaSound(); }, null, 'fly')
-    .fromTo(fb, { x: vw + 10, y: vh*.40 - fh/2, rotation: -3 },
-                { x: -fw - 30, y: vh*.34 - fh/2, rotation: 2, duration: 2.4, ease: 'none', onUpdate: wipe }, 'fly')
-    .fromTo(fbSvg, { y: -fh*.05 }, { y: fh*.05, duration: .4, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 'fly')
-    .to(card.children, { y: 0, duration: 2, ease: 'power3.out', clearProps: 'transform' }, 'fly+=1.15')
-    .call(() => showCard(0), null, 'fly+=1.3')
-    .call(() => { intro.classList.add('hide'); document.body.classList.remove('flying'); }, null, 'fly+=2.45');
+    .call(() => document.body.classList.add('opened'), null, 'dolly+=1.0')
+    .to(intro, { opacity: 0, duration: .55, ease: 'power1.out' }, 'dolly+=1.05')   // зелёный проём → зелёная открытка
+    .fromTo(card.children, { y: vh*.42 }, { y: 0, duration: 2, ease: 'power3.out', clearProps: 'transform', immediateRender: false }, 'dolly+=1.0')
+    .call(() => showCard(0), null, 'dolly+=1.2')
+    .call(() => { intro.classList.add('hide'); }, null, 'dolly+=1.65');
 }
 
 /* звук пролёта Санты: свист ветра справа налево, бубенцы оленей и волшебный звон-арпеджио */
