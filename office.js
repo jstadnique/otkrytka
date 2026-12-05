@@ -21,10 +21,7 @@
     <filter id="oInkN" x="-30%" y="-20%" width="160%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius=".55" result="d"/><feFlood flood-color="#0a1206"/><feComposite in2="d" operator="in" result="o"/><feMerge result="m"><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge><feColorMatrix in="m" type="matrix" values=".48 0 0 0 .01  0 .54 0 0 .02  0 0 .68 0 .06  0 0 0 1 0"/></filter>
     <radialGradient id="grFur" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#b4df60"/><stop offset=".55" stop-color="#78ac36"/><stop offset="1" stop-color="#40701a"/></radialGradient>
     <radialGradient id="grHead" cx=".34" cy=".42" r=".75"><stop offset="0" stop-color="#c2e872"/><stop offset=".55" stop-color="#86ba42"/><stop offset="1" stop-color="#4b7b1d"/></radialGradient>
-    <linearGradient id="grHat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2534a"/><stop offset="1" stop-color="#a3161d"/></linearGradient>
-    <linearGradient id="grBrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dee8"/></linearGradient>
-    <radialGradient id="grHatG"><stop offset="0" stop-color="#ff6b5e" stop-opacity=".42"/><stop offset=".55" stop-color="#ff4a3d" stop-opacity=".14"/><stop offset="1" stop-color="#ff4a3d" stop-opacity="0"/></radialGradient>
-    <radialGradient id="grPomG"><stop offset="0" stop-color="#fffaf0" stop-opacity=".7"/><stop offset=".4" stop-color="#fff2d8" stop-opacity=".25"/><stop offset="1" stop-color="#fff2d8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="grShoeG"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".5" stop-color="#ff8a3d" stop-opacity=".22"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
     <filter id="oSpk" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="oNightS" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".45 0 0 0 .02  0 .48 0 0 .03  0 0 .58 0 .08  0 0 0 1 0"/></filter>
     <radialGradient id="oSpill"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".25"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
@@ -546,7 +543,7 @@
     .scene.on .office .pop${i}{animation:pop${i} ${CYCLE}s linear infinite}`);
   }
 
-  /* ---------- Гринч — наш собственный зелёный проказник в колпаке Санты (появляется только в темноте) ----------
+  /* ---------- Гринч — наш собственный зелёный проказник в остроносых башмаках (появляется только в темноте) ----------
      Нарисован лицом влево, ступни в (0,0): шерсть по контуру, объём градиентами, длинные пальцы, хитрая ухмылка.
      Позу (ноги, руки, наклон, присед) задаёт runGrinch() */
   // пушистый контур: вдоль гладкой формы fn(a) торчат клочки шерсти длиной amp(a), чуть «зачёсанные» по ходу контура
@@ -573,11 +570,22 @@
     return (ol ? `<path d="${d}" stroke="${ol}" stroke-width=".85" stroke-linecap="round" fill="none"/><ellipse cx="${f2(x)}" cy="${f2(y + .3)}" rx="1.05" ry=".9" fill="${ol}"/>` : '') +
       `<ellipse cx="${f2(x)}" cy="${f2(y + .3)}" rx=".75" ry=".6" fill="${c}"/><path d="${d}" stroke="${c}" stroke-width=".42" stroke-linecap="round" fill="none"/>`; };
   const ARM_F = 'M-.6 -14.8 C-1.1 -12.6 -1.4 -10.4 -1.9 -8.3';
+  // остроносые башмаки с загнутым носком и бубенчиком; dx — сдвиг для дальней ноги
+  const X = (v, dx) => f2(v + dx);
+  const SHOE = (dx, c, dk) => `<path d="M${X(-.4,dx)} -2.5 C${X(-2.6,dx)} -2.8 ${X(-5.4,dx)} -2.2 ${X(-6.6,dx)} -1 C${X(-5.6,dx)} .3 ${X(-2.2,dx)} .35 ${X(-.3,dx)} -.1Z" fill="${c}"/>` +
+    `<path d="M${X(-6.5,dx)} -1.05 C${X(-7.7,dx)} -1.3 ${X(-8.1,dx)} -2.4 ${X(-7.4,dx)} -3.1" stroke="${c}" stroke-width=".75" stroke-linecap="round" fill="none"/>` +
+    `<circle cx="${X(-7.35,dx)}" cy="-3.25" r=".5" fill="#ffd45a"/>` +
+    `<path d="M${X(-2.8,dx)} -2.55 Q${X(-1.5,dx)} -2.9 ${X(-.3,dx)} -2.4" stroke="${dk}" stroke-width=".6" stroke-linecap="round" fill="none"/>` +
+    `<path d="M${X(-5.6,dx)} -1.5 Q${X(-4,dx)} -2.1 ${X(-2.6,dx)} -1.9" stroke="#fff" stroke-width=".3" opacity=".35" fill="none"/>`;
+  // ночью башмаки подсвечиваются: тёплый ореол, светящаяся подошва и бубенчик
+  const SHOE_GLOW = dx => `<ellipse cx="${X(-3.6,dx)}" cy="-1.1" rx="5.4" ry="2.7" fill="url(#grShoeG)"/>` +
+    `<path d="M${X(-6.5,dx)} -1 C${X(-5.6,dx)} .3 ${X(-2.2,dx)} .35 ${X(-.3,dx)} -.1" stroke="#fff3c4" stroke-width=".45" stroke-linecap="round" fill="none" opacity=".9"/>` +
+    `<circle cx="${X(-7.35,dx)}" cy="-3.25" r="1.5" fill="url(#grShoeG)"/>`;
   const GRINCH = `<g class="grFlip"><g class="grBody">
     <g class="grInk" filter="url(#oInk)">
-      <g class="grLegB"><path d="M.9 -8.6 L1.3 -1.2" stroke="#3d6816" stroke-width="1.5" stroke-linecap="round"/><path d="M2 -1.5 C.4 -2.1 -2.3 -1.8 -3.2 -.7 C-2 .1 .6 .1 2.1 -.4Z" fill="#3d6816"/><path d="M-3 -.8 q-.9 -.4 -.7 -1.4" stroke="#3d6816" stroke-width=".5" stroke-linecap="round" fill="none"/></g>
+      <g class="grLegB"><path d="M.9 -8.6 L1.3 -1.8" stroke="#3d6816" stroke-width="1.5" stroke-linecap="round"/>${SHOE(3, '#8e1b22', '#5c0f14')}</g>
       <g class="grArmB"><path d="M1 -14.6 C1.5 -12.4 1.4 -10.3 1 -8.3" stroke="#44711a" stroke-width="1.3" stroke-linecap="round" fill="none"/>${grHand(1, -8.3, '#44711a')}</g>
-      <g class="grLegF"><path d="M-1.4 -8.6 L-1.7 -1.2" stroke="#5a8a26" stroke-width="1.6" stroke-linecap="round"/><path d="M-.9 -1.5 C-2.6 -2.2 -5.4 -1.8 -6.5 -.7 C-5.2 .1 -2.3 .2 -.7 -.3Z" fill="#5a8a26"/><path d="M-6.3 -.8 q-1 -.4 -.8 -1.5" stroke="#5a8a26" stroke-width=".55" stroke-linecap="round" fill="none"/><path d="M-2.9 -2.1 l.4 -1 .4 .8 .5 -1 .4 .9 .5 -.8 .2 1.1Z" fill="#5a8a26"/></g>
+      <g class="grLegF"><path d="M-1.4 -8.6 L-1.7 -1.8" stroke="#5a8a26" stroke-width="1.6" stroke-linecap="round"/>${SHOE(0, '#c3242e', '#7a1015')}<path d="M-2.9 -2.5 l.4 -1 .4 .8 .5 -1 .4 .9 .5 -.8 .2 1.1Z" fill="#5a8a26"/></g>
       <path d="${furry(grBodyF, 30, () => .7, -.5, -12)}" fill="url(#grFur)"/>
       <ellipse cx="-1.9" cy="-10.6" rx="2.2" ry="2.5" fill="#d6ef98" opacity=".33"/>
       <path d="M1.8 -22.4 Q4.8 -23.7 6 -22.2 Q4.3 -21.6 2.4 -20.9Z" fill="#5f9128"/><path d="M2.6 -22.1 Q4.4 -22.8 5.2 -22.2 Q4.1 -21.9 2.9 -21.5Z" fill="#a5cf62"/>
@@ -594,14 +602,9 @@
       <path d="M-5.8 -18.75 Q-3.5 -17.85 -.4 -18.4 L-.5 -17.9 Q-3.4 -17.3 -5.6 -18.3Z" fill="#f2eed2"/>
       <path d="M-4.7 -18.4 v.5 M-3.5 -18.15 v.55 M-2.3 -18.1 v.5 M-1.2 -18.2 v.45" stroke="#2b130b" stroke-width=".14"/>
       <path d="M.7 -19.5 q.6 -.3 .7 -1" stroke="#2c4a0f" stroke-width=".35" stroke-linecap="round" fill="none"/>
-      <path d="M-6.5 -24.2 C-6.4 -28.6 -3.8 -31.8 -.6 -31.9 C2.4 -32 4.9 -31.4 6.3 -29.9 C5.1 -29.9 4 -29.4 3.3 -28.4 C2.8 -27.2 2.9 -25.6 3.2 -24.3Z" fill="url(#grHat)"/>
-      <path d="M-5.4 -25.6 C-5 -28.6 -3.2 -30.6 -1 -30.9" stroke="#ff9488" stroke-width=".5" stroke-linecap="round" fill="none" opacity=".6"/>
-      <path d="M3.3 -28.4 C2.8 -27.2 2.9 -25.6 3.2 -24.3" stroke="#6e0d12" stroke-width=".55" fill="none" opacity=".55"/>
-      <path d="${furry(oval(-1.65, -24.5, 5.3, 1.2), 26, () => .32, -1.65, -24.5)}" fill="url(#grBrim)"/>
-      <path d="${furry(oval(6.9, -29.6, 1.35, 1.35), 12, () => .4, 6.9, -29.6)}" fill="url(#grBrim)"/>
       <g class="grArmF"><path d="${ARM_F}" stroke="#1d3009" stroke-width="2" stroke-linecap="round" fill="none"/><path d="${ARM_F}" stroke="#69a02d" stroke-width="1.35" stroke-linecap="round" fill="none"/>${grHand(-1.9, -8.3, '#69a02d', '#1d3009')}</g>
     </g>
-    <g class="grHatGlow"><ellipse cx="0" cy="-28.4" rx="9.5" ry="6.6" fill="url(#grHatG)"/><circle cx="6.9" cy="-29.6" r="3.4" fill="url(#grPomG)"/></g>
+    <g class="grShoeGlow"><g class="gsB">${SHOE_GLOW(3)}</g><g class="gsF">${SHOE_GLOW(0)}</g></g>
   </g></g>`;
 
   /* дымоход поверх подарков — они исчезают внутри */
@@ -751,7 +754,7 @@
                  [151,44,84,17,'oSpillW',.5],[151,1,46,20,'oSpill',.6],[196,166,92,9,'oSpill',.6]]
     .map(([cx,cy,rx,ry,g,o]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g})" opacity="${o}"/>`).join('');
   add(`<g class="night">${spill}${night.join('')}</g>`);
-  add(`<g class="grLayer"><clipPath id="cpRoof"><rect x="-60" y="-140" width="420" height="162.5"/></clipPath><g class="grinch" clip-path="url(#cpRoof)" visibility="hidden"><g class="grPos">${GRINCH}<text class="grBang" x="0" y="-52" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="13" fill="#ffe27a" stroke="#3b2a00" stroke-width=".7" paint-order="stroke" opacity="0">!</text></g></g><g class="chimC">${CHIM}</g></g>`);
+  add(`<g class="grLayer"><clipPath id="cpRoof"><rect x="-60" y="-140" width="420" height="162.5"/></clipPath><g class="grinch" clip-path="url(#cpRoof)" visibility="hidden"><g class="grPos">${GRINCH}<text class="grBang" x="0" y="-45" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="13" fill="#ffe27a" stroke="#3b2a00" stroke-width=".7" paint-order="stroke" opacity="0">!</text></g></g><g class="chimC">${CHIM}</g></g>`);
   add(`<g class="flags">${FLAGS}</g>`);
 
   add(`<g class="sleigh-fly">${sleighInner('s')}</g>`);
@@ -792,9 +795,9 @@
   .office .grLayer.inChim .chimC{visibility:visible}
   body.dark .office .grLayer .chimC{filter:url(#oNight)}
   body.dark .office .grInk{filter:url(#oInkN)}
-  .office .grHatGlow{display:none}
-  body.dark .office .grHatGlow{display:inline;animation:hatGlow 2.8s ease-in-out infinite}
-  @keyframes hatGlow{0%,100%{opacity:.5}50%{opacity:.85}}`);
+  .office .grShoeGlow{display:none}
+  body.dark .office .grShoeGlow{display:inline;animation:shoeGlow 1.8s ease-in-out infinite}
+  @keyframes shoeGlow{0%,100%{opacity:.65}50%{opacity:1}}`);
 
   const style = document.createElement('style');
   style.textContent = css.join('\n');
@@ -885,14 +888,14 @@
     }, 120);
   }
   /* ---------- Гринч: только в темноте. Вылезает из трубы, крадётся на цыпочках и по очереди роняет цифры 7-2-0-2.
-     Санта на подлёте — прячется за парапет (видна только светящаяся макушка колпака); Санта искрами поднимает
+     Санта на подлёте — прячется за парапет; Санта искрами поднимает
      упавшие цифры, Гринч вылезает, грозит кулаком и начинает заново. Включили свет — «!», бежит к трубе и ныряет в неё.
      Упавшие цифры лежат, пока над ними не пролетит Санта (и днём тоже). ---------- */
   function runGrinch(){
     const lay = svgEl.querySelector('.grLayer'), gr = lay && lay.querySelector('.grinch'), fly = svgEl.querySelector('.sleigh-fly'), fxL = svgEl.querySelector('.dfx');
     if (!gr || !fly || !fxL) return;
     const q = c => gr.querySelector(c), gPos = q('.grPos'), gFlip = q('.grFlip'), gBody = q('.grBody'), bang = q('.grBang'),
-          gLB = q('.grLegB'), gLF = q('.grLegF'), gAB = q('.grArmB'), gAF = q('.grArmF');
+          gLB = q('.grLegB'), gLF = q('.grLegF'), gAB = q('.grArmB'), gAF = q('.grArmF'), gsB = q('.gsB'), gsF = q('.gsF');
     const ROOF = 21, GS = 1.5, TOP = CTOP + .5, HIDE = ROOF + 45, SV = 'http://www.w3.org/2000/svg';
     const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
     const back = u => 1 + 2.70158*Math.pow(u - 1, 3) + 1.70158*Math.pow(u - 1, 2);
@@ -1051,7 +1054,8 @@
       tr(gPos, `translate(${f2(P.x)} ${f2(P.y)})`);
       tr(gFlip, `scale(${P.face*GS} ${GS})`);
       tr(gBody, `translate(0 ${f2(P.bob)}) rotate(${f2(-P.lean)}) scale(1 ${P.sq.toFixed(3)})`);
-      tr(gLB, `rotate(${P.lb.toFixed(1)} .9 -8.2)`); tr(gLF, `rotate(${P.lf.toFixed(1)} -1.4 -8.2)`);
+      const lb = `rotate(${P.lb.toFixed(1)} .9 -8.2)`, lf = `rotate(${P.lf.toFixed(1)} -1.4 -8.2)`;
+      tr(gLB, lb); tr(gsB, lb); tr(gLF, lf); tr(gsF, lf);           // ореол башмаков идёт вместе с ногами
       tr(gAB, `rotate(${P.ab.toFixed(1)} 1 -14.6)`); tr(gAF, `rotate(${P.af.toFixed(1)} -.6 -14.8)`);
       if (!!P.inC !== inC){ inC = !!P.inC; lay.classList.toggle('inChim', inC); }
       if (!!P.bang !== bangOn){ bangOn = !!P.bang; bang.setAttribute('opacity', bangOn ? 1 : 0); }
