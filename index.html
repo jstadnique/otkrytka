@@ -175,6 +175,11 @@
     66%{transform:translate(calc(var(--tx) + 13vw - var(--fw)*.46),calc(var(--ty) - 11vh - var(--fw)*.092)) scale(.42) rotate(13deg);opacity:1}
     88%{opacity:1}
     100%{transform:translate(calc(var(--tx) - var(--fw)*.46),calc(var(--ty) - var(--fw)*.092)) scale(.03) rotate(20deg);opacity:0}}
+  /* Lottie-сценка над «Wesołych Świąt!» */
+  .lscene{display:flex;justify-content:center;align-items:flex-end;gap:4px;height:150px;margin:0 auto 6px;max-width:420px}
+  .lscene > div{flex:1 1 0;height:100%;min-width:0}
+  .lscene svg{display:block}
+  body.dark .lscene{filter:brightness(.8) drop-shadow(0 0 14px rgba(255,190,90,.35))}
   #flyby .throw{animation:fbwave .42s ease-in-out infinite alternate}
   @keyframes fbwave{from{transform:rotate(-80deg)}to{transform:rotate(-25deg)}}
 
@@ -478,6 +483,7 @@
   </section>
 
   <section class="bottom">
+    <div class="lscene rv" aria-hidden="true"><div class="lgift" id="lGift"></div><div class="lchim" id="lChim"></div></div>
     <div class="xmas rv">Wesołych Świąt!</div>
     <div class="sign rv">Życzy zespół Smart Work Group</div>
     <div class="bstars rv"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
@@ -1040,5 +1046,28 @@ setLang('pl');
 </script>
 <script src="office.js?v=5"></script>
 <script src="gifts.js"></script>
+<script src="lottie_light.min.js" defer></script>
+<script defer>
+/* Готовые Lottie-анимации (LottieFiles, Lottie Simple License). Каждая обрезается по своему содержимому */
+window.addEventListener('DOMContentLoaded', () => {
+  if (!window.lottie) return;
+  // рамки по содержимому (измерены заранее: в скрытом блоке getBBox не работает)
+  const VB = { 'santa_chimney.json': '280 120 520 780', 'santa_gift.json': '500 -160 1160 1250' };
+  function lot(el, path, loop, cb){
+    const a = lottie.loadAnimation({ container: el, renderer: 'svg', loop, autoplay: false, path,
+      rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+    a.addEventListener('DOMLoaded', () => { const svg = el.querySelector('svg'); if (svg && VB[path]) svg.setAttribute('viewBox', VB[path]); cb && cb(a); });
+    return a;
+  }
+  /* сценка внизу: играет, только когда видна */
+  const watch = (el, a, onShow) => new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? onShow(a) : a.pause()), { threshold: .3 }).observe(el);
+  const chim = document.getElementById('lChim'), gift = document.getElementById('lGift');
+  if (chim) lot(chim, 'santa_chimney.json', true, a => watch(chim, a, a => a.play()));
+  if (gift) lot(gift, 'santa_gift.json', false, a => {
+    let t; a.addEventListener('complete', () => { clearTimeout(t); t = setTimeout(() => a.goToAndPlay(0, true), 2600); });
+    watch(gift, a, a => { if (a.isPaused) a.play(); });
+  });
+});
+</script>
 </body>
 </html>
