@@ -38,7 +38,7 @@
   @media (min-width:520px){ .card{margin:28px auto;min-height:0;border-radius:22px} }
 
   /* ---- Зелёная часть ---- */
-  .top{position:relative;padding:118px 30px 0;text-align:center;
+  .top{position:relative;padding:22px 30px 0;text-align:center;
        background:radial-gradient(ellipse at 50% 30%, var(--green-1) 0%, var(--green-2) 75%)}
   .pine{position:absolute;top:-6px;width:170px;height:130px;z-index:2;pointer-events:none}
   .pine.l{left:-8px}
@@ -158,41 +158,65 @@
   .bstars svg{width:26px;height:26px;fill:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.6));animation:twinkle 2.4s ease-in-out infinite}
 
   /* появление */
-  .rv{opacity:0;transform:translateY(22px) scale(.97)}
-  .rv.on{animation:fadeUp 1s cubic-bezier(.2,.75,.25,1) forwards}
+  .rv{opacity:0;transform:translateY(-26px) scale(.96)}
+  .rv.on{animation:fadeUp 1.05s cubic-bezier(.2,.8,.25,1) forwards}
   /* в конце фильтр не задаётся — остаётся «обычный» (нужно, чтобы ночью логотип можно было притушить) */
-  @keyframes fadeUp{0%{opacity:0;transform:translateY(22px) scale(.97);filter:blur(4px)}100%{opacity:1;transform:none}}
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(-26px) scale(.96);filter:blur(5px)}60%{opacity:1;transform:translateY(5px) scale(1.005);filter:blur(0)}100%{opacity:1;transform:none}}
   .content .logo{filter:none}
 
   /* ===== Крупный пролёт Санты сразу после открытия подарка ===== */
   #flyby{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;display:none}
   body.flying #flyby{display:block}
-  #flyby .fb{position:absolute;left:0;top:0;--fw:min(150vw,1000px);width:var(--fw);max-width:none;transform-origin:0 0;
-    filter:drop-shadow(0 14px 24px rgba(0,0,0,.35));animation:flyby 1.8s cubic-bezier(.3,.1,.7,.9) .2s both}
-  @keyframes flyby{0%{transform:translate(100vw,62vh) scale(1.4) rotate(2deg)}
-    50%{transform:translate(calc(50vw - var(--fw) * .5),36vh) scale(1.02) rotate(6deg)}
-    100%{transform:translate(calc(var(--fw) * -1.08),2vh) scale(.6) rotate(12deg)}}
+  #flyby .fb{position:absolute;left:0;top:0;--fw:min(130vw,900px);width:var(--fw);max-width:none;transform-origin:46% 41%;
+    filter:drop-shadow(0 14px 24px rgba(0,0,0,.35));animation:flyin 2.15s cubic-bezier(.42,.05,.58,.95) both}
+  @keyframes flyin{
+    0%{transform:translate(calc(112vw - var(--fw)*.46),calc(9vh - var(--fw)*.092)) scale(.95) rotate(-6deg)}
+    35%{transform:translate(calc(60vw - var(--fw)*.46),calc(19vh - var(--fw)*.092)) scale(.8) rotate(5deg)}
+    66%{transform:translate(calc(var(--tx) + 13vw - var(--fw)*.46),calc(var(--ty) - 11vh - var(--fw)*.092)) scale(.42) rotate(13deg);opacity:1}
+    88%{opacity:1}
+    100%{transform:translate(calc(var(--tx) - var(--fw)*.46),calc(var(--ty) - var(--fw)*.092)) scale(.03) rotate(20deg);opacity:0}}
   #flyby .throw{animation:fbwave .42s ease-in-out infinite alternate}
   @keyframes fbwave{from{transform:rotate(-80deg)}to{transform:rotate(-25deg)}}
 
-  /* ===== Выключатель света ===== */
-  .lsw{position:absolute;top:30px;left:50%;width:44px;height:62px;margin-left:-22px;z-index:6;border:0;padding:0;background:none;cursor:pointer;
+  /* ===== Венок вокруг логотипа (рисуется кодом) ===== */
+  .wreath{position:relative;width:min(262px,76vw);margin:0 auto}
+  .wreath .wr,.wreath .wlights{display:block;width:100%;height:auto;overflow:visible;transition:filter .6s}
+  .wreath .wlights{position:absolute;left:0;top:0;pointer-events:none}
+  .wreath .wglow{position:absolute;left:50%;top:43%;width:130%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .8s;
+    background:radial-gradient(closest-side,rgba(255,190,90,.42),rgba(255,170,70,.16) 55%,transparent)}
+  .wreath .logo{position:absolute;left:50%;top:43.1%;width:80%;margin:0;transform:translate(-50%,-50%);padding:9px 11px;border-radius:14px;
+    background:linear-gradient(180deg,#126b3d,#0c512e);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(246,201,76,.6);transition:filter .6s,box-shadow .6s}
+  .wreath .wb{animation:wtw 2.4s ease-in-out infinite}
+  @keyframes wtw{0%,100%{opacity:1}50%{opacity:.5}}
+  .wreath .halo{opacity:0;transition:opacity .8s}
+  body.dark .wreath .wr{filter:brightness(.5) saturate(.85) drop-shadow(0 0 6px rgba(255,180,90,.45))}
+  body.dark .wreath .wglow,body.dark .wreath .halo{opacity:1}
+  body.dark .content .wreath .logo{filter:brightness(.95);box-shadow:0 0 24px rgba(255,190,90,.45),inset 0 0 0 1.5px rgba(246,201,76,.85)}
+
+  /* ===== Рубильник (выключатель света): нож поднимается к зрителю ===== */
+  .lsw{position:relative;display:block;width:124px;height:76px;margin:-30px auto 16px;z-index:6;border:0;padding:0;background:none;cursor:pointer;perspective:240px;
        opacity:0;transform:translateY(-16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1);-webkit-tap-highlight-color:transparent}
   .lsw.show{opacity:1;transform:none}
-  .lsw .plate{position:absolute;inset:0;border-radius:9px;background:linear-gradient(160deg,#ffffff 0%,#efede8 55%,#dcd9d2 100%);
-    box-shadow:0 7px 16px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.12);transition:transform .12s}
-  .lsw .plate::before{content:"";position:absolute;inset:5px;border-radius:6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.9)}
-  .lsw .rocker{position:absolute;left:9px;right:9px;top:10px;bottom:10px;perspective:90px}
-  .lsw .rocker i{position:absolute;inset:0;border-radius:5px;transform:rotateX(16deg);transition:transform .16s cubic-bezier(.3,1.7,.5,1);
-    background:linear-gradient(180deg,#cfcbc3 0%,#ebe9e4 40%,#ffffff 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),0 4px 5px rgba(0,0,0,.22)}
-  .lsw .rocker i::before{content:"";position:absolute;left:50%;top:7px;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:#ff8a2a}
-  .lsw .rocker i::after{content:"";position:absolute;left:50%;bottom:7px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#bdb8ae;transition:background .2s,box-shadow .2s}
-  .lsw::after{content:"";position:absolute;inset:-7px;border-radius:15px;border:2px solid rgba(255,220,150,.85);opacity:0;pointer-events:none}
+  .lsw .kbase{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 9px rgba(0,0,0,.4))}
+  .lsw .blade{position:absolute;left:28px;top:32px;width:70px;height:9px;border-radius:3px;transform-origin:4px 50%;transform-style:preserve-3d;
+     background:linear-gradient(180deg,#ffffff 0%,#c9d0d7 45%,#848c94 100%);box-shadow:0 2px 3px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+  .lsw .knobb{position:absolute;right:-16px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;
+     background:radial-gradient(circle at 34% 30%,#ffb3b3 0%,#f3202d 36%,#a00a14 78%,#6a050b 100%);box-shadow:0 3px 6px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+  .lsw .pin{position:absolute;left:25px;top:30px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff 0%,#aab2ba 55%,#5b636b 100%);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .lsw .led{fill:#39d353;transition:fill .3s}
+  body.dark .lsw .blade{transform:rotateY(-72deg)}
+  body.dark .lsw .knobb{transform:rotateY(72deg) scale(1.12)}
+  body.dark .lsw .led{fill:#ff3b30;filter:drop-shadow(0 0 3px #ff3b30)}
+  .lsw .kspark{position:absolute;left:82px;top:27px;width:22px;height:22px;border-radius:50%;pointer-events:none;opacity:0;
+     background:radial-gradient(circle,#fff 0%,#fff3a0 25%,rgba(255,190,60,.7) 45%,transparent 70%)}
+  .lsw.tap .kspark{animation:kspark .4s ease-out}
+  @keyframes kspark{0%{opacity:1;transform:scale(.4)}40%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(2.2)}}
+  .lsw::after{content:"";position:absolute;inset:-6px;border-radius:12px;border:2px solid rgba(255,220,150,.85);opacity:0;pointer-events:none}
   .lsw.hint::after{animation:lring 1.8s ease-out 2 .6s}
   .lsw.tap::after{animation:lring .55s ease-out}
-  .lsw.tap .plate{animation:ltap .3s ease-out}
-  @keyframes lring{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.35)}}
-  @keyframes ltap{0%{transform:scale(1)}35%{transform:scale(.93)}100%{transform:scale(1)}}
+  .lsw.tap .kbase{animation:ltap .3s ease-out}
+  @keyframes lring{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}
+  @keyframes ltap{0%,100%{transform:none}35%{transform:translateY(1.5px)}}
 
   /* ===== Свет выключен: видно только то, что светится ===== */
   body.dark{background:#050b16}
@@ -200,15 +224,11 @@
   body.dark .top::before{opacity:1}
   body.dark .pine,body.dark .orn{filter:brightness(.3) saturate(.7)}
   body.dark .star{filter:drop-shadow(0 0 8px rgba(246,201,76,.95))}
-  body.dark .content .logo{filter:brightness(.55)}
+  body.dark .content .logo{filter:brightness(.95)}
   body.dark .h-caps{color:#c3cfdb}
   body.dark .h-script{text-shadow:0 0 16px rgba(255,214,120,.55)}
   body.dark .p{color:#9fb0bf}
   body.dark .hill .hb{filter:url(#hNight)}
-  body.dark .lsw .plate{background:linear-gradient(160deg,#5d6473 0%,#40465a 55%,#2e3341 100%);box-shadow:0 7px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
-  body.dark .lsw .plate::before{box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
-  body.dark .lsw .rocker i{transform:rotateX(-16deg);background:linear-gradient(180deg,#566072 0%,#454d5e 60%,#363c4b 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 -4px 5px rgba(0,0,0,.3)}
-  body.dark .lsw .rocker i::after{background:#ffb04a;box-shadow:0 0 6px 2px rgba(255,150,40,.85)}
   .bottom > *{position:relative;z-index:1}
   .bottom::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
     background:radial-gradient(ellipse at 50% 0%, rgba(255,160,80,.12) 0%, transparent 60%),linear-gradient(180deg,#2a170c 0%,#1a0d06 100%)}
@@ -219,61 +239,138 @@
 
   canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
 
-  /* ---- Экран "нажми" ---- */
-  #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 16px;cursor:pointer;
-         background:radial-gradient(ellipse at 50% 40%, var(--green-1) 0%, var(--green-2) 75%);transition:opacity .8s ease,visibility .8s}
-  #intro.hide{opacity:0;visibility:hidden}
-  #intro .logo{margin:0;width:min(280px,72vw)}
-  #intro::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%, rgba(255,220,140,.25), transparent 60%);opacity:0;transition:opacity .6s}
-  #intro .gwrap{position:relative;width:176px;height:176px}
-  #intro .g{position:relative;display:block;width:176px;height:176px;overflow:visible;animation:gidle 3.4s ease-in-out infinite}
-  @keyframes gidle{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-1.5deg)}56%{transform:translateY(0) rotate(0)}62%{transform:translateY(-4px) rotate(-5deg)}67%{transform:translateY(-6px) rotate(5deg)}72%{transform:translateY(-3px) rotate(-3deg)}77%{transform:translateY(-1px) rotate(1.5deg)}82%{transform:translateY(0) rotate(0)}}
-  #intro .glid,#intro .gbox{transform-box:fill-box;transform-origin:50% 100%}
-  #intro .glid{animation:lidp 3.4s ease-in-out infinite}
-  @keyframes lidp{0%,60%,80%,100%{transform:none}66%{transform:translateY(-5px) rotate(-2deg)}72%{transform:translateY(-2px) rotate(1deg)}}
-  #intro .gin{opacity:0}
-  #intro .gsp{animation:twinkle 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  #intro .gshine{animation:gshine 3.4s ease-in-out infinite}
-  @keyframes gshine{0%,38%{transform:translateX(0)}70%,100%{transform:translateX(230px)}}
-  #intro .halo{position:absolute;left:50%;top:52%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle, rgba(255,214,120,.5) 0%, rgba(255,170,60,.18) 35%, transparent 65%);animation:halo 3.4s ease-in-out infinite}
-  @keyframes halo{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.08);opacity:1}}
-  #intro .rays{position:absolute;left:50%;top:49%;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;pointer-events:none;opacity:0;
-    background:repeating-conic-gradient(from 0deg, rgba(255,226,140,.6) 0deg 7deg, rgba(255,226,140,0) 7deg 18deg);
-    -webkit-mask:radial-gradient(circle, #000 12%, transparent 68%);mask:radial-gradient(circle, #000 12%, transparent 68%)}
-  #intro .burst{position:absolute;left:50%;top:48%;width:0;height:0}
-  #intro.opening .gshw{opacity:0}
-  #intro.opening .gsp{animation:none;opacity:0;transition:opacity .3s}
-  #intro.opening .gao{opacity:0;transition:opacity .3s .4s}
-  #intro.opening .halo{animation:haloOpen 1.2s ease-out forwards}
-  @keyframes haloOpen{0%{transform:scale(1);opacity:1}40%{transform:scale(1.5);opacity:1}100%{transform:scale(1.9);opacity:.6}}
-  #intro .burst i{position:absolute;left:-4px;top:-3px;width:8px;height:5px;border-radius:1.5px;opacity:0}
-  #intro.opening{cursor:default}
-  #intro.opening::before{opacity:1}
-  #intro.opening .g{animation:shake .4s ease-in-out}
-  #intro.opening .glid{animation:lidOff 1.1s cubic-bezier(.25,.8,.3,1) .35s forwards}
-  #intro.opening .gin{animation:gin 1s ease-out .45s forwards}
-  #intro.opening .rays{animation:rays 1.6s ease-out .45s forwards}
-  #intro.opening .burst i{animation:conf 1.5s cubic-bezier(.15,.7,.35,1) .45s forwards}
-  #intro.opening .tap{animation:none;opacity:0;transition:opacity .3s}
-  @keyframes shake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
-  @keyframes lidOff{0%{transform:none}25%{transform:translateY(-26px) rotate(-8deg)}100%{transform:translate(90px,-260px) rotate(-75deg);opacity:0}}
-  @keyframes gin{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
-  @keyframes rays{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1}100%{opacity:.85;transform:scale(1.35) rotate(70deg)}}
-  @keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
-  /* параллакс-уход: логотип вверх, подарок «влетает» в зрителя, фон приближается */
-  #intro.leaving{opacity:0;transition:opacity 1s ease .25s}
-  #intro.leaving .logo{transform:translateY(-38vh) scale(.85);opacity:0;transition:transform 1.1s cubic-bezier(.6,0,.3,1),opacity .9s}
-  #intro.leaving .gwrap{transform:scale(3.4);opacity:0;transition:transform 1.2s cubic-bezier(.5,0,.3,1),opacity 1s}
-  #intro.leaving::before{transform:scale(1.8);transition:transform 1.2s ease}
-  body.opened .card{animation:cardIn 1.5s cubic-bezier(.2,.75,.25,1) both}
-  @keyframes cardIn{from{transform:translateY(80px) scale(1.06);opacity:.2}to{transform:none;opacity:1}}
-  #intro .tap{font-size:16px;letter-spacing:.06em;text-align:center;animation:pulse 2s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  /* ---- Заставка: входная дверь (тап — дверь открывается, Санта влетает внутрь, «лист» уезжает вниз) ---- */
+  #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:0 16px;cursor:pointer;overflow:hidden;
+         background:radial-gradient(ellipse at 50% 45%, var(--green-1) 0%, var(--green-2) 75%);box-shadow:0 -24px 50px rgba(0,0,0,.45);
+         transform-origin:50% 0;transition:transform 1.05s cubic-bezier(.6,.02,.8,.45)}
+  #intro.hide{visibility:hidden}
+  #intro.leaving{transform:translateY(112%) rotate(4deg)}
+  #intro .ilogo{display:block;width:min(230px,60vw);filter:drop-shadow(0 2px 8px rgba(0,0,0,.35));transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .6s}
+  #intro.zoom .ilogo{transform:translateY(-30vh);opacity:0}
+  #intro .dwrap{position:relative;width:min(250px,64vw,calc((100vh - 200px)*.727));aspect-ratio:240/330;transform-origin:50% 59%;transition:transform 1s cubic-bezier(.6,0,.35,1)}
+  #intro.zoom .dwrap{transform:scale(5)}
+  #intro .dframe{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #intro .dglow{position:absolute;left:50%;top:60%;width:180%;height:120%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+     background:radial-gradient(closest-side,rgba(255,214,130,.38),rgba(255,214,130,.1) 55%,transparent);animation:dglow 3s ease-in-out infinite}
+  @keyframes dglow{0%,100%{opacity:.65}50%{opacity:1}}
+  #intro.opening .dglow{animation:none;opacity:1;background:radial-gradient(closest-side,rgba(255,226,150,.85),rgba(255,200,110,.28) 55%,transparent)}
+  #intro .doorway{position:absolute;left:26.667%;top:28.788%;width:46.667%;height:60.606%;perspective:700px}
+  #intro .inside{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,#fff7dc 0%,#ffd27a 38%,#e9822e 78%,#8a3a12 100%)}
+  #intro .inside svg{position:absolute;inset:0;width:100%;height:100%}
+  #intro .irays{position:absolute;left:50%;top:55%;width:340%;height:240%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;border-radius:50%;
+     background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.55) 0deg 7deg,transparent 7deg 20deg);
+     -webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)}
+  #intro.opening .irays{animation:irays 2.4s ease-out .5s forwards}
+  @keyframes irays{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}30%{opacity:1}100%{opacity:.9;transform:translate(-50%,-50%) scale(1.15) rotate(40deg)}}
+  #intro .leaf{position:absolute;inset:0;transform-origin:0 50%;transition:transform 1.3s cubic-bezier(.5,0,.2,1) .2s}
+  #intro .leaf svg{display:block;width:100%;height:100%}
+  #intro:not(.opening) .leaf{animation:knock 4.6s ease-in-out 1.6s infinite}
+  @keyframes knock{0%,76%,100%{transform:rotateY(0)}80%{transform:rotateY(-8deg)}84%{transform:rotateY(-1deg)}88%{transform:rotateY(-5deg)}93%{transform:rotateY(0)}}
+  #intro.opening .leaf{transform:rotateY(-110deg)}
+  #intro .knob{transform-box:fill-box;transform-origin:center;transition:transform .3s}
+  #intro.opening .knob{transform:rotate(-70deg)}
+  #intro .knocker{transform-box:view-box;transform-origin:53px 37px;animation:knk 4.6s ease-in-out 1.6s infinite}
+  @keyframes knk{0%,76%,100%{transform:rotate(0)}80%{transform:rotate(16deg)}86%{transform:rotate(-11deg)}92%{transform:rotate(5deg)}}
+  #intro .igap{animation:igap 2.2s ease-in-out infinite}
+  @keyframes igap{0%,100%{opacity:.85}45%{opacity:.35}55%{opacity:.95}}
+  #intro .iflame{transform-box:fill-box;transform-origin:50% 80%;animation:iflame .9s ease-in-out infinite alternate}
+  @keyframes iflame{from{transform:scale(1);opacity:.95}to{transform:scale(.86,1.08);opacity:.72}}
+  #intro .ib{animation:ib 1.8s ease-in-out infinite}
+  @keyframes ib{0%,100%{opacity:1}50%{opacity:.4}}
+  #intro .iring{position:absolute;left:69.58%;top:62.73%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,230,150,.95);pointer-events:none;animation:iring2 1.6s ease-out infinite}
+  @keyframes iring2{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
+  #intro .ihand{position:absolute;left:72%;top:66%;width:34px;height:41px;pointer-events:none;transform-origin:46% 0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:ihand 1.6s ease-in-out infinite}
+  @keyframes ihand{0%,100%{transform:rotate(-28deg) translate(0,0) scale(1)}40%,55%{transform:rotate(-28deg) translate(-2px,-9px) scale(.9)}}
+  #intro .tap{font-size:16px;letter-spacing:.05em;text-align:center;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+  #intro.opening .iring,#intro.opening .ihand,#intro.opening .tap{opacity:0;transition:opacity .25s;animation:none}
+  #intro .iflash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s ease;
+     background:radial-gradient(ellipse at 50% 58%,#fff8e0 0%,#ffd98a 45%,rgba(255,190,100,.65) 100%)}
+  #intro.zoom .iflash{opacity:.96}
+  body.opened .card{animation:cardIn 1.4s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes cardIn{from{transform:translateY(-70px) scale(1.04);opacity:.35}to{transform:none;opacity:1}}
 
   #sound{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;
     border:1px solid rgba(255,255,255,.5);background:rgba(11,74,43,.75);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(6px);display:none}
   #sound.show{display:block}
+  /* ===== Кнопка «i» и сообщение, которое «вырастает» из неё ===== */
+  #info{position:fixed;right:74px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;width:48px;height:48px;border-radius:50%;display:none;cursor:pointer;padding:0;
+    border:1px solid rgba(255,255,255,.5);background:rgba(11,74,43,.75);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s}
+  #info.show{display:block}
+  #info .ii{display:block;font:italic 700 25px/1 Georgia,'Times New Roman',serif;margin-top:1px}
+  #info::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,224,138,.9);opacity:0;pointer-events:none;animation:iring 2.4s ease-out 1s infinite}
+  @keyframes iring{0%{opacity:.9;transform:scale(.85)}70%,100%{opacity:0;transform:scale(1.35)}}
+  #info .badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e8202f;color:#fff;font:700 11px/19px Montserrat,sans-serif;font-style:normal;box-shadow:0 0 0 2px #0b4a2b;animation:badge 2.4s ease-in-out infinite}
+  @keyframes badge{0%,80%,100%{transform:none}86%{transform:scale(1.25)}92%{transform:scale(.95)}}
+  #info.seen::after,#info.seen .badge{display:none}
+  #info.open{background:var(--gold);color:#0b4a2b}
+  .msg{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:33;max-width:440px;margin-left:auto;display:flex;flex-direction:column;
+    max-height:calc(100vh - 100px - env(safe-area-inset-bottom));border-radius:22px;color:#fff;
+    background:rgba(14,44,29,.93);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+    box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14);
+    transform-origin:calc(100% - 88px) calc(100% + 34px);transform:scale(.06);opacity:0;visibility:hidden;
+    transition:transform .45s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s,visibility 0s .45s}
+  .msg.open{transform:none;opacity:1;visibility:visible;transition:transform .55s cubic-bezier(.3,1.25,.45,1),opacity .2s ease,visibility 0s}
+  .msg:not(.open) *{animation-play-state:paused!important}
+  .msg .mhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 14px;font-size:12px;color:rgba(255,255,255,.7)}
+  .msg .mapp{width:26px;height:26px;border-radius:7px;flex:none;background:#0b4a2b url(logo.png) no-repeat 2px 50%/auto 80%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  .msg .mfrom{font-weight:700;color:#fff;font-size:13px}
+  .msg .mtime{margin-left:auto}
+  .msg .mx{width:28px;height:28px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:19px;line-height:28px;cursor:pointer;margin-left:4px}
+  .msg .mbody{overflow-y:auto;padding:2px 16px 8px;font-size:14.5px;line-height:1.5;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .msg .mbody p{margin:0 0 10px}
+  .msg .mwh{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.07)}
+  .msg .whisper{width:46%;max-width:150px;flex:none;height:auto;overflow:visible}
+  .msg .mtry{margin:0!important;font-weight:700;color:var(--gold-2);font-size:15.5px;line-height:1.35}
+  .msg .mhug{text-align:center;margin:2px 0 0}
+  .msg .hug{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;overflow:visible}
+  .msg .msig{margin:0 0 4px!important;font-family:'Great Vibes',cursive;font-size:29px;line-height:1.2;color:var(--gold-2)}
+  .msg .mlang{display:flex;gap:6px;padding:9px 10px 11px;border-top:1px solid rgba(255,255,255,.12)}
+  .msg .mlang button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.06);color:#fff;font:700 12px Montserrat,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .msg .mlang button.on{background:var(--gold);color:#0b4a2b;border-color:var(--gold)}
+  .msg .mlang svg{width:18px;height:12px;border-radius:2px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.3)}
+  /* шёпот на ухо */
+  .whisper .wA{transform-box:view-box;transform-origin:36px 100px;animation:wLean 3.2s ease-in-out infinite}
+  @keyframes wLean{0%,100%{transform:rotate(0)}18%,70%{transform:rotate(9deg)}}
+  .whisper .wB{transform-box:view-box;transform-origin:112px 100px;animation:wB 3.2s ease-in-out infinite}
+  @keyframes wB{0%,62%,100%{transform:none}70%,86%{transform:translateX(3px) rotate(-4deg)}}
+  .whisper .wv path{opacity:0;animation:wWave 3.2s ease-out infinite}
+  .whisper .wv path:nth-child(2){animation-delay:.15s}
+  .whisper .wv path:nth-child(3){animation-delay:.3s}
+  @keyframes wWave{0%,22%{opacity:0}30%{opacity:1}40%{opacity:0}48%{opacity:1}58%,100%{opacity:0}}
+  .whisper .wps{opacity:0;animation:wPs 3.2s ease-out infinite}
+  @keyframes wPs{0%,20%{opacity:0;transform:translateY(4px)}30%,60%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(-6px)}}
+  .whisper .wEx{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:wEx 3.2s ease-out infinite}
+  @keyframes wEx{0%,64%{opacity:0;transform:scale(.3)}71%{opacity:1;transform:scale(1.35)}78%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  .whisper .wEyes{transform-box:fill-box;transform-origin:center;animation:wEye 3.2s ease-in-out infinite}
+  @keyframes wEye{0%,62%,94%,100%{transform:scale(1)}68%,88%{transform:scale(1.5)}}
+  .whisper .wMo{animation:wMo 3.2s ease-in-out infinite}
+  @keyframes wMo{0%,62%,94%,100%{opacity:1}66%,90%{opacity:0}}
+  .whisper .wMo2{opacity:0;animation:wMo2 3.2s ease-in-out infinite}
+  @keyframes wMo2{0%,62%,94%,100%{opacity:0}66%,90%{opacity:1}}
+  /* объятия */
+  .hug .hA{transform-box:view-box;transform-origin:108px 184px;animation:hugA 5.2s ease-in-out infinite}
+  .hug .hB{transform-box:view-box;transform-origin:152px 184px;animation:hugB 5.2s ease-in-out infinite}
+  @keyframes hugA{0%,10%{transform:translate(-36px,0) rotate(0)}14%{transform:translate(-27px,-4px) rotate(0)}18%{transform:translate(-18px,0) rotate(0)}22%{transform:translate(-9px,-4px) rotate(0)}27%{transform:translate(0,0) rotate(0)}
+    33%{transform:translate(0,0) rotate(5deg)}45%{transform:translate(0,0) rotate(3deg)}57%{transform:translate(0,0) rotate(6deg)}69%{transform:translate(0,0) rotate(4deg)}76%{transform:translate(0,0) rotate(0)}86%,100%{transform:translate(-36px,0) rotate(0)}}
+  @keyframes hugB{0%,10%{transform:translate(36px,0) rotate(0)}14%{transform:translate(27px,-4px) rotate(0)}18%{transform:translate(18px,0) rotate(0)}22%{transform:translate(9px,-4px) rotate(0)}27%{transform:translate(0,0) rotate(0)}
+    33%{transform:translate(0,0) rotate(-5deg)}45%{transform:translate(0,0) rotate(-3deg)}57%{transform:translate(0,0) rotate(-6deg)}69%{transform:translate(0,0) rotate(-4deg)}76%{transform:translate(0,0) rotate(0)}86%,100%{transform:translate(36px,0) rotate(0)}}
+  .hug .ad{animation:hugAd 5.2s ease-in-out infinite}
+  @keyframes hugAd{0%,26%{opacity:1}31%,73%{opacity:0}78%,100%{opacity:1}}
+  .hug .ahg{transform-box:fill-box;transform-origin:0% 40%;animation:hugAh 5.2s ease-out infinite}
+  @keyframes hugAh{0%,26%{opacity:0;transform:scaleX(.25)}32%,71%{opacity:1;transform:scaleX(1)}77%,100%{opacity:0;transform:scaleX(.25)}}
+  .hug .eo{animation:hugEo 5.2s infinite}
+  @keyframes hugEo{0%,30%{opacity:1}33%,72%{opacity:0}75%,100%{opacity:1}}
+  .hug .ec{opacity:0;animation:hugEc 5.2s infinite}
+  @keyframes hugEc{0%,30%{opacity:0}33%,72%{opacity:1}75%,100%{opacity:0}}
+  .hug .ht{opacity:0;transform-box:fill-box;transform-origin:center;animation:hugHt 5.2s ease-out infinite}
+  @keyframes hugHt{0%,32%{opacity:0;transform:translateY(0) scale(.3)}38%{opacity:1;transform:translateY(-6px) scale(1.15)}60%{opacity:1;transform:translateY(-32px) scale(1)}72%,100%{opacity:0;transform:translateY(-48px) scale(.8)}}
+  /* «Ho! Ho! Ho!» — буквы появляются в такт голосу и медленно растворяются */
+  .hoho{position:absolute;z-index:7;pointer-events:none;font-family:'Montserrat',sans-serif;font-weight:800;font-size:25px;letter-spacing:.02em;color:#fff;white-space:nowrap;
+    text-shadow:0 0 2px #c41e2a,0 2px 0 #c41e2a,0 0 14px rgba(255,90,60,.85),0 4px 10px rgba(0,0,0,.35);animation:hoho 2.1s cubic-bezier(.2,.8,.3,1) forwards}
+  .hoho.big{font-size:30px;animation-duration:2.5s}
+  @keyframes hoho{0%{opacity:0;transform:scale(.3) rotate(-10deg);filter:blur(2px)}12%{opacity:1;transform:scale(1.18) rotate(4deg);filter:blur(0)}22%{transform:scale(1) rotate(0)}40%{opacity:1;filter:blur(0)}100%{opacity:0;transform:translateY(-22px) scale(1.12);filter:blur(7px);letter-spacing:.25em}}
 </style>
 </head>
 <body>
@@ -293,105 +390,31 @@
   </defs>
 </svg>
 
-<audio id="music" src="music.m4a" loop preload="auto"></audio>
+<audio id="music" src="music.m4a?v=2" loop preload="auto"></audio>
 <canvas id="snow"></canvas>
 
 <div id="intro">
-  <img class="logo" src="logo.png" alt="SmartWork Group">
-  <div class="gwrap">
-    <div class="halo"></div>
-    <div class="rays"></div>
-    <div class="burst" id="burst"></div>
-    <svg class="g" viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <radialGradient id="gIn" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#fff7d1"/><stop offset=".5" stop-color="#ffd45a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd45a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset=".55" stop-color="#f36d14"/><stop offset="1" stop-color="#d45200"/></linearGradient>
-        <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9540a"/><stop offset="1" stop-color="#9c3d00"/></linearGradient>
-        <linearGradient id="gLidF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb062"/><stop offset="1" stop-color="#f27519"/></linearGradient>
-        <linearGradient id="gLidT" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#ffb466"/><stop offset="1" stop-color="#ffd6a6"/></linearGradient>
-        <linearGradient id="gLidS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0670f"/><stop offset="1" stop-color="#b94c05"/></linearGradient>
-        <linearGradient id="gLight" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
-        <linearGradient id="gAO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1e00" stop-opacity=".5"/><stop offset="1" stop-color="#5a1e00" stop-opacity="0"/></linearGradient>
-        <linearGradient id="gInside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1a00"/><stop offset="1" stop-color="#8a3600"/></linearGradient>
-        <linearGradient id="rbF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8d7bd"/><stop offset=".35" stop-color="#fffdf8"/><stop offset=".7" stop-color="#f7eedf"/><stop offset="1" stop-color="#d6bf9c"/></linearGradient>
-        <linearGradient id="rbS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb791"/><stop offset=".5" stop-color="#e9dcc6"/><stop offset="1" stop-color="#b79d77"/></linearGradient>
-        <linearGradient id="rbT" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f3ede5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-        <radialGradient id="bowF" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f8efe0"/><stop offset="1" stop-color="#d4b98f"/></radialGradient>
-        <linearGradient id="bowB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5d1"/><stop offset="1" stop-color="#c2a57a"/></linearGradient>
-        <linearGradient id="bowIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8996c"/><stop offset="1" stop-color="#ecdcc2"/></linearGradient>
-        <radialGradient id="knotG" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8c19e"/></radialGradient>
-        <linearGradient id="gShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <pattern id="gPaper" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M4 1.5v5M1.5 4h5M2.3 2.3l3.4 3.4M5.7 2.3l-3.4 3.4" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".33"/><circle cx="12" cy="12" r="1" fill="#fff" opacity=".3"/></pattern>
-        <clipPath id="gFrontClip"><path d="M30 82 H140 V104 H134 V180 H36 V104 H30Z"/></clipPath>
-        <filter id="gSoft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
-        <filter id="gSoft2" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="2"/></filter>
-      </defs>
-      <!-- искорки вокруг -->
-      <g transform="translate(22 56) scale(1)"><path class="gsp" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#fff6d0"/></g>
-      <g transform="translate(178 44) scale(.8)"><path class="gsp" style="animation-delay:-.7s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffffff"/></g>
-      <g transform="translate(186 128) scale(.6)"><path class="gsp" style="animation-delay:-1.4s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffe08a"/></g>
-      <g transform="translate(14 146) scale(.7)"><path class="gsp" style="animation-delay:-1s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#ffffff"/></g>
-      <g transform="translate(150 18) scale(.55)"><path class="gsp" style="animation-delay:-1.8s" d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#fff6d0"/></g>
-      <g transform="translate(4 4)">
-        <ellipse cx="98" cy="183" rx="70" ry="8" fill="#021a0c" opacity=".5" filter="url(#gSoft)"/>
-        <g class="gbox">
-          <path d="M36 100 L58 88 L156 88 L134 100Z" fill="url(#gInside)"/>
-          <path d="M134 100 L156 88 L156 166 L134 180Z" fill="url(#gSide)"/>
-          <path d="M147.04 92.9 L154.96 88.6 L154.96 168.57 L147.04 172.89Z" fill="url(#rbS)"/>
-          <rect x="36" y="100" width="98" height="80" fill="url(#gFront)"/>
-          <rect x="36" y="100" width="98" height="80" fill="url(#gPaper)"/>
-          <rect x="36" y="100" width="98" height="80" fill="url(#gLight)"/>
-          <rect x="77" y="100" width="16" height="80" fill="url(#rbF)"/>
-          <path d="M77 100V180M93 100V180" stroke="#b9a78f" stroke-width=".6" opacity=".7"/>
-          <path d="M134 100V180" stroke="#ffd2a3" stroke-width=".8" opacity=".55"/>
-          <rect class="gao" x="36" y="104" width="98" height="9" fill="url(#gAO)"/>
-          <ellipse class="gin" cx="96" cy="94" rx="62" ry="30" fill="url(#gIn)"/>
-        </g>
-        <g class="glid">
-          <path d="M140 82 L162 70 L162 92 L140 104Z" fill="url(#gLidS)"/>
-          <path d="M147.04 78.16 L154.96 73.84 L154.96 95.84 L147.04 100.16Z" fill="url(#rbS)"/>
-          <path d="M30 82 L52 70 L162 70 L140 82Z" fill="url(#gLidT)"/>
-          <path d="M30 82 L52 70 L162 70 L140 82Z" fill="url(#gPaper)" opacity=".6"/>
-          <path d="M77 82 L99 70 L115 70 L93 82Z" fill="url(#rbT)"/>
-          <path d="M37.04 78.16 L147.04 78.16 L154.96 73.84 L44.96 73.84Z" fill="url(#rbT)"/>
-          <path d="M37.04 78.16 L147.04 78.16 M44.96 73.84 L154.96 73.84 M77 82 L99 70 M93 82 L115 70" stroke="#d8cbbb" stroke-width=".5"/>
-          <rect x="30" y="82" width="110" height="22" fill="url(#gLidF)"/>
-          <rect x="30" y="82" width="110" height="22" fill="url(#gPaper)"/>
-          <rect x="30" y="82" width="110" height="22" fill="url(#gLight)"/>
-          <rect x="77" y="82" width="16" height="22" fill="url(#rbF)"/>
-          <path d="M30 82.5H140" stroke="#ffe6c9" stroke-width="1" opacity=".9"/>
-          <path d="M30 103.6H140" stroke="#9e3d00" stroke-width=".8" opacity=".6"/>
-          <!-- бант: тень, задние петли, хвосты, передние петли, узел -->
-          <g transform="translate(96 75) scale(1.3) translate(-96 -75)">
-          <ellipse cx="96" cy="80" rx="42" ry="5" fill="#7a2e00" opacity=".3" filter="url(#gSoft2)"/>
-          <path d="M95 72 C88 56 70 44 62 50 C55 56 66 68 95 74Z" fill="url(#bowB)" stroke="#b5a28b" stroke-width=".6"/>
-          <path d="M97 72 C104 56 122 44 130 50 C137 56 126 68 97 74Z" fill="url(#bowB)" stroke="#b5a28b" stroke-width=".6"/>
-          <path d="M92 70 C85 60 72 52 66 54 C64 58 74 66 92 71Z" fill="#a8957c" opacity=".55"/>
-          <path d="M100 70 C107 60 120 52 126 54 C128 58 118 66 100 71Z" fill="#a8957c" opacity=".55"/>
-          <path d="M93 78 C88 88 82 98 74 114 L81 111 L84 119 C90 104 95 92 98 80Z" fill="url(#rbF)" stroke="#c2af97" stroke-width=".6"/>
-          <path d="M93 78 C88 88 82 98 74 114 L77.5 112.5 C84 99 90 89 95 79Z" fill="#d6c8b6" opacity=".75"/>
-          <path d="M99 78 C104 90 110 102 116 118 L109.5 114 L107 122 C102 106 99 94 95 80Z" fill="url(#rbF)" stroke="#c2af97" stroke-width=".6"/>
-          <path d="M99 78 C104 90 110 102 116 118 L113 116.2 C108 102 102 91 97 79.5Z" fill="#d6c8b6" opacity=".6"/>
-          <path d="M94 75 C82 60 52 56 44 66 C38 76 52 88 70 86 C80 85 88 80 94 76Z" fill="url(#bowF)" stroke="#c1ae96" stroke-width=".6"/>
-          <path d="M98 75 C110 60 140 56 148 66 C154 76 140 88 122 86 C112 85 104 80 98 76Z" fill="url(#bowF)" stroke="#c1ae96" stroke-width=".6"/>
-          <path d="M88 75 C78 66 58 64 52 70 C56 75 72 77 88 76Z" fill="url(#bowIn)" opacity=".85"/>
-          <path d="M104 75 C114 66 134 64 140 70 C136 75 120 77 104 76Z" fill="url(#bowIn)" opacity=".85"/>
-          <path d="M86 66 C74 59 56 60 49 67" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85"/>
-          <path d="M106 66 C118 59 136 60 143 67" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85"/>
-          <path d="M90 77 C80 82 66 84 56 80M102 77 C112 82 126 84 136 80" stroke="#c9b9a5" stroke-width="1" fill="none" opacity=".8"/>
-          <path d="M89 69 Q96 65.5 103 69 Q106 75 103 81 Q96 84 89 81 Q86 75 89 69Z" fill="url(#knotG)" stroke="#bba98f" stroke-width=".6"/>
-          <path d="M92 71 Q95.5 75 92 80M100 71 Q96.5 75 100 80" stroke="#cdbfae" stroke-width=".8" fill="none" opacity=".85"/>
-          <path d="M91.5 70.2 Q96 68 100.5 70.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".9"/>
-          </g>
-        </g>
-        <g class="gshw" clip-path="url(#gFrontClip)"><path class="gshine" d="M0 60 L26 60 L-24 200 L-50 200Z" fill="url(#gShine)"/></g>
-      </g>
-    </svg>
+  <img class="ilogo" src="logo.png" alt="SmartWork Group">
+  <div class="dwrap">
+    <div class="dglow"></div>
+    <svg class="dframe" viewBox="0 0 240 330" aria-hidden="true"></svg>
+    <div class="doorway">
+      <div class="inside"><svg viewBox="0 0 112 200" preserveAspectRatio="none" aria-hidden="true">
+        <rect y="160" width="112" height="40" fill="#b6531a" opacity=".35"/>
+        <path d="M84 58 L99 94 H92 L103 120 H95 L107 150 H61 L73 120 H65 L76 94 H69Z" fill="#8a3d10" opacity=".5"/><rect x="80" y="150" width="8" height="10" fill="#8a3d10" opacity=".5"/>
+        <path d="M84 50 l2 4.5 4.8.4 -3.7 3 1.2 4.7 -4.3 -2.6 -4.3 2.6 1.2 -4.7 -3.7 -3 4.8 -.4Z" fill="#fff3b0"/>
+        <circle class="ib" cx="78" cy="104" r="2" fill="#fff6c8"/><circle class="ib" cx="92" cy="114" r="2" fill="#fff6c8" style="animation-delay:-.6s"/><circle class="ib" cx="74" cy="136" r="2" fill="#fff6c8" style="animation-delay:-1.1s"/><circle class="ib" cx="96" cy="140" r="2" fill="#fff6c8" style="animation-delay:-.3s"/>
+      </svg></div>
+      <div class="irays"></div>
+      <div class="leaf"><svg viewBox="0 0 112 200" aria-hidden="true"></svg></div>
+    </div>
+    <div class="iring"></div>
+    <svg class="ihand" viewBox="0 0 40 48" aria-hidden="true"><path d="M15 3.5a3.6 3.6 0 0 1 7.2 0V20l1.4-.4a3.5 3.5 0 0 1 4.1 1.6l.3.5 1-.2a3.5 3.5 0 0 1 4 2l.3.6.6-.1a3.4 3.4 0 0 1 3.8 3.4V36c0 6.6-5.2 11-11.6 11h-3.4c-4.4 0-7.4-2.4-9.4-6.4L6.4 29.8a3.3 3.3 0 0 1 5.6-3.4l3 4.2z" fill="#fff" stroke="#2a2a2a" stroke-width="1.8" stroke-linejoin="round"/></svg>
   </div>
-  <div class="tap">Dotknij, aby otworzyć kartkę 🔔</div>
+  <div class="tap">🔔 Dotknij drzwi, aby je otworzyć</div>
+  <div class="iflash"></div>
 </div>
 
-<!-- олени с Сантой крупно пролетают перед зрителем сразу после открытия подарка (рисуется в office.js) -->
 <div id="flyby" aria-hidden="true"><div class="office fb" id="fbHost"></div></div>
 
 <div class="card" id="card">
@@ -411,10 +434,32 @@
         <path d="M2 31h42" stroke="#ff7a1a" stroke-width="3" opacity=".8"/>
         <circle cx="15" cy="23" r="4" fill="#fff" opacity=".5"/></svg></div>
 
-    <button id="lightSw" class="lsw" type="button" aria-label="Wyłącz światło" aria-pressed="false"><span class="plate"><span class="rocker"><i></i></span></span></button>
 
     <div class="content">
-      <img class="logo rv" src="logo.png" alt="SmartWork Group">
+      <div class="wreath rv">
+        <div class="wglow"></div>
+        <svg class="wr" viewBox="-125 -125 250 290" aria-hidden="true"></svg>
+        <svg class="wlights" viewBox="-125 -125 250 290" aria-hidden="true"></svg>
+        <img class="logo" src="logo.png" alt="SmartWork Group">
+      </div>
+      <button id="lightSw" class="lsw" type="button" aria-label="Wyłącz światło" aria-pressed="false">
+        <svg class="kbase" viewBox="0 0 120 74" aria-hidden="true">
+          <defs><linearGradient id="kPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".5" stop-color="#c3c9cf"/><stop offset="1" stop-color="#8f979f"/></linearGradient>
+            <linearGradient id="kIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d646c"/><stop offset="1" stop-color="#2f343a"/></linearGradient>
+            <linearGradient id="kCu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a1c"/><stop offset=".5" stop-color="#f2cf73"/><stop offset="1" stop-color="#9a6a1c"/></linearGradient></defs>
+          <rect x="2" y="2" width="116" height="70" rx="7" fill="url(#kPlate)" stroke="#6b737b" stroke-width="1.2"/>
+          <rect x="7" y="7" width="106" height="60" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".55"/>
+          <g fill="#9aa2aa" stroke="#5b636b" stroke-width=".7"><circle cx="10" cy="10" r="3"/><circle cx="110" cy="10" r="3"/><circle cx="10" cy="64" r="3"/><circle cx="110" cy="64" r="3"/></g>
+          <path d="M8 10h4M108 10h4M8.6 65.4l2.8-2.8M108.6 65.4l2.8-2.8" stroke="#4a5158" stroke-width=".9"/>
+          <rect x="20" y="24" width="82" height="24" rx="4" fill="url(#kIn)"/>
+          <rect x="23" y="26" width="16" height="20" rx="2" fill="#b9c0c7" stroke="#6b737b" stroke-width=".8"/>
+          <rect x="83" y="25.5" width="5" height="21" rx="1.2" fill="url(#kCu)"/><rect x="92" y="25.5" width="5" height="21" rx="1.2" fill="url(#kCu)"/>
+          <rect x="13" y="52" width="24" height="12" rx="2" fill="#1d1f22"/><text x="25" y="61" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8" fill="#fff">OFF</text>
+          <rect x="84" y="52" width="22" height="12" rx="2" fill="#1d1f22"/><text x="95" y="61" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8" fill="#fff">ON</text>
+          <circle cx="60" cy="58" r="4.2" fill="#3a3f45"/><circle class="led" cx="60" cy="58" r="2.8"/>
+        </svg>
+        <span class="blade"><i class="knobb"></i></span><span class="pin"></span><span class="kspark"></span>
+      </button>
       <div class="rv">
         <div class="h-caps">Dobrze być z Wami</div>
         <div class="h-script">w jednym zespole.</div>
@@ -440,6 +485,52 @@
 </div>
 
 <button id="sound" aria-label="Dźwięk">🔊</button>
+<button id="info" type="button" aria-label="Wiadomość od zespołu" aria-expanded="false" aria-controls="msg"><span class="ii">i</span><b class="badge">1</b></button>
+<div id="msg" class="msg" role="dialog" aria-hidden="true">
+  <div class="mhead"><span class="mapp"></span><span class="mfrom" data-t="from"></span><span class="mtime" data-t="now"></span><button class="mx" type="button" aria-label="Zamknij">×</button></div>
+  <div class="mbody">
+    <p data-t="p1"></p>
+    <p data-t="hidden"></p>
+    <div class="mwh">
+      <svg class="whisper" viewBox="0 0 150 100" aria-hidden="true">
+        <g class="wB">
+          <path d="M82 100 C84 80 96 72 112 70 C130 72 140 82 142 100Z" fill="#2e9a52"/>
+          <rect x="106" y="58" width="10" height="14" rx="3" fill="#e2ab84"/>
+          <circle cx="111" cy="45" r="17" fill="#f2c39c"/>
+          <path d="M94 43 C93 26 108 21 119 25 C129 29 131 40 129 48 C125 38 117 34 107 36 C101 37 97 40 94 43Z" fill="#d9822b"/>
+          <ellipse cx="95" cy="48" rx="3.4" ry="5" fill="#e9a982"/>
+          <g class="wEyes"><circle cx="105" cy="45" r="1.9" fill="#2b2b2b"/><circle cx="116" cy="45" r="1.9" fill="#2b2b2b"/></g>
+          <path class="wMo" d="M106 54 q4.5 3.4 9 0" stroke="#9b3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <ellipse class="wMo2" cx="110.5" cy="55" rx="2.4" ry="3" fill="#7a2a1e"/>
+          <text class="wEx" x="128" y="24" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="18" fill="#ffe08a">!</text>
+        </g>
+        <g class="wA">
+          <path d="M8 100 C8 80 18 70 36 68 C54 70 64 80 66 100Z" fill="#ff7a1a"/>
+          <rect x="31" y="56" width="10" height="14" rx="3" fill="#e6b48f"/>
+          <circle cx="38" cy="44" r="17" fill="#f6d2b1"/>
+          <path d="M21 46 C19 28 34 21 45 25 C53 28 57 34 56 39 C48 35 40 34 34 37 C30 41 28 47 24 52Z" fill="#5a3825"/>
+          <circle cx="55" cy="44" r="3" fill="#f6d2b1"/>
+          <circle cx="47" cy="41.5" r="1.9" fill="#2b2b2b"/>
+          <path d="M45.5 52.5 q3 1.4 5 -.6" stroke="#b5533a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M44 72 C51 66 54 60 57 55" stroke="#e8650c" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M54 52 C58 45 66 45 66.5 51 C67 57 60 60 56 58Z" fill="#f1c7a3"/>
+        </g>
+        <g class="wv" stroke="#ffe08a" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M71 46 q3.5 3.5 0 7"/><path d="M76 43 q6 6 0 13"/><path d="M81 40 q8.5 9 0 19"/></g>
+        <text class="wps" x="56" y="22" font-family="Montserrat,Arial,sans-serif" font-style="italic" font-weight="700" font-size="11" fill="#fff">psst…</text>
+      </svg>
+      <p class="mtry" data-t="try"></p>
+    </div>
+    <p data-t="p3"></p>
+    <div class="mhug"><svg class="hug" viewBox="0 0 260 196" aria-hidden="true"></svg><p class="msig" data-t="sig"></p></div>
+  </div>
+  <div class="mlang">
+    <button type="button" data-l="pl"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#dc143c"/></svg>PL</button>
+    <button type="button" data-l="ua"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#0057b7"/><rect y="6" width="18" height="6" fill="#ffd700"/></svg>UA</button>
+    <button type="button" data-l="es"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#fcd116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#ce1126"/></svg>ES</button>
+    <button type="button" data-l="pt"><svg viewBox="0 0 18 12"><rect width="18" height="12" fill="#009b3a"/><path d="M9 1.4 L16.4 6 L9 10.6 L1.6 6Z" fill="#fedf00"/><circle cx="9" cy="6" r="2.6" fill="#002776"/></svg>PT</button>
+    <button type="button" data-l="hi"><svg viewBox="0 0 18 12"><rect width="18" height="4" fill="#ff9933"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#138808"/><circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" stroke-width=".5"/></svg>HI</button>
+  </div>
+</div>
 <div class="ntoast" id="ntoast"></div>
 
 <script>
@@ -533,42 +624,97 @@ function pauseMusic(){ mode==='file'?audio.pause():synthStop(); }
 function isPlaying(){ return mode==='file'?!audio.paused:synthOn; }
 audio.addEventListener('error',()=>{ if(!/music\.m4a/.test(audio.currentSrc||audio.src)) return; if(mode!=='synth'){ mode='synth'; if(document.body.classList.contains('opened')) synthStart(); } });
 const soundBtn=document.getElementById('sound');
+audio.loop = true;
+audio.addEventListener('ended', () => { try{ audio.currentTime = 0; }catch(e){} audio.play().catch(()=>{}); });
 soundBtn.onclick=()=>{ if(isPlaying()){pauseMusic();soundBtn.textContent='🔇';} else {playMusic();soundBtn.textContent='🔊';} };
 
 /* ---------- Открытие ---------- */
 const intro = document.getElementById('intro');
-function burst(){
-  const b = document.getElementById('burst'), cl = ['#ffd45a','#ff7a1a','#ffffff','#3aa35d','#ff4d4d','#ffa64d'];
-  for (let i=0;i<46;i++){
-    const e = document.createElement('i'), a = Math.random()*Math.PI*2, d = 120 + Math.random()*200;
-    e.style.background = cl[i%cl.length];
-    e.style.setProperty('--dx', (Math.cos(a)*d).toFixed(0)+'px');
-    e.style.setProperty('--dy', (Math.sin(a)*d*0.8 - 60).toFixed(0)+'px');
-    e.style.setProperty('--r', (Math.random()*900-450).toFixed(0)+'deg');
-    if (i%3===0){ e.style.width = e.style.height = '6px'; e.style.borderRadius = '50%'; }
-    b.appendChild(e);
-  }
+/* заставка: рамка двери и сама дверь рисуются кодом */
+(function(){
+  const fr = intro.querySelector('.dframe'), leaf = intro.querySelector('.leaf svg');
+  let sd = 3; const rnd = () => (sd = (sd*9301+49297)%233280)/233280;
+  let s = `<defs>
+    <linearGradient id="iStone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8ccb2"/><stop offset=".45" stop-color="#f6efdf"/><stop offset="1" stop-color="#cbbd9f"/></linearGradient>
+    <linearGradient id="iStep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3c8ce"/><stop offset="1" stop-color="#868d95"/></linearGradient>
+    <radialGradient id="iWin" cx="50%" cy="100%" r="95%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".55" stop-color="#ffcf6e"/><stop offset="1" stop-color="#e2852b"/></radialGradient>
+    <radialGradient id="iHalo"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="iFlame"><stop offset="0" stop-color="#fff7d0"/><stop offset=".4" stop-color="#ffc24a"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient></defs>`;
+  s += `<ellipse cx="120" cy="190" rx="114" ry="150" fill="#04170c" opacity=".3"/>`;
+  s += `<rect x="60" y="92" width="120" height="208" fill="#2a1306"/>`;
+  s += `<rect x="42" y="88" width="22" height="212" fill="url(#iStone)"/><rect x="176" y="88" width="22" height="212" fill="url(#iStone)"/>`;
+  s += `<path d="M38 96 V84 Q38 22 120 20 Q202 22 202 84 V96Z" fill="url(#iStone)"/>`;
+  s += `<path d="M64 92 V84 Q66 46 120 44 Q174 46 176 84 V92Z" fill="url(#iWin)"/>`;
+  s += `<path d="M120 92 V45 M120 92 L80 56 M120 92 L160 56 M120 92 L68 74 M120 92 L172 74" stroke="#efe5cd" stroke-width="2.6"/>`;
+  s += `<path d="M64 92 H176" stroke="#cdbf9f" stroke-width="5"/><path d="M111 18 H129 L126 38 H114Z" fill="#e3d6b8" stroke="#c7b893"/>`;
+  s += `<path d="M34 64 Q44 20 120 14 Q196 20 206 64 Q198 52 186 54 Q178 40 160 40 Q146 28 130 32 Q120 24 108 32 Q92 28 80 40 Q62 40 54 54 Q42 52 34 64Z" fill="#fff"/>`;
+  // еловая гирлянда с огоньками по арке
+  const q = (a,b,c,t) => [(1-t)*(1-t)*a[0]+2*(1-t)*t*b[0]+t*t*c[0], (1-t)*(1-t)*a[1]+2*(1-t)*t*b[1]+t*t*c[1]];
+  const pts = []; for (let i=0;i<=64;i++){ const t = i/64; pts.push(t < .5 ? q([36,104],[36,24],[120,20],t*2) : q([120,20],[204,24],[204,104],t*2-1)); }
+  ['#174a2b','#1f6b3a','#2f8a4c'].forEach((col,l) => { let g = ''; pts.forEach(([x,y]) => { for (let k=0;k<4;k++){ const a = rnd()*6.28, L = 4 + rnd()*4.5 - l; g += `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*L).toFixed(1)} ${(Math.sin(a)*L).toFixed(1)}`; } }); s += `<path d="${g}" stroke="${col}" stroke-width="${2.2-l*.4}" stroke-linecap="round"/>`; });
+  const cols = ['#ff5252','#ffd54f','#4fc3f7','#9ccc65','#ff8a3d'];
+  pts.filter((_,i) => i%4 === 2).forEach(([x,y],i) => { s += `<g class="ib" style="animation-delay:${(-i*.37).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="6" fill="url(#iHalo)"/><circle cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="2.1" fill="${cols[i%5]}"/></g>`; });
+  s += `<rect class="igap" x="64" y="294" width="112" height="4" fill="#ffd27a"/>`;
+  s += `<rect x="34" y="298" width="172" height="13" rx="2" fill="url(#iStep)"/><rect x="20" y="310" width="200" height="16" rx="2" fill="url(#iStep)"/>`;
+  s += `<path d="M34 300 Q40 295 52 297 Q62 294 70 298 L34 302Z M206 300 Q200 295 188 297 Q178 294 170 298 L206 302Z M20 312 Q30 306 48 309 Q60 305 74 310 L20 314Z M220 312 Q206 306 190 309 Q178 305 168 310 L220 314Z" fill="#fff"/>`;
+  s += `<rect x="84" y="299" width="72" height="10" rx="2" fill="#7a4a1f"/><text x="120" y="306.6" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="6.4" letter-spacing=".8" fill="#f3dca6">WITAJCIE</text>`;
+  [16,224].forEach(x => { s += `<g transform="translate(${x} 160)"><path d="M0 -14 V-6" stroke="#2b2b2b" stroke-width="2"/><path d="M-8 -6 H8 L6 -2 H-6Z" fill="#2b2b2b"/><rect x="-6" y="-2" width="12" height="20" rx="1.5" fill="#ffe3a0" fill-opacity=".35" stroke="#2b2b2b" stroke-width="1.6"/><circle class="iflame" cy="9" r="9" fill="url(#iFlame)"/><ellipse class="iflame" cy="9" rx="1.6" ry="3" fill="#fff4c8"/><path d="M-7 18 H7 L5 22 H-5Z" fill="#2b2b2b"/></g>`; });
+  fr.innerHTML = s;
+  // дверь: красная, с филёнками, молотком, табличкой «2027» и латунной ручкой
+  const panel = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#a41428"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${h-10}" rx="2" fill="#b81a31"/>
+    <path d="M${x} ${y+h} V${y} H${x+w}" stroke="#d8475a" stroke-width="1.4" fill="none"/><path d="M${x+w} ${y} V${y+h} H${x}" stroke="#5c0712" stroke-width="1.4" fill="none"/>
+    <path d="M${x+5} ${y+h-5} V${y+5} H${x+w-5}" stroke="#6e0916" fill="none"/><path d="M${x+w-5} ${y+5} V${y+h-5} H${x+5}" stroke="#e0606f" fill="none"/>`;
+  leaf.innerHTML = `<defs><linearGradient id="dRed" x1="0" x2="1"><stop offset="0" stop-color="#8e0f22"/><stop offset=".55" stop-color="#c0182f"/><stop offset="1" stop-color="#7c0c1c"/></linearGradient>
+      <linearGradient id="dGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#dcab45"/><stop offset="1" stop-color="#8a6012"/></linearGradient></defs>
+    <rect width="112" height="200" fill="url(#dRed)"/>
+    ${panel(10,12,38,64)}${panel(58,12,38,64)}${panel(10,96,38,84)}${panel(58,96,38,84)}
+    <rect x="33" y="80" width="40" height="12" rx="2" fill="url(#dGold)"/><text x="53" y="89.2" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="8.6" fill="#5a3b06">2027</text>
+    <circle cx="53" cy="37" r="3.2" fill="url(#dGold)"/><g class="knocker"><circle cx="53" cy="47" r="7.5" fill="none" stroke="url(#dGold)" stroke-width="2.6"/></g>
+    <rect x="99" y="98" width="10" height="34" rx="5" fill="url(#dGold)"/>
+    <g class="knob"><circle cx="104" cy="110" r="5.6" fill="url(#dGold)" stroke="#7a5410" stroke-width=".6"/><circle cx="102.4" cy="108.4" r="1.7" fill="#fff8d8" opacity=".85"/></g>
+    <path d="M104 118 a1.7 1.7 0 1 1 .01 0 l1.1 4.4 h-2.2z" fill="#3a2404"/>
+    <rect x="6" y="186" width="100" height="8" rx="1.2" fill="url(#dGold)"/>
+    <rect x=".75" y=".75" width="110.5" height="198.5" fill="none" stroke="#4e0610" stroke-width="1.5"/>`;
+})();
+
+/* скрип двери: щелчок защёлки и петли */
+function doorSound(){
+  try{
+    const c = actx(), t = c.currentTime + .01;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf(c, .06); bp.type = 'bandpass'; bp.frequency.value = 2300; bp.Q.value = 2;
+    g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.0001, t + .06);
+    s.connect(bp).connect(g).connect(c.destination); s.start(t);
+    const o = c.createOscillator(), f = c.createBiquadFilter(), og = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(210, t+.25); o.frequency.linearRampToValueAtTime(330, t+.75); o.frequency.linearRampToValueAtTime(180, t+1.3);
+    f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 7;
+    lfo.frequency.value = 24; lg.gain.value = .035; lfo.connect(lg).connect(og.gain);
+    og.gain.setValueAtTime(.0001, t+.25); og.gain.linearRampToValueAtTime(.05, t+.4); og.gain.linearRampToValueAtTime(.035, t+1.05); og.gain.linearRampToValueAtTime(.0001, t+1.35);
+    o.connect(f).connect(og).connect(c.destination); o.start(t+.25); lfo.start(t+.25); o.stop(t+1.4); lfo.stop(t+1.4);
+  }catch(e){}
 }
-/* подарок открылся → олени с Сантой крупно пролетают перед зрителем и уходят за кадр →
-   на этом фоне по очереди появляются логотип, текст, здание (Санта стартует через 1 с после здания) */
+
+/* тап по двери → дверь открывается, Санта пролетает и влетает в неё, камера «въезжает» в свет,
+   заставка уезжает вниз, как лист бумаги, — и элементы открытки по очереди опускаются на место */
 const lightSw = document.getElementById('lightSw');
 function openCard(){
   window.cardOpenedAt = performance.now();
-  soundBtn.classList.add('show');
+  soundBtn.classList.add('show'); infoBtn.classList.add('show');
   playMusic();
+  doorSound();
   intro.classList.add('opening');
-  burst();
-  setTimeout(()=>{
-    document.body.classList.add('opened','flying');
-    intro.classList.add('leaving');
-    santaSound();
-  }, 1250);
-  setTimeout(()=>intro.classList.add('hide'), 2600);
-  const rv = [...document.querySelectorAll('.rv')], T0 = 3000;
-  rv.forEach((el,i)=>setTimeout(()=>el.classList.add('on'), T0 + i*420));
-  setTimeout(()=>document.body.classList.remove('flying'), 3350);
-  setTimeout(()=>lightSw.classList.add('show','hint'), T0);   // выключатель — сразу после Санты, вместе с остальными
-  [T0+2500, T0+11000, T0+22000].forEach(t => setTimeout(ornHint, t));   // шарики подсказывают, что их можно дёрнуть
+  const dw = intro.querySelector('.doorway').getBoundingClientRect(), fb = document.getElementById('flyby');
+  fb.style.setProperty('--tx', (dw.left + dw.width/2).toFixed(0) + 'px');
+  fb.style.setProperty('--ty', (dw.top + dw.height*.55).toFixed(0) + 'px');
+  setTimeout(()=>{ document.body.classList.add('flying'); santaSound(); }, 450);
+  setTimeout(()=>intro.classList.add('zoom'), 2350);
+  setTimeout(()=>{ document.body.classList.add('opened'); intro.classList.add('leaving'); window.scrollTo(0,0); }, 2950);
+  setTimeout(()=>document.body.classList.remove('flying'), 2750);
+  setTimeout(()=>intro.classList.add('hide'), 4100);
+  const rv = [...document.querySelectorAll('.rv')], T0 = 3350;
+  rv.forEach((el,i)=>setTimeout(()=>el.classList.add('on'), T0 + i*380));
+  setTimeout(()=>lightSw.classList.add('show','hint'), T0 + 450);
+  [T0+2500, T0+11000, T0+22000].forEach(t => setTimeout(ornHint, t));
 }
 
 /* звук пролёта Санты: свист ветра справа налево, бубенцы оленей и волшебный звон-арпеджио */
@@ -697,7 +843,8 @@ async function playFx(u, vol, fallback){
     const buf = await FXBUF[u];
     if (FXSRC[u]) try{ FXSRC[u].stop(); }catch(e){}
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g).connect(c.destination); s.start(); FXSRC[u] = s;
-  }catch(e){ fallback && fallback(); }
+    return true;
+  }catch(e){ fallback && fallback(); return false; }
 }
 
 /* шарики: левый — Санта (запись), правый — куча снега сверху */
@@ -707,14 +854,23 @@ document.querySelectorAll('.orn').forEach(o => o.addEventListener('click', () =>
   o.classList.remove('pull','tug'); void o.offsetWidth; o.classList.add('pull');
   cordSound();
   setTimeout(() => {
-    if (o.classList.contains('o1')) playFx('santa_hoho.m4a', ORN_VOL);
+    if (o.classList.contains('o1')) playFx('santa_hoho.m4a', ORN_VOL).then(ok => ok && showHo());
     else snowDump();
   }, 170);
 }));
+let hoT = [];
+function showHo(){
+  hoT.forEach(clearTimeout); document.querySelectorAll('.hoho').forEach(b => b.remove());
+  hoT = [[.31,70,124,-8,''],[.65,102,96,-2,''],[.99,136,68,5,'big']].map(([d,x,y,r,k]) => setTimeout(() => {
+    const b = document.createElement('div'); b.className = 'hoho ' + k; b.textContent = 'Ho!';
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.rotate = r + 'deg';
+    topEl.appendChild(b); setTimeout(() => b.remove(), 2600);
+  }, d*1000));
+}
 function ornHint(){ if (ornUsed) return; document.querySelectorAll('.orn').forEach((o,i) => setTimeout(() => { o.classList.remove('tug'); void o.offsetWidth; o.classList.add('tug'); }, i*500)); }
 
 /* ---------- флаги: у каждой страны своя песня, между песнями — один щелчок ---------- */
-const MAIN = ['music.m4a', '🎄 Brenda Lee — Rockin’ Around the Christmas Tree'];
+const MAIN = ['music.m4a?v=2', '🎄 Brenda Lee — Rockin’ Around the Christmas Tree'];
 const TRACKS = {
   pl: [['m_pl.m4a?v=2', '🇵🇱 Margaret — Coraz bliżej Święta']],
   ua: [['m_ua_szczedryk.m4a?v=2', '🇺🇦 М. Леонтович — Щедрик'], ['m_ua_monatik.m4a?v=2', '🇺🇦 MONATIK — Свято наближається']],
@@ -725,7 +881,13 @@ const TRACKS = {
 let cur = { k: 'main', i: 0 }, mainPos = 0, tuneId = 0;
 let toastT;
 function showToast(txt){ const el = document.getElementById('ntoast'); el.textContent = txt; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
-function markFlags(){ document.querySelectorAll('#office .flagbtn').forEach(g => { g.classList.toggle('on', g.dataset.flag === cur.k); }); }
+function markFlags(){
+  document.querySelectorAll('#office .flagbtn').forEach(g => {
+    const on = g.dataset.flag === cur.k;
+    if (on && !g.classList.contains('on')){ g.parentNode.appendChild(g); g.getBoundingClientRect(); }
+    g.classList.toggle('on', on);
+  });
+}
 function setTrack(code){
   let next;
   if (code === 'ua') next = (cur.k === 'ua' && cur.i === 0) ? { k:'ua', i:1 } : { k:'ua', i:0 };   // Украина: 2 песни по кругу
@@ -754,8 +916,129 @@ document.getElementById('office').addEventListener('click', e => {
 const para = [...document.querySelectorAll('.pine')].map(e=>[e,.35]).concat([...document.querySelectorAll('.orn')].map(e=>[e,.22]), [...document.querySelectorAll('.star,.bokeh')].map((e,i)=>[e,.12+(i%4)*.06]));
 addEventListener('scroll', ()=>{ const y = scrollY; for (const [e,k] of para) e.style.translate = `0 ${(y*k).toFixed(1)}px`; }, {passive:true});
 document.getElementById('intro').addEventListener('click', openCard, {once:true});
+
+/* ---------- венок вокруг логотипа: хвоя, шишки, ягоды, бант и тёплые огоньки ---------- */
+(function(){
+  const wr = document.querySelector('.wreath .wr'), wl = document.querySelector('.wreath .wlights');
+  if (!wr) return;
+  let sd = 11; const rnd = () => (sd = (sd*9301+49297)%233280)/233280;
+  const R = 96, deg = Math.PI/180;
+  let s = `<defs><radialGradient id="wBow" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ff6b70"/><stop offset=".45" stop-color="#d3162b"/><stop offset="1" stop-color="#7d0a18"/></radialGradient>
+    <linearGradient id="wTail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9142a"/><stop offset="1" stop-color="#7d0a18"/></linearGradient>
+    <radialGradient id="wBer" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#d31b26"/><stop offset="1" stop-color="#7a0610"/></radialGradient></defs>`;
+  s += `<circle r="${R}" fill="none" stroke="#0c2e1b" stroke-width="36"/>`;
+  ['#0f3a22','#154a2b','#1d5e35','#287140','#338a4c','#45a35d'].forEach((col,l) => {
+    let d = '';
+    for (let i=0;i<170;i++){
+      const a = rnd()*Math.PI*2, r = R + (rnd()-.5)*(36 - l*3), x = Math.cos(a)*r, y = Math.sin(a)*r;
+      const dir = a + (rnd()<.5?1:-1)*Math.PI/2 + (rnd()-.5)*1.5, L = 7 + rnd()*7 - l*.4, k = 3 + Math.floor(rnd()*3);
+      for (let j=0;j<k;j++){ const dd = dir + (j-(k-1)/2)*.34; d += `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(dd)*L).toFixed(1)} ${(Math.sin(dd)*L).toFixed(1)}`; }
+    }
+    s += `<path d="${d}" stroke="${col}" stroke-width="${(2.2 - l*.15).toFixed(2)}" stroke-linecap="round" fill="none"/>`;
+  });
+  let fr = '';   // иней на кончиках
+  for (let i=0;i<110;i++){ const a = rnd()*Math.PI*2, r = R + (rnd()<.6 ? 14 + rnd()*5 : -14 - rnd()*4), x = Math.cos(a)*r, y = Math.sin(a)*r, d = a + (rnd()-.5)*2; fr += `M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(d)*3).toFixed(1)} ${(Math.sin(d)*3).toFixed(1)}`; }
+  s += `<path d="${fr}" stroke="#eef7ff" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>`;
+  const cone = (a, sc) => { const x = Math.cos(a*deg)*(R+2), y = Math.sin(a*deg)*(R+2);
+    let g = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a+90+(rnd()-.5)*50).toFixed(0)}) scale(${sc})"><ellipse rx="7" ry="11" fill="#4a2a10"/>`;
+    for (let row=0; row<6; row++){ const yy = -9 + row*3.4, w = 6 - Math.abs(row-2.5)*1.2; for (let c=-1;c<=1;c++) g += `<path d="M${(c*w*.62-1.9).toFixed(1)} ${yy.toFixed(1)} q1.9 2.8 3.8 0z" fill="${(row+c)%2?'#8a5428':'#a8692f'}" stroke="#3a1f0a" stroke-width=".45"/>`; }
+    return g + `</g>`; };
+  const berries = a => { const x = Math.cos(a*deg)*(R-4), y = Math.sin(a*deg)*(R-4);
+    return [[0,0],[5,-2],[2,5]].map(([dx,dy]) => `<circle cx="${(x+dx).toFixed(1)}" cy="${(y+dy).toFixed(1)}" r="3.4" fill="url(#wBer)"/><circle cx="${(x+dx-1).toFixed(1)}" cy="${(y+dy-1.2).toFixed(1)}" r=".9" fill="#fff" opacity=".7"/>`).join(''); };
+  [-160,-122,-58,-20,22,148,186].forEach(a => s += cone(a, .95 + rnd()*.3));
+  [-140,-100,-80,-40,0,40,128,165].forEach(a => s += berries(a + (rnd()-.5)*8));
+  s += `<g transform="translate(0 ${R+2}) scale(1.25)">
+    <path d="M-4 4 C-10 22 -16 38 -24 52 L-14 50 L-10 58 C-4 40 0 22 2 6Z" fill="url(#wTail)"/><path d="M4 4 C10 22 16 38 24 52 L14 50 L10 58 C4 40 0 22 -2 6Z" fill="url(#wTail)"/>
+    <path d="M0 0 C-10 -22 -40 -24 -40 -6 C-40 10 -14 10 0 0Z" fill="url(#wBow)"/><path d="M0 0 C10 -22 40 -24 40 -6 C40 10 14 10 0 0Z" fill="url(#wBow)"/>
+    <path d="M-3 -2 C-12 -14 -30 -16 -32 -6 M3 -2 C12 -14 30 -16 32 -6" stroke="#7d0a18" stroke-width="2" fill="none" opacity=".6"/>
+    <path d="M-30 -12 C-24 -17 -16 -16 -10 -11 M30 -12 C24 -17 16 -16 10 -11" stroke="#ff9a9a" stroke-width="1.6" fill="none" opacity=".75"/>
+    <ellipse rx="8" ry="9" fill="url(#wBow)" stroke="#7d0a18"/></g>`;
+  wr.innerHTML = s;
+  // огоньки — отдельным слоем: ночью венок притушен, а они светятся
+  let l = `<defs><radialGradient id="wHalo"><stop offset="0" stop-color="#fff1c2" stop-opacity=".95"/><stop offset=".4" stop-color="#ffc861" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>`;
+  let wire = '';
+  const lc = ['#fff4d6','#ffd27a','#ffe9a8'];
+  for (let i=0;i<30;i++){
+    const a = (-80 + i*12)*deg; if (Math.abs(i*12 - 170) < 26) continue;   // не на банте
+    const r = R + (i%2 ? 9 : -9), x = Math.cos(a)*r, y = Math.sin(a)*r;
+    wire += (wire ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    l += `<g class="wb" style="animation-delay:${(-i*.41).toFixed(2)}s"><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="url(#wHalo)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${lc[i%3]}"/></g>`;
+  }
+  wl.innerHTML = `<path d="${wire}" stroke="#3b2a12" stroke-width=".7" fill="none" opacity=".6"/>` + l;
+})();
+
+/* ---------- кнопка «i»: сообщение от отдела маркетинга на 5 языках ---------- */
+const infoBtn = document.getElementById('info'), msg = document.getElementById('msg');
+const I18N = {
+  pl: { code:'pl', from:'Dział marketingu', now:'teraz',
+    p1:'Cześć, tu dział marketingu! 👋 Poklikaliście już wszystko? A może zaczęliście od razu tutaj?',
+    hidden:'Mamy dla Was ukryte przesłanie…', try:'Spróbujcie poklikać flagi 😉',
+    p3:'Zostawiamy Wam cząstkę Waszego domu i kilka wspomnień z nim związanych… A kiedy dojdziecie do Margaret i „Coraz bliżej Święta”, pomyślcie o tym, jak wiele nas łączy.',
+    sig:'Uściski od programisty ❤️', close:'Zamknij' },
+  ua: { code:'uk', from:'Відділ маркетингу', now:'зараз',
+    p1:'Привіт, це відділ маркетингу! 👋 Уже все понатискали? Чи почали одразу звідси?',
+    hidden:'У нас для вас є приховане послання…', try:'Спробуйте понатискати на прапорці 😉',
+    p3:'Залишаємо вам частинку вашого дому й трохи спогадів про нього… А коли дійдете до Margaret і «Coraz bliżej Święta», подумайте про те, як багато нас об’єднує.',
+    sig:'Обійми від програміста ❤️', close:'Закрити' },
+  es: { code:'es', from:'Departamento de marketing', now:'ahora',
+    p1:'¡Hola, les escribe el departamento de marketing! 👋 ¿Ya lo tocaron todo? ¿O empezaron directamente por aquí?',
+    hidden:'Hay un mensaje escondido para ustedes…', try:'Intenten tocar las banderas 😉',
+    p3:'Les dejamos un pedacito de su hogar y algunos recuerdos de él… Y cuando lleguen a Margaret y «Coraz bliżej Święta», piensen en todo lo que nos une.',
+    sig:'Un abrazo del programador ❤️', close:'Cerrar' },
+  pt: { code:'pt-BR', from:'Departamento de marketing', now:'agora',
+    p1:'Oi, aqui é o departamento de marketing! 👋 Vocês já clicaram em tudo? Ou começaram direto por aqui?',
+    hidden:'Tem uma mensagem escondida para vocês…', try:'Experimentem tocar nas bandeiras 😉',
+    p3:'Deixamos para vocês um pedacinho da sua casa e algumas lembranças dela… E quando chegarem à Margaret e «Coraz bliżej Święta», pensem em quanta coisa nos une.',
+    sig:'Um abraço do programador ❤️', close:'Fechar' },
+  hi: { code:'hi', from:'मार्केटिंग विभाग', now:'अभी',
+    p1:'नमस्ते, यह मार्केटिंग विभाग है! 👋 क्या आपने सब कुछ छूकर देख लिया? या सीधे यहीं से शुरुआत की?',
+    hidden:'आपके लिए एक छिपा हुआ संदेश है…', try:'झंडों पर टैप करके देखिए 😉',
+    p3:'हम आपके लिए आपके घर का एक छोटा-सा हिस्सा और उससे जुड़ी कुछ यादें छोड़ रहे हैं… और जब आप Margaret के «Coraz bliżej Święta» तक पहुँचें, तो सोचिए कि हमें कितनी सारी चीज़ें आपस में जोड़ती हैं।',
+    sig:'प्रोग्रामर की ओर से एक प्यारी-सी झप्पी ❤️', close:'बंद करें' }
+};
+function setLang(k){
+  const d = I18N[k];
+  msg.querySelectorAll('[data-t]').forEach(e => e.textContent = d[e.dataset.t]);
+  msg.querySelector('.mx').setAttribute('aria-label', d.close);
+  msg.querySelectorAll('.mlang button').forEach(b => b.classList.toggle('on', b.dataset.l === k));
+  msg.setAttribute('lang', d.code);
+}
+function toggleMsg(open){
+  if (open === undefined) open = !msg.classList.contains('open');
+  msg.classList.toggle('open', open); infoBtn.classList.toggle('open', open); infoBtn.classList.add('seen');
+  infoBtn.setAttribute('aria-expanded', open); msg.setAttribute('aria-hidden', !open);
+  if (open) msg.querySelector('.mbody').scrollTop = 0;
+}
+infoBtn.addEventListener('click', e => { e.stopPropagation(); toggleMsg(); });
+msg.querySelector('.mx').addEventListener('click', () => toggleMsg(false));
+msg.querySelector('.mlang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); });
+document.addEventListener('click', e => { if (msg.classList.contains('open') && !msg.contains(e.target) && !infoBtn.contains(e.target)) toggleMsg(false); });
+setLang('pl');
+
+/* объятия двух человечков — «привет от программиста» */
+(function(){
+  const hug = msg.querySelector('.hug');
+  const fig = o => `<ellipse cx="0" cy="0" rx="24" ry="4" fill="#000" opacity=".18"/>
+    <rect x="-10" y="-50" width="11" height="48" rx="5" fill="${o.j2}"/><rect x="-2" y="-50" width="11" height="48" rx="5" fill="${o.j1}"/>
+    <ellipse cx="-3" cy="-3" rx="9" ry="4" fill="#2a2a2a"/><ellipse cx="6" cy="-3" rx="9" ry="4" fill="#3a3a3a"/>
+    <path d="M-18 -46 C-20 -72 -16 -102 0 -106 C16 -102 20 -74 18 -46Z" fill="${o.sw}"/>
+    <path d="M-19 -66 H19" stroke="#fff" stroke-width="4" stroke-dasharray="4 3" opacity=".9"/>
+    <rect x="-5" y="-114" width="10" height="10" rx="3" fill="${o.sk2}"/>
+    <circle cx="2" cy="-130" r="20" fill="${o.sk}"/><circle cx="21" cy="-128" r="3.6" fill="${o.sk}"/>${o.hair}
+    <circle class="eo" cx="12" cy="-134" r="2.5" fill="#222"/><path class="ec" d="M8.2 -133 q3.8 3.2 7.6 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="11" cy="-123" r="3.6" fill="#ff8a80" opacity=".55"/><path d="M10 -121 q5 4.5 10 -.5" stroke="#9b3b2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <g class="ad"><path d="M2 -98 C7 -84 9 -70 7 -58" stroke="${o.sw2}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="7" cy="-55" r="6" fill="${o.sk}"/></g>`;
+  const arm = o => `<g class="ahg"><path d="M0 -98 C18 -106 42 -104 56 -92" stroke="${o.sw2}" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="57" cy="-90" r="6" fill="${o.sk}"/></g>`;
+  const A = { sw:'#ff7a1a', sw2:'#e8650c', j1:'#3b4d70', j2:'#2c3a56', sk:'#f4cba8', sk2:'#e6b48f',
+    hair:`<path d="M-17 -128 C-20 -150 2 -158 14 -151 C23 -146 24 -139 22 -136 C13 -142 3 -143 -4 -139 C-9 -134 -12 -126 -15 -120Z" fill="#4a2c1d"/>` };
+  const B = { sw:'#2e9a52', sw2:'#23813f', j1:'#4a4f6a', j2:'#383c52', sk:'#ebb68d', sk2:'#d9a279',
+    hair:`<path d="M-19 -126 C-22 -152 6 -160 17 -150 C25 -144 25 -137 22 -134 C12 -142 1 -142 -6 -136 C-11 -128 -12 -114 -19 -104 C-25 -110 -22 -118 -19 -126Z" fill="#d9822b"/><circle cx="-17" cy="-143" r="7" fill="#d9822b"/>` };
+  const hearts = [[130,56,0],[116,70,.35],[144,70,.7]].map(([x,y,d]) => `<g transform="translate(${x} ${y})"><path class="ht" style="animation-delay:${d}s" d="M0 -3 C-2 -8 -9 -7 -9 -2 C-9 3 -3 6 0 9 C3 6 9 3 9 -2 C9 -7 2 -8 0 -3Z" fill="#ff4d6d"/></g>`).join('');
+  hug.innerHTML = `<g class="hA"><g transform="translate(108 184)">${fig(A)}</g></g><g class="hB"><g transform="translate(152 184) scale(-1 1)">${fig(B)}</g></g>
+    <g class="hA"><g transform="translate(108 184)">${arm(A)}</g></g><g class="hB"><g transform="translate(152 184) scale(-1 1)">${arm(B)}</g></g>${hearts}`;
+})();
 </script>
-<script src="office.js?v=4"></script>
+<script src="office.js?v=5"></script>
 <script src="gifts.js"></script>
 </body>
 </html>

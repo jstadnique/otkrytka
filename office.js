@@ -16,6 +16,8 @@
     <linearGradient id="oGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3a9b0"/><stop offset="1" stop-color="#858c94"/></linearGradient>
     <filter id="oGlowC" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>
     <filter id="oNight" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2 0 0 0 .02  0 .24 0 0 .03  0 0 .34 0 .07  0 0 0 1 0"/></filter>
+    <filter id="oFlagGlow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 .86  0 0 0 0 .55  0 0 0 .95 0" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="oInk" x="-30%" y="-20%" width="160%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius=".55" result="d"/><feFlood flood-color="#16240a"/><feComposite in2="d" operator="in" result="o"/><feDropShadow in="o" dx="0" dy=".6" stdDeviation=".5" flood-color="#000" flood-opacity=".35" result="os"/><feMerge><feMergeNode in="os"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <filter id="oNightS" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".45 0 0 0 .02  0 .48 0 0 .03  0 0 .58 0 .08  0 0 0 1 0"/></filter>
     <radialGradient id="oSpill"><stop offset="0" stop-color="#ffd27a" stop-opacity=".6"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".25"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
     <radialGradient id="oSpillW"><stop offset="0" stop-color="#fff6e0" stop-opacity=".55"/><stop offset=".5" stop-color="#fff0d0" stop-opacity=".2"/><stop offset="1" stop-color="#fff0d0" stop-opacity="0"/></radialGradient>
@@ -222,10 +224,13 @@
   .office .flagbtn.on .fw,.office .flagbtn.on .fsh,.office .flagbtn.on .fsway{animation-play-state:running}
   @keyframes fshadeF{0%,100%{opacity:0}50%{opacity:calc(var(--m) * .18)}}
   @keyframes fswayF{0%,100%{transform:rotate(calc(var(--m) * -1.8deg)) scaleX(1)}22%{transform:rotate(calc(var(--m) * .3deg)) scaleX(calc(1 - var(--m) * .03))}50%{transform:rotate(calc(var(--m) * 2.35deg)) scaleX(1)}76%{transform:rotate(calc(var(--m) * .3deg)) scaleX(calc(1 - var(--m) * .02))}}
-  /* флаги-кнопки: включённый на 20% крупнее, с золотой рамкой и нотой */
+  /* флаги-кнопки: включённый вдвое крупнее, с золотой рамкой и нотой; ночью он светится */
   .office .flagbtn{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .office .fbob{transform-box:fill-box;transform-origin:50% 100%;transform:var(--fs,none);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
-  .office .flagbtn.on{--fs:scale(1.2)}
+  .office .flagbtn.on{--fs:scale(2)}
+  .office .flagbtn.on.tap .fbob{animation:none}
+  body.dark .office .flagbtn .fbob{filter:url(#oNightS)}
+  body.dark .office .flagbtn.on .fbob{filter:url(#oFlagGlow)}
   .office .fring{opacity:0;transform-box:fill-box;transform-origin:center}
   .office .flagbtn:hover .fring{animation:none;opacity:.8}
   .office .flagbtn.on .fring{animation:none;opacity:.9;stroke-width:.9}
@@ -407,6 +412,7 @@
       <feGaussianBlur in="SourceGraphic" stdDeviation=".5" result="b2"/><feComponentTransfer in="b2" result="b2s"><feFuncA type="linear" slope=".35"/></feComponentTransfer>
       <feMerge><feMergeNode in="b1s"/><feMergeNode in="b2s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <g class="signlit" filter="url(#oSignGlow)">${SIGN.replace('sign.png', 'sign_night.png')}</g>`);   // ночная вывеска: «work» чисто белое
+  night.push(`<g filter="url(#oSignGlow)"><text class="grpLit" x="${sx+sw-3}" y="60.3" text-anchor="end" font-family="Montserrat, Arial, sans-serif" font-weight="500" font-size="8.6" letter-spacing=".9" fill="#fff6e2">${[...'GROUP'].map((c,i)=>`<tspan class="gl${i}">${c}</tspan>`).join('')}</text></g><g class="grpSpark"></g>`);
 
   /* ---------- гирлянды ---------- */
   const cols = ['#ff4d4d','#ffd84d','#4dc3ff','#7dff7a','#ff9a2a'];
@@ -427,7 +433,6 @@
   }
   garland(33, 24, 278, 32, 3);
   garland(111.5, 24, 278, 25, 2.5);
-  add(FLAGS);
 
   /* ---------- венок на воротах ---------- */
   add(`<circle cx="82.5" cy="136" r="7" fill="none" stroke="#1f7a3a" stroke-width="4"/><circle cx="82.5" cy="136" r="7" fill="none" stroke="#3aa35d" stroke-width="1.5" stroke-dasharray="2 3"/>`);
@@ -532,6 +537,28 @@
     css.push(`@keyframes pop${i}{0%,${pc(tl-0.02)}{opacity:0;transform:translate(${CX}px,${CTOP-2}px) scale(.3)}${pc(tl+0.08)}{opacity:1;transform:translate(${CX}px,${CTOP-2}px) scale(1.3)}${pc(tl+0.4)},100%{opacity:0;transform:translate(${CX}px,${CTOP-2}px) scale(1.9)}}
     .scene.on .office .pop${i}{animation:pop${i} ${CYCLE}s linear infinite}`);
   }
+
+  /* ---------- Гринч: вылезает из-за здания, крадётся по крыше, прыгает на сани и ныряет в трубу ----------
+     Нарисован лицом влево, ступни в (0,0). Позу задаёт скрипт ниже (ноги, руки, присед), всё синхронно с полётом Санты */
+  const GRINCH = `<g class="grFlip"><g class="grBody">
+    <g class="grLegB"><path d="M.9 -8.2 L1.6 -.9" stroke="#4e7d1f" stroke-width="1.8" stroke-linecap="round"/><path d="M2.2 -1.4 C.6 -1.9 -1.6 -1.6 -2.4 -.3 C-1.2 .4 1.2 .3 2.4 -.2Z" fill="#4e7d1f"/></g>
+    <g class="grArmB"><path d="M1 -14.6 C1.6 -12.4 1.2 -10.6 .2 -9.6" stroke="#5f8f26" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M.2 -9.6 l-1.4 .3 M.2 -9.6 l-1.1 1 M.2 -9.6 l-.3 1.3" stroke="#5f8f26" stroke-width=".6" stroke-linecap="round"/></g>
+    <path d="M-3.6 -8.4 C-6.6 -9.4 -6.8 -13.6 -4.2 -15.6 C-2.6 -16.9 1.4 -17.1 2.9 -15.7 C4.5 -14.1 4.4 -10.2 3.3 -8.5 C1.6 -7.3 -1.6 -7.3 -3.6 -8.4Z" fill="#76a83a"/>
+    <path d="M-4.6 -9.4 C-6 -11 -5.6 -13.4 -4 -14.4 C-3.4 -12 -3.6 -10.4 -4.6 -9.4Z" fill="#a5cf5a" opacity=".7"/>
+    <path d="M3.1 -15.4 l1 .6 -.6 .5 1 .7 -.8 .4 .9 .8 -.9 .3 .7 .9 -.9 .2" fill="none" stroke="#557f22" stroke-width=".45"/>
+    <g class="grLegF"><path d="M-1.4 -8.2 L-1.8 -.9" stroke="#5f8f26" stroke-width="1.9" stroke-linecap="round"/><path d="M-1.2 -1.4 C-2.8 -1.9 -5 -1.6 -5.8 -.3 C-4.6 .4 -2.2 .3 -1 -.2Z" fill="#5f8f26"/></g>
+    <path d="M-6.2 -20.2 C-6.6 -23.4 -4 -25.2 -1 -25 C1.9 -24.8 3.5 -23 3.3 -20.4 C3.1 -17.9 1.3 -16.3 -1.5 -16.2 C-4.3 -16.1 -6 -17.7 -6.2 -20.2Z" fill="#86b843"/>
+    <path d="M-3.4 -24.6 l-.6 -1.6 1.3 1 .3 -1.9 1 1.6 .9 -1.4 .3 1.8" fill="#86b843" stroke="#6a9a30" stroke-width=".3"/>
+    <path d="M-4.9 -21.6 q1 -.9 2 0 q-1 .7 -2 0Z M-2.4 -21.8 q1 -.9 2 0 q-1 .7 -2 0Z" fill="#f2e04a"/>
+    <circle cx="-4.2" cy="-21.6" r=".36" fill="#c62828"/><circle cx="-1.7" cy="-21.8" r=".36" fill="#c62828"/>
+    <path d="M-5.3 -22.6 L-3.2 -22.1 M-2.6 -22.3 L-.3 -23.1" stroke="#3d5f16" stroke-width=".55" stroke-linecap="round"/>
+    <ellipse cx="-6" cy="-20.3" rx=".6" ry=".5" fill="#4e7d1f"/>
+    <path d="M-5.7 -19.3 Q-3.6 -17 -.4 -18.5 Q.3 -18.9 .5 -19.7" fill="none" stroke="#2c4710" stroke-width=".5" stroke-linecap="round"/>
+    <path d="M-5 -18.9 Q-3.4 -17.6 -1.2 -18.3" stroke="#f2f0d0" stroke-width=".35" fill="none"/>
+    <g class="grArmF"><path d="M-.6 -14.8 C-1.6 -12.6 -2.4 -11 -3.6 -10.2" stroke="#6a9a30" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M-3.6 -10.2 l-1.3 -.5 M-3.6 -10.2 l-1.3 .5 M-3.6 -10.2 l-.7 1.1" stroke="#6a9a30" stroke-width=".6" stroke-linecap="round"/></g>
+  </g></g>`;
+  // ниже линии крыши Гринча не видно — так он «выбирается из-за здания» и проваливается в трубу
+  add(`<clipPath id="cpRoof"><rect x="-60" y="-140" width="420" height="162.5"/></clipPath><g class="grinch" clip-path="url(#cpRoof)" visibility="hidden"><g class="grPos" filter="url(#oInk)">${GRINCH}</g></g>`);
 
   /* дымоход поверх подарков — они исчезают внутри */
   const cx0 = CX - 7;
@@ -678,8 +705,9 @@
                  [151,44,84,17,'oSpillW',.5],[151,1,46,20,'oSpill',.6],[196,166,92,9,'oSpill',.6]]
     .map(([cx,cy,rx,ry,g,o]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${g})" opacity="${o}"/>`).join('');
   add(`<g class="night">${spill}${night.join('')}</g>`);
+  add(`<g class="flags">${FLAGS}</g>`);
 
-  add(`<g class="sleigh-fly">${sleighInner('s')}</g>`);
+  add(`<g class="sleigh-fly"><g class="dodge">${sleighInner('s')}</g></g>`);
 
   /* Санта появляется через 1 с после того, как проявилась сцена */
   const START = 1;
@@ -761,7 +789,7 @@
     const layer = document.createElement('div');
     layer.className = 'dropl';
     content.prepend(layer);
-    const t0 = performance.now(), THRU = 0.6;
+    const t0 = performance.now(), THRU = 2.6;   // 2 с подарок «в трубе», потом выпадает
     const next = DROPS.map(d => d.t + THRU);
     function drop(i){
       const sp = hill.spot(i), m = svgEl.getScreenCTM(), lr = layer.getBoundingClientRect();
@@ -792,7 +820,78 @@
       });
     }, 120);
   }
-  function startScene(){ runLights(); runDrops(); }
+  /* ---------- Гринч: сценарий на 3 полёта Санты (42 с), время берётся прямо из анимации саней ----------
+     8 с — вылезает из-за крыши справа, оглядывается; крадётся влево; на 2-м пролёте прыгает на сани,
+     сани взмывают вверх и уворачиваются; Гринч грозит кулаком, идёт к трубе, залезает на неё и ныряет внутрь */
+  function runGrinch(){
+    const gr = svgEl.querySelector('.grinch'), fly = svgEl.querySelector('.sleigh-fly'), dodge = svgEl.querySelector('.dodge');
+    if (!gr || !fly) return;
+    const q = c => gr.querySelector(c), gPos = q('.grPos'), gFlip = q('.grFlip'), gBody = q('.grBody'),
+          gLB = q('.grLegB'), gLF = q('.grLegF'), gAB = q('.grArmB'), gAF = q('.grArmF');
+    const ROOF = 21, GS = 1.6, TOP = CTOP + 0.5, CYC = CYCLE*3;
+    const seg = (T,a,b) => Math.min(1, Math.max(0, (T-a)/(b-a)));
+    const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u+2, 2)/2;
+    const walk = T => { const p = Math.sin(T*2*Math.PI/.8); return { lf: 26*p, lb: -26*p, af: -22*p, ab: 22*p, bob: -.6*Math.abs(Math.cos(T*2*Math.PI/.8)) }; };
+    const W1 = [10.6, 19.0, 262, 202], W2 = [21.2, 34.0, 202, 64];
+    function at(T){
+      if (T < 8 || T >= 35.95) return null;
+      if (T < 9.4){ const u = ease(seg(T, 8, 9.4)), w = Math.sin(T*14); return { x:262, y: ROOF + 30*(1-u), lf:12*w, lb:-12*w, af:150 + 15*w, ab:160 - 15*w }; }
+      if (T < 10.6){ const r = Math.sin(T*24); return { x:262, y:ROOF, face: (T > 9.65 && T < 10.15) ? -1 : 1, af: 50 + 14*r, ab: 40 - 14*r }; }   // оглядывается и потирает руки
+      if (T < W1[1]) return { x: W1[2] + (W1[3]-W1[2])*seg(T, W1[0], W1[1]), y: ROOF, ...walk(T) };
+      if (T < 19.15) return { x: W1[3], y: ROOF, sq: 1 - .2*seg(T, 19.0, 19.15), af: -25, ab: -20, lf: 18, lb: -12 };          // присел
+      if (T < 19.85){ const u = seg(T, 19.15, 19.85); return { x: W1[3] - 4*u, y: ROOF - 17*Math.sin(Math.PI*u), sq: 1.06, af: 168, ab: 155, lf: 32, lb: -24 }; }   // прыжок, руки к саням
+      if (T < 20.0) return { x: W1[3] - 4, y: ROOF, sq: .82 + 1.2*seg(T, 19.85, 20.0)*.15 };
+      if (T < W2[0]){ const r = Math.sin(T*22); return { x: W1[3] - 4, y: ROOF - Math.abs(Math.sin(T*9))*1.2, af: 145 + 25*r, ab: -10 }; }   // грозит кулаком вслед
+      if (T < W2[1]) return { x: (W1[3]-4) + (W2[3]-(W1[3]-4))*seg(T, W2[0], W2[1]), y: ROOF, ...walk(T) };
+      if (T < 35.0){ const u = seg(T, 34.0, 35.0), c = Math.sin(T*26); return { x: W2[3] - (W2[3]-CX)*Math.min(1, u*1.6), y: ROOF - (ROOF-TOP)*ease(u), af: 150 + 25*c, ab: 150 - 25*c, lf: 20*c, lb: -20*c }; }   // карабкается на трубу
+      if (T < 35.4){ const r = Math.sin(T*30); return { x: CX, y: TOP, af: 45 + 12*r, ab: 35 - 12*r, bob: -.4*Math.abs(r) }; }   // ухмыляется на трубе
+      const u = seg(T, 35.4, 35.95); return { x: CX, y: TOP - 4*Math.sin(Math.PI*Math.min(1, u*2.2)) + (u > .45 ? 36*Math.pow((u-.45)/.55, 1.6) : 0), af: 172, ab: 168, lf: 6, lb: -6 };   // ныряет
+    }
+    // сани уворачиваются от прыжка: взмывают и кренятся (локальные координаты саней, центр ~ x 95)
+    const dodgeAt = T => { if (T < 18.9 || T > 20.1) return null; const u = seg(T, 18.9, 20.1), k = Math.sin(Math.PI*u);
+      return `translate(${(-4*k).toFixed(2)} ${(-12*k*(1.15 - .3*u)).toFixed(2)}) rotate(${(-10*k*(1 - .6*u)).toFixed(2)} 95 -10)`; };
+    const tr = (el, v) => el.setAttribute('transform', v);
+    let shown = false;
+    (function frame(){
+      const a = fly.getAnimations ? fly.getAnimations()[0] : null;
+      const t = a && a.currentTime != null ? a.currentTime/1000 - START : -1;
+      const T = t < 0 ? -1 : t % CYC;
+      const g = T < 0 ? null : at(T);
+      if (g){
+        if (!shown){ gr.setAttribute('visibility', 'visible'); shown = true; }
+        tr(gPos, `translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})`);
+        tr(gFlip, `scale(${(g.face || 1)*GS} ${GS})`);
+        tr(gBody, `translate(0 ${(g.bob || 0).toFixed(2)}) scale(1 ${(g.sq || 1).toFixed(3)})`);
+        tr(gLB, `rotate(${(g.lb || 0).toFixed(1)} .9 -8.2)`); tr(gLF, `rotate(${(g.lf || 0).toFixed(1)} -1.4 -8.2)`);
+        tr(gAB, `rotate(${(g.ab || 0).toFixed(1)} 1 -14.6)`); tr(gAF, `rotate(${(g.af || 0).toFixed(1)} -.6 -14.8)`);
+      } else if (shown){ gr.setAttribute('visibility', 'hidden'); shown = false; }
+      const d = T < 0 ? null : dodgeAt(T);
+      if (d) dodge.setAttribute('transform', d); else if (dodge.hasAttribute('transform')) dodge.removeAttribute('transform');
+      requestAnimationFrame(frame);
+    })();
+  }
+  /* ночью одна случайная буква GROUP раз в 5 с то мигает, то «коротит» с искрами */
+  function runGroup(){
+    const txt = svgEl.querySelector('.grpLit'), sp = svgEl.querySelector('.grpSpark');
+    if (!txt || !txt.animate) return;
+    setInterval(() => {
+      if (!document.body.classList.contains('dark') || document.hidden) return;
+      const i = Math.floor(Math.random()*5), ts = txt.querySelector('.gl'+i), short = Math.random() < .5;
+      const k = short ? [1,.08,1,.04,.9,.12,1,.06,.7,1] : [1,.3,1,.2,1];
+      ts.animate(k.map(v => ({ fillOpacity: v })), { duration: short ? 1100 : 650, easing: 'linear' });
+      if (!short) return;
+      let r; try{ r = txt.getExtentOfChar(i); }catch(e){ return; }
+      const x = r.x + r.width/2, y = r.y + r.height*.35;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.innerHTML = [0,1,2,3,4].map(j => { const a = -2.6 + j*1.3 + Math.random()*.4, L = 2.4 + Math.random()*2.4;
+        return `<path d="M${x.toFixed(2)} ${y.toFixed(2)}l${(Math.cos(a)*L).toFixed(2)} ${(Math.sin(a)*L).toFixed(2)}" stroke="${j%2 ? '#fff' : '#ffe27a'}" stroke-width=".45" stroke-linecap="round"/>`; }).join('')
+        + `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.6" fill="#fff3b0" opacity=".8"/>`;
+      sp.appendChild(g);
+      g.animate([{ opacity: 1 }, { opacity: .2 }, { opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 120 }).onfinish = () => g.remove();
+      setTimeout(() => g.remove(), 900);
+    }, 5000);
+  }
+  function startScene(){ runLights(); runDrops(); runGrinch(); runGroup(); }
   if (sceneEl){
     if (sceneEl.classList.contains('on')) startScene();
     else { const mo = new MutationObserver(() => { if (sceneEl.classList.contains('on')){ mo.disconnect(); startScene(); } }); mo.observe(sceneEl, {attributes:true, attributeFilter:['class']}); }
