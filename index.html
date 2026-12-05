@@ -164,13 +164,27 @@
   @keyframes fadeUp{0%{opacity:0;transform:translateY(30px) scale(.97);filter:blur(5px)}60%{opacity:1;transform:translateY(-4px) scale(1.003);filter:blur(0)}100%{opacity:1;transform:none}}
   .content .logo{filter:none}
 
-  /* ===== Огромный Санта пролетает внутри проёма двери (за открытой створкой) ===== */
-  #flyby{position:absolute;inset:0;pointer-events:none;display:none}
-  #intro.opening #flyby{display:block}
-  #flyby .fb{position:absolute;left:0;top:0;width:2000px;max-width:none;will-change:transform;filter:none}
-  #flyby .fb svg{display:block;width:100%;height:auto;overflow:visible}
-  #flyby .throw{animation:fbwave .42s ease-in-out infinite alternate}
+  /* ===== Упряжка летит на камеру внутри проёма двери: слой в экранных координатах (компенсирует зум сцены) ===== */
+  #team{position:absolute;display:none;pointer-events:none}
+  #intro.opening #team{display:block}
+  #team .tm{position:absolute;left:50%;top:50%;max-width:none;filter:none;backface-visibility:hidden}
+  #team .tm svg{display:block;width:100%;height:100%;overflow:visible}
+  #team .reins{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #team .reins path{fill:none;stroke:#f6c94c;stroke-linecap:round}
+  #team .throw{animation:fbwave .42s ease-in-out infinite alternate}
   @keyframes fbwave{from{transform:rotate(-80deg)}to{transform:rotate(-25deg)}}
+
+  /* ===== Сборка открытки после пролёта: ёлки, игрушки, венок, логотип — по очереди ===== */
+  .card.asm .pine{animation:pineIn .9s cubic-bezier(.2,.9,.3,1.12) .05s backwards}
+  .card.asm .pine.r{animation-delay:.18s}
+  @keyframes pineIn{from{opacity:0;translate:0 -75%}}
+  .card.asm .orn{animation:ornIn 1.3s cubic-bezier(.3,1.45,.5,1) .35s backwards,swing 3.6s ease-in-out infinite}
+  .card.asm .orn.o2{animation-delay:.5s,-1.8s}
+  @keyframes ornIn{from{opacity:0;translate:0 -170px}}
+  .wreath.rv.on{animation:wreathIn 1.35s cubic-bezier(.2,.85,.25,1) forwards}
+  @keyframes wreathIn{0%{opacity:0;transform:scale(.25) rotate(-220deg);filter:blur(4px)}60%{opacity:1;transform:scale(1.05) rotate(8deg);filter:blur(0)}100%{opacity:1;transform:none}}
+  .wreath.rv.on .logo{animation:logoIn .75s cubic-bezier(.3,1.6,.5,1) .85s backwards}
+  @keyframes logoIn{from{opacity:0;scale:.3}}
 
   /* ===== Венок вокруг логотипа (рисуется кодом) ===== */
   .wreath{position:relative;width:min(262px,76vw);margin:0 auto}
@@ -302,8 +316,8 @@
   .msg canvas.flags{aspect-ratio:300/84}
   .msg canvas.hearts{aspect-ratio:300/170}
   .msg .mtime.typing{color:var(--gold-2);font-style:italic}
-  .msg .mlang{display:flex;gap:6px;padding:9px 10px 11px;border-top:1px solid rgba(255,255,255,.12)}
-  .msg .mlang button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:11px;border:1px solid rgba(255,255,255,.22);
+  .msg .mlang{display:flex;gap:5px;padding:9px 8px 11px;border-top:1px solid rgba(255,255,255,.12)}
+  .msg .mlang button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 2px;border-radius:11px;border:1px solid rgba(255,255,255,.22);
     background:rgba(255,255,255,.06);color:#fff;font:700 12px Montserrat,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .msg .mlang button.on{background:var(--gold);color:#0b4a2b;border-color:var(--gold)}
   .msg .mlang svg{width:18px;height:12px;border-radius:2px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.3)}
@@ -337,7 +351,7 @@
 <div id="intro">
   <div class="stage">
     <svg class="wall" viewBox="0 0 360 640" aria-hidden="true"></svg>
-    <div class="doorway"><div id="flyby" aria-hidden="true"><div class="office fb" id="fbHost"></div></div><div class="leaf"><svg viewBox="0 0 248 552" aria-hidden="true"></svg></div></div>
+    <div class="doorway"><div id="team" aria-hidden="true"></div><div class="leaf"><svg viewBox="0 0 248 552" aria-hidden="true"></svg></div></div>
     <div class="spill"></div>
     <div class="iring"></div>
     <svg class="ihand" viewBox="0 0 40 48" aria-hidden="true"><path d="M15 3.5a3.6 3.6 0 0 1 7.2 0V20l1.4-.4a3.5 3.5 0 0 1 4.1 1.6l.3.5 1-.2a3.5 3.5 0 0 1 4 2l.3.6.6-.1a3.4 3.4 0 0 1 3.8 3.4V36c0 6.6-5.2 11-11.6 11h-3.4c-4.4 0-7.4-2.4-9.4-6.4L6.4 29.8a3.3 3.3 0 0 1 5.6-3.4l3 4.2z" fill="#fff" stroke="#2a2a2a" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -419,6 +433,7 @@
   <div class="mbody"><p class="sr"></p><div class="chat" aria-hidden="true"></div></div>
   <div class="mlang">
     <button type="button" data-l="pl"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#dc143c"/></svg>PL</button>
+    <button type="button" data-l="en"><svg viewBox="0 0 18 12"><rect width="18" height="12" fill="#012169"/><path d="M0 0L18 12M18 0L0 12" stroke="#fff" stroke-width="2.4"/><path d="M0 0L18 12M18 0L0 12" stroke="#c8102e" stroke-width=".9"/><path d="M9 0V12M0 6H18" stroke="#fff" stroke-width="3.6"/><path d="M9 0V12M0 6H18" stroke="#c8102e" stroke-width="2"/></svg>EN</button>
     <button type="button" data-l="ua"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#0057b7"/><rect y="6" width="18" height="6" fill="#ffd700"/></svg>UA</button>
     <button type="button" data-l="es"><svg viewBox="0 0 18 12"><rect width="18" height="6" fill="#fcd116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#ce1126"/></svg>ES</button>
     <button type="button" data-l="pt"><svg viewBox="0 0 18 12"><rect width="18" height="12" fill="#009b3a"/><path d="M9 1.4 L16.4 6 L9 10.6 L1.6 6Z" fill="#fedf00"/><circle cx="9" cy="6" r="2.6" fill="#002776"/></svg>PT</button>
@@ -631,38 +646,66 @@ function openCard(){
   doorSound();
   intro.classList.add('opening');
   const rv = [...document.querySelectorAll('.rv')], card = document.getElementById('card');
+  // сборка открытки: ёлки и игрушки (CSS, .asm), венок с логотипом, выключатель, дальше блоки по очереди
   const showCard = t => {
-    rv.forEach((el, i) => setTimeout(() => el.classList.add('on'), t + i*300));
-    setTimeout(() => lightSw.classList.add('show','hint'), t + 450);
+    card.classList.add('asm');
+    const at = [250, 1350, 1650, 1950];
+    rv.forEach((el, i) => setTimeout(() => el.classList.add('on'), t + (at[i] ?? 1950 + (i - 3)*300)));
+    setTimeout(() => lightSw.classList.add('show','hint'), t + 1050);
     [t+2500, t+11000, t+22000].forEach(x => setTimeout(ornHint, x));
   };
   if (!window.gsap){ intro.classList.add('hide'); document.body.classList.add('opened'); showCard(200); return; }
   window.scrollTo(0, 0);
   const stage = intro.querySelector('.stage'), leaf = intro.querySelector('.leaf'), knob = intro.querySelector('.knob'),
-        door = intro.querySelector('.doorway'), fb = document.getElementById('fbHost'), fbSvg = fb.querySelector('svg');
-  const vh = innerHeight, dw = door.offsetWidth, dh = door.offsetHeight;
-  // масштаб: баннер (21 ед. из 56 по высоте рисунка 250×56) ≈ 40% высоты проёма
-  const u = dh * .40 / 21, fw = 250 * u, fh = 56 * u;
-  fb.style.width = fw + 'px';
-  const by = dh * .58 - 36.5 * u;          // центр баннера (y = −1.5 в рисунке) — чуть ниже середины проёма
-  // сани и Санта уже пролетели: в момент открытия в проёме начало флага; камера сразу летит сквозь него
-  const sp = (dw + fw) / 3.6, x0 = dw*.9 - 142*u;                                // 142 ед. — от края рисунка до начала флага
+        door = intro.querySelector('.doorway'), team = document.getElementById('team');
+  /* слой упряжки = весь экран в экранных пикселях; scale(1/S) гасит зум сцены, проём двери обрезает его аркой */
+  const VW = innerWidth, VH = innerHeight, dr = door.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  Object.assign(team.style, { left: -dr.left + 'px', top: -dr.top + 'px', width: VW + 'px', height: VH + 'px',
+    transformOrigin: `${sr.left + sr.width*.5}px ${sr.top + sr.height*.57}px`, perspective: `${Math.round(VH*.86)}px` });
+  const F = VH*.86, cx = VW/2, cy = VH/2, V = 2000, DMIN = 30;
+  const parts = [...team.querySelectorAll('.tm')], reins = team.querySelector('.reins'), r1 = reins.querySelector('.r1'), r2 = reins.querySelector('.r2');
+  reins.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+  // T — когда участник пролетает камеру; xp/yp — где именно (олени веером, Санта — прямо сквозь нас)
+  const M = [ { T: 2.05, xp:  70, yp: -60, ry: 28 },     // флаг
+              { T: 1.78, xp:   0, yp:  30, ry: 26 },     // сани с Сантой
+              { T: 1.52, xp: -60, yp: -10, ry: 30 },     // олени: третий, второй, первый (ведущий)
+              { T: 1.38, xp:  85, yp:  10, ry: 30 },
+              { T: 1.25, xp: -80, yp: -25, ry: 32 } ];
+  const AN = [ [[-208,-36],[-208,40]], [[-48,0],[76,16]], [[4,1]], [[4,1]], [[4,1]] ];   // точки вожжей/верёвок на карточках, px
+  const proj = (m, [lx, ly]) => { const a = m.ry*Math.PI/180, X = m.X + lx*Math.cos(a), Z = m.Z - lx*Math.sin(a), d = F - Z;
+    return d < 60 ? null : [cx + X*F/d, cy + (m.Y + ly)*F/d, F/d]; };
+  const seg = (a, b) => a && b ? `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}` : '';
+  const fly = { t: 0 };
+  function drawTeam(){
+    const t = fly.t, S = gsap.getProperty(stage, 'scale') || 1;
+    team.style.transform = `scale(${1/S})`;
+    M.forEach((m, i) => {
+      const d = DMIN + V*(m.T - t), el = parts[i];
+      if (d < 22){ el.style.visibility = 'hidden'; m.Z = -1e9; return; }
+      m.X = m.xp + (d - DMIN)*.12; m.Y = m.yp - (d - DMIN)*.065 + Math.sin(t*(i > 1 ? 9 : 5) + i*1.7)*(i > 1 ? 7 : 5); m.Z = F - d;
+      el.style.visibility = 'visible';
+      el.style.opacity = Math.min(1, (d - 22)/110).toFixed(3);
+      el.style.transform = `translate3d(${m.X.toFixed(1)}px,${m.Y.toFixed(1)}px,${m.Z.toFixed(1)}px) rotateY(${m.ry}deg) rotateZ(${(Math.sin(t*3 + i)*3).toFixed(2)}deg)`;
+    });
+    // вожжи: от рук Санты к оленям по цепочке; верёвки от саней к древку флага
+    const P = M.map((m, i) => AN[i].map(p => m.Z > -1e8 ? proj(m, p) : null));
+    r1.setAttribute('d', seg(P[1][0], P[2][0]) + seg(P[2][0], P[3][0]) + seg(P[3][0], P[4][0]));
+    r2.setAttribute('d', seg(P[1][1], P[0][0]) + seg(P[1][1], P[0][1]));
+    const w = P[2][0] ? Math.min(7, Math.max(.6, P[2][0][2]*2.2)) : 1;
+    r1.style.strokeWidth = w; r2.style.strokeWidth = w*.8;
+  }
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
   tl.to(knob, { rotation: -70, transformOrigin: '50% 50%', duration: .28, ease: 'power1.out' }, 0)
-    .to(leaf, { rotationY: 60, duration: .8, ease: 'power2.out' }, .1)           // дверь открылась — внутри зелёная открытка и флаг
+    .to(leaf, { rotationY: 60, duration: .8, ease: 'power2.out' }, .1)           // дверь открывается — внутри летит упряжка
     .call(() => santaSound(), null, .05)
-    .fromTo(fb, { x: x0, y: by + fh*.02, rotation: -1.5 },
-                { x: x0 - sp*2.4, y: by - fh*.03, rotation: 1.5, duration: 2.4, ease: 'none' }, 0)
-    .fromTo(fbSvg, { y: -fh*.03 }, { y: fh*.03, duration: .45, yoyo: true, repeat: 4, ease: 'sine.inOut' }, 0)
-    .addLabel('dolly', .55)                                                       // без паузы: камера входит в дверь сквозь флаг
+    .fromTo(fly, { t: 0 }, { t: 2.4, duration: 2.4, ease: 'none', onUpdate: drawTeam, immediateRender: true }, 0)
+    .addLabel('dolly', .35)                                                       // зум сразу: камера влетает в проём
     .to(leaf, { rotationY: 86, duration: .9 }, 'dolly')
-    .to(stage, { scale: 9, transformOrigin: '50% 57%', duration: 1.1, ease: 'power3.in' }, 'dolly')
-    .to(fb, { opacity: 0, duration: .3, ease: 'power1.in' }, 'dolly+=0.72')       // флаг «пролетает» мимо камеры
-    .call(() => document.body.classList.add('opened'), null, 'dolly+=1.0')
-    .to(intro, { opacity: 0, duration: .55, ease: 'power1.out' }, 'dolly+=1.05')   // зелёный проём → зелёная открытка
-    .fromTo(card.children, { y: vh*.42 }, { y: 0, duration: 2, ease: 'power3.out', clearProps: 'transform', immediateRender: false }, 'dolly+=1.0')
-    .call(() => showCard(0), null, 'dolly+=1.2')
-    .call(() => { intro.classList.add('hide'); }, null, 'dolly+=1.65');
+    .to(stage, { scale: 9, transformOrigin: '50% 57%', duration: 1.5, ease: 'power2.in' }, 'dolly')
+    .call(() => document.body.classList.add('opened'), null, 1.85)
+    .call(() => showCard(0), null, 1.9)                                           // упряжка пролетела — открытка собирается
+    .to(intro, { opacity: 0, duration: .5, ease: 'power1.out' }, 1.95)
+    .call(() => { intro.classList.add('hide'); }, null, 2.5);
 }
 
 /* звук пролёта Санты: свист ветра справа налево, бубенцы оленей и волшебный звон-арпеджио */
@@ -921,6 +964,9 @@ const I18N = {
   pl: { code:'pl', from:'Pokój nr 14', now:'teraz', typing:'pisze…', close:'Zamknij',
     p1:'Ho-ho-ho! Tu dział marketingu. Myślę, że znajdziesz w tej kartce wszystkie przyciski… oprócz jednego. Dlatego łap podpowiedź:',
     p3:'Mimo że w naszym pokoju jest ciemno i zimno, w naszych sercach jest jasno i ciepło. Poznaj cząstki innych kultur i pomyśl o tym, że łączy nas o wiele więcej, niż się wydaje.' },
+  en: { code:'en', from:'Room 14', now:'now', typing:'typing…', close:'Close',
+    p1:'Ho-ho-ho! Marketing here. I think you’ll find every button on this card… except one. So here’s a hint:',
+    p3:'Even though it’s dark and cold in our room, it’s bright and warm in our hearts. Discover little pieces of other cultures and think about how much more unites us than it seems.' },
   ua: { code:'uk', from:'Кабінет №14', now:'зараз', typing:'друкує…', close:'Закрити',
     p1:'Хо-хо-хо! Це відділ маркетингу. Думаю, ти знайдеш у цій листівці всі кнопки… крім однієї. Тому тримай підказку:',
     p3:'Хоч у нашому кабінеті темно й холодно, у наших серцях світло й тепло. Познайомся з частинками інших культур і подумай про те, що нас об’єднує набагато більше, ніж здається.' },
@@ -980,10 +1026,21 @@ const CodeArt = (() => {
     g.closePath(); g.fill(); g.globalAlpha = 1;
   }
 
-  const RING = (() => { const N = 14, pts = [], L = [0]; let acc = 0;
-    for (let i = 0; i <= 720; i++){ const a = -Math.PI/2 + i/720*Math.PI*2; pts.push([150 + Math.cos(a)*116, 86 + Math.sin(a)*60]);
-      if (i){ acc += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); L.push(acc); } }
-    const out = []; for (let k = 0, j = 0; k < N; k++){ const want = k/N*acc; while (L[j] < want) j++; out.push(pts[j]); } return out; })();
+  // 14 случайных мест в сцене: не налезают друг на друга, центр свободен; на каждый круг — новый набор
+  const SPOTS = new Map();
+  function scatter(n){
+    if (SPOTS.has(n)) return SPOTS.get(n);
+    let a = ((n + 1)*2654435761) >>> 0; const rnd = () => (a = (Math.imul(a, 1664525) + 1013904223) >>> 0)/4294967296;
+    const pts = [];
+    for (let i = 0; pts.length < 14 && i < 4000; i++){
+      const w = 20 + rnd()*12, x = 18 + rnd()*264, y = 15 + rnd()*140;
+      if (Math.hypot((x - 150)/1.7, y - 86) < 30) continue;
+      if (pts.some(([px, py, pw]) => Math.hypot(px - x, (py - y)*1.2) < (pw + w)*.6)) continue;
+      pts.push([x, y, w]);
+    }
+    if (SPOTS.size > 3) SPOTS.delete(SPOTS.keys().next().value);
+    SPOTS.set(n, pts); return pts;
+  }
   // эмблема SmartWork (рукопожатие) — белая маска, превращается в «код» по клеткам
   const EMB = new Image(); EMB.src = 'emblem.png';
   function embMask(s){
@@ -1003,30 +1060,42 @@ const CodeArt = (() => {
       cells(s, t, put){
         const { cols, rows } = s, n = FLAGS.length, slot = cols/n, fw = Math.round(slot*.68), fh = Math.max(4, Math.round(rows*.36)), top = 2;
         const ar = fw*s.cw/(fh*s.fs), sh = Math.floor(t*9);
+        const PH = rows - top + 1, CS = .055;                                // CS — секунд на столбец
         FLAGS.forEach((code, k) => {
-          const t0 = .2 + k*.45; if (t < t0) return;                         // флаги появляются по очереди
-          const age = t - t0, p0 = Math.round(k*slot + (slot - fw - 1)/2);
-          for (let r = top - 1; r < rows; r++) put(p0, r, r === top - 1 ? 'o' : '|', .8, age);   // древко
+          const age = t - (.15 + k*.5); if (age < 0) return;                 // флаги появляются по очереди
+          const p0 = Math.round(k*slot + (slot - fw - 1)/2);
+          // 1) древко растёт снизу вверх, на конце — курсор
+          const ph = Math.min(PH, Math.floor(age/.3*PH));
+          for (let i = 0; i < ph; i++){ const r = rows - 1 - i, tip = i === ph - 1 && ph < PH;
+            put(p0, r, tip ? '█' : r === top - 1 ? 'o' : '|', tip ? 1 : .8, tip ? 2 : 0); }
+          if (ph < PH) return;
+          // 2) полотно набирается столбцами от древка: курсор, за ним мелькающие символы, потом текст кода
+          const typed = (age - .3)/CS, done = .3 + fw*CS, wave = seg(age, done, done + .8);
           for (let c = 0; c < fw; c++){
-            const x = c/fw, ph = c*.55 - t*4.2 + k*1.3, dy = Math.sin(ph)*x, shade = .8 + .2*Math.cos(ph);
+            const lag = typed - c; if (lag < 0) break;
+            const x = c/fw, phs = c*.55 - t*4.2 + k*1.3, dy = Math.sin(phs)*x*wave, shade = .8 + .2*Math.cos(phs)*wave;
             for (let r = top - 2; r < top + fh + 2; r++){
               const v = (r + .5 - top - dy)/fh; if (v < 0 || v >= 1) continue;
-              const ch = FTXT[(c + r*3 + sh) % FTXT.length];
-              put(p0 + 1 + c, r, ch === ' ' ? '·' : ch, flagLum(code, (c + .5)/fw, v, ar)*shade, age);
+              if (lag < 1) put(p0 + 1 + c, r, '█', 1, 2);
+              else if (lag < 3.5) put(p0 + 1 + c, r, '', .95, 1);
+              else { const ch = FTXT[(c + r*3 + sh) % FTXT.length]; put(p0 + 1 + c, r, ch === ' ' ? '·' : ch, flagLum(code, (c + .5)/fw, v, ar)*shade, 0); }
             }
           }
+          // курсор ещё немного мигает справа от готового флага
+          if (age > done && age < done + .9 && Math.floor(age*5) % 2 === 0) put(p0 + 1 + fw, top + fh - 1, '_', 1, 2);
         });
       } },
     hearts: { H:170, fs:6, still:5,
       draw(g, t){
         const cx = 150, cy = 86, P = 9.6, c = t < 2 ? -1 : (t - 2) % P;   // c — фаза цикла (после первого появления)
+        const n = t < 2 ? 0 : Math.floor((t - 2)/P);
         const merge = c < 0 ? 0 : c < 7 ? seg(c, .6, 1.8) : 1 - seg(c, 7.6, 8.8);   // летят в центр / обратно на круг
         const big = c < 0 || c > 5.2 ? 0 : seg(c, 1.6, 2.1);                         // одно большое сердце
         const bt = (c - 2.1) % 1.1, beat = c > 2.1 && c < 4.3 ? Math.exp(-(((bt - .08)/.06)**2)) + .6*Math.exp(-(((bt - .32)/.07)**2)) : 0;
-        RING.forEach(([px, py], k) => {
-          py += Math.sin(t*2 + k)*3*(1 - merge);
+        scatter(c >= 7 ? n + 1 : n).forEach(([px, py, w], k) => {          // после эмблемы — разлетаются на новые места
+          px += Math.cos(t*1.6 + k*2)*2*(1 - merge); py += Math.sin(t*2 + k)*3*(1 - merge);
           const show = c < 0 ? seg(t, .2 + k*.1, .5 + k*.1) : c < 7 ? 1 - big : seg(c, 7.5, 8);
-          heart(g, px + (cx - px)*merge, py + (cy - py)*merge, 26 - 8*merge, show);
+          heart(g, px + (cx - px)*merge, py + (cy - py)*merge, w - (w - 18)*merge, show);
         });
         heart(g, cx, cy + 4, 124*(.45 + .55*big)*(1 + .07*beat), big);
         // q — какая доля клеток уже стала эмблемой; sweep — блик по эмблеме
@@ -1056,9 +1125,9 @@ const CodeArt = (() => {
     if (sc.cells){
       sc.cells(s, t, (c, r, ch, a, age) => {
         if (c < 0 || c >= cols || r < 0 || r >= rows) return;
-        if (age < .35){ ch = LV[4][(Math.random()*8) | 0]; a = .95; }          // «расшифровка» при появлении
-        else if (Math.random() < .008) ch = LV[3][(Math.random()*14) | 0];      // редкие глитчи
-        ctx.fillStyle = white(.1 + .9*a*a); ctx.fillText(ch, c*cw, r*fs);   // тёмные полосы флага — тусклее
+        if (age === 1){ const set = LV[3 + ((Math.random()*2) | 0)]; ch = set[(Math.random()*set.length) | 0]; }   // «шум» перед курсором
+        else if (!age && Math.random() < .008) ch = LV[3][(Math.random()*14) | 0];                                 // редкие глитчи
+        ctx.fillStyle = white(age ? a : .1 + .9*a*a); ctx.fillText(ch, c*cw, r*fs);   // тёмные полосы флага — тусклее
       });
       return;
     }
@@ -1148,7 +1217,7 @@ const Chat = (() => {
       await say(d.p1, id, d.code);
       await wait(450, id);
       scene('flags');
-      await wait(2900, id);                      // флаги появляются по очереди
+      await wait(3000, id);                      // флаги «печатаются» по очереди
       await say(d.p3, id, d.code);
       await wait(500, id);
       scene('hearts');
@@ -1176,7 +1245,7 @@ msg.querySelector('.mlang').addEventListener('click', e => { const b = e.target.
 document.addEventListener('click', e => { if (msg.classList.contains('open') && !msg.contains(e.target) && !infoBtn.contains(e.target)) toggleMsg(false); });
 setLang('pl');
 </script>
-<script src="office.js?v=6"></script>
+<script src="office.js?v=7"></script>
 <script src="gifts.js"></script>
 </body>
 </html>

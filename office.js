@@ -745,9 +745,17 @@
   document.head.appendChild(style);
   host.innerHTML = `<svg viewBox="0 -42 300 222" role="img" aria-label="Biuro SmartWork w świątecznej odsłonie">${out.join('')}</svg>`;
 
-  /* крупный пролёт Санты сразу после открытия подарка (градиенты берутся из defs сцены) */
-  const fbHost = document.getElementById('fbHost');
-  if (fbHost) fbHost.innerHTML = `<svg viewBox="-20 -38 250 56" aria-hidden="true">${sleighInner('f')}</svg>`;
+  /* пролёт упряжки на камеру после открытия двери: каждый олень, сани с Сантой и флаг — отдельная «карточка»
+     в 3D (градиенты берутся из defs сцены). Порядок в DOM — от дальнего к ближнему. */
+  const team = document.getElementById('team');
+  if (team){
+    const part = (cls, vb, w, h, inner) => `<div class="tm office ${cls}" style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px"><svg viewBox="${vb}" aria-hidden="true">${inner}</svg></div>`;
+    const { flag, strips } = bannerParts('f');
+    team.innerHTML = `<svg class="reins" aria-hidden="true"><path class="r1"/><path class="r2"/></svg>` +
+      part('tb', '119 -15 110 26', 440, 104, `<rect x="${FX0-0.8}" y="-14" width="1.6" height="24" rx=".8" fill="#f6c94c"/><defs>${flag}</defs><g class="banner">${strips}</g>`) +
+      part('ts', '62 -34 54 44', 216, 176, `<g class="sleigh-bob">${santa}</g>`) +
+      [2, 1, 0].map(i => part('td', '-18 -19 34 33', 136, 132, deer(0, i))).join('');
+  }
 
   /* «2027» по кругу: за 20 с лишние окошки гаснут по одному в разных местах, цифры держатся
      и мягко светятся, затем свет так же по одному включается обратно — и всё сначала */
