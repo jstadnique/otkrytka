@@ -413,7 +413,7 @@
   /* ---------- Днём (свет включён) Гринч раз в 5 с подтягивается из-за заднего сугроба — видны только голова и шея,
      высовывает руку, хватает подарок из заднего ряда и утаскивает его за сугроб. Через 12 с подарок снова на месте ---------- */
   (function grinchThief(){
-    const SV = 'http://www.w3.org/2000/svg', S = 1.5, K = 3.1*S;   // S — во сколько раз Гринч крупнее исходного
+    const SV = 'http://www.w3.org/2000/svg', S = 1.8, K = 3.1*S;   // S — во сколько раз Гринч крупнее исходного
     const crest = x => Math.min(...BACKD.map(d => domeY(d, x)));
     const backG = [...hbG.children].filter(n => n.classList && n.classList.contains('gift')).slice(0, BACK.length);
     // кого можно утащить: мешок, шляпная коробка, картина; side — с какой стороны выглядывать (0 — любой), off — насколько в стороне
@@ -424,14 +424,14 @@
     hbG.insertBefore(layB, hbG.firstChild);
     hbG.insertBefore(layF, backG[backG.length - 1].nextSibling);
     const head = mk('g'), carryB = mk('g'), carryF = mk('g'), armO = mk('path'), arm = mk('path'), hF = mk('g'), hB = mk('g');
-    layB.append(head, carryB); layF.append(armO, arm, carryF, hB, hF);
+    layB.append(head, carryB); layF.append(arm, carryF, hB, hF);            // без тёмной обводки
     [layB, layF].forEach(l => { l.style.pointerEvents = 'none'; l.setAttribute('visibility', 'hidden'); });
     armO.setAttribute('fill', 'none'); armO.setAttribute('stroke', '#1d3009'); armO.setAttribute('stroke-width', 2*K); armO.setAttribute('stroke-linecap', 'round');
     arm.setAttribute('fill', 'none'); arm.setAttribute('stroke', '#69a02d'); arm.setAttribute('stroke-width', 1.35*K); arm.setAttribute('stroke-linecap', 'round');
     let built = false, busy = false;
     function build(){
       const P = window.GRINCH_PARTS; if (!P) return false;
-      head.innerHTML = `<g filter="url(#oInk)">${P.neck}${P.head}</g>`;
+      head.innerHTML = `<g>${P.neck}${P.head}</g>`;
       hF.innerHTML = P.hand; hB.innerHTML = P.handB;
       return built = true;
     }
@@ -441,10 +441,10 @@
     const n2 = v => v.toFixed(2);
     const hand = (el, x, y, sx, op) => { el.setAttribute('transform', `translate(${n2(x)} ${n2(y)}) scale(${n2(sx*K)} ${K})`); el.setAttribute('opacity', n2(op)); };
 
-    function grab(g){
+    function grab(g, side0){
       busy = true;
       const bb = g.getBBox(), gx = bb.x + bb.width/2, top = bb.y, h = bb.height;
-      const side = g.tSide || (Math.random() < .5 ? -1 : 1);      // 1 — Гринч справа от подарка (смотрит влево)
+      const side = side0 || g.tSide || (Math.random() < .5 ? -1 : 1);      // 1 — Гринч справа от подарка (смотрит влево)
       const hx = gx + side*g.tOff, cy = crest(hx);
       const ax = hx - side*11*S, ay = crest(ax), bx = hx + side*12*S, by = crest(bx), sx = hx - side*5*S, sy = crest(sx);
       const s1 = .72, lift = top + h*s1 - crest(gx) + 8;          // подарок уменьшается и поднимается, пока весь не выше гребня
@@ -493,16 +493,31 @@
         }, 12000);
       })(t0);
     }
+    // раз в 8 с; если Гринч только что упал сюда из трубы (office.js) — выглядывает через 2 с там, куда упал
+    const free = g => !g.stolen && !g.classList.contains('open');
+    let nextAt = performance.now() + 8000, pend = null;
+    window.grinchHill = {
+      aim(){                                                       // куда падать: за гребень у подарка, который он потом утащит
+        if (busy) return null;
+        const pool = TG.filter(free); if (!pool.length) return null;
+        const g = pool[Math.floor(Math.random()*pool.length)], side = g.tSide || (Math.random() < .5 ? -1 : 1);
+        const bb = g.getBBox(), hx = bb.x + bb.width/2 + side*g.tOff, m = svgH.getScreenCTM(); if (!m) return null;
+        pend = { g, side }; nextAt = performance.now() + 6000;
+        return { x: m.e + hx*m.a, y: m.f + (crest(hx) + 34)*m.d, s: m.a*K };
+      },
+      landed(){ nextAt = performance.now() + 2000; }
+    };
     setInterval(() => {
-      if (busy || document.hidden || document.body.classList.contains('dark')) return;
+      if (busy || performance.now() < nextAt || document.hidden || document.body.classList.contains('dark')) return;
       const r = svgH.getBoundingClientRect();
       if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
       if (!built && !build()) return;
-      const pool = TG.filter(g => !g.stolen && !g.classList.contains('open'));
-      if (!pool.length) return;
-      const g = pool[Math.floor(Math.random()*pool.length)]; g.stolen = true;
-      grab(g);
-    }, 5000);
+      let g, side;
+      if (pend && free(pend.g)) ({ g, side } = pend);
+      else { const pool = TG.filter(free); if (!pool.length) return; g = pool[Math.floor(Math.random()*pool.length)]; }
+      pend = null; g.stolen = true; nextAt = performance.now() + 8000;
+      grab(g, side);
+    }, 250);
   })();
 
 })();

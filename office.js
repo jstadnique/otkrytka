@@ -597,7 +597,7 @@
       <path d="M-5.8 -18.75 Q-3.5 -17.85 -.4 -18.4 L-.5 -17.9 Q-3.4 -17.3 -5.6 -18.3Z" fill="#f2eed2"/>
       <path d="M-4.7 -18.4 v.5 M-3.5 -18.15 v.55 M-2.3 -18.1 v.5 M-1.2 -18.2 v.45" stroke="#2b130b" stroke-width=".14"/>
       <path d="M.7 -19.5 q.6 -.3 .7 -1" stroke="#2c4a0f" stroke-width=".35" stroke-linecap="round" fill="none"/>`;
-  window.GRINCH_PARTS = { head: GR_HEAD, hand: grHand(0, 0, '#69a02d', '#1d3009'), handB: grHand(0, 0, '#5a8a26', '#1d3009'),
+  window.GRINCH_PARTS = { head: GR_HEAD, hand: grHand(0, 0, '#69a02d'), handB: grHand(0, 0, '#5a8a26'),
     neck: '<path d="M-3.4 -16.9 C-3.5 -13.2 -3.8 -10 -4.2 -5 L.7 -5 C.3 -10 0 -13.2 -.3 -16.9Z" fill="url(#grFur)"/>' };
   const GRINCH = `<g class="grFlip"><g class="grBody">
     <g class="grInk" filter="url(#oInk)">
@@ -892,6 +892,30 @@
       });
     }, 120);
   }
+  /* Гринч нырнул в трубу (включили свет) — через мгновение вылетает из-под здания по той же дуге, что и подарки,
+     только уходит НАЗАД: за горку подарков (слой .dropl лежит под горкой). Оттуда потом выглядывает и ворует (gifts.js) */
+  const GRINCH_FALL = GRINCH.replace(' filter="url(#oInk)"', '').replace(/<g class="grShoeGlow">[\s\S]*?<\/g><\/g>/, '')
+    .replace('<g class="grArmB">', '<g class="grArmB" transform="rotate(160 1 -14.6)">').replace('<g class="grArmF">', '<g class="grArmF" transform="rotate(172 -.6 -14.8)">')
+    .replace('<g class="grLegB">', '<g class="grLegB" transform="rotate(-24 .9 -8.2)">').replace('<g class="grLegF">', '<g class="grLegF" transform="rotate(22 -1.4 -8.2)">');
+  function grinchFall(){
+    const gh = window.grinchHill, content = host.closest('.content'), layer = content && content.querySelector('.dropl');
+    if (!gh || !layer || document.hidden) return;
+    const aim = gh.aim(); if (!aim) return;
+    const m = svgEl.getScreenCTM(), lr = layer.getBoundingClientRect(); if (!m) return;
+    const sx = m.e + CX*m.a, sy = m.f + 168*m.d, BOX = 32, s1 = aim.s*.85, k0 = Math.min(1, m.a*1.5/s1), W = BOX*s1;
+    const el = document.createElement('div');
+    el.className = 'dropg';
+    el.style.cssText = `width:${W.toFixed(1)}px;height:${W.toFixed(1)}px;left:${(sx - lr.left - W/2).toFixed(1)}px;top:${(sy - lr.top - W/2).toFixed(1)}px`;
+    el.innerHTML = `<svg viewBox="-16 -28 32 32" width="100%" height="100%">${GRINCH_FALL}</svg>`;
+    layer.appendChild(el);
+    const dx = aim.x - sx, dy = aim.y - sy, spin = (dx < 0 ? -1 : 1)*(320 + Math.random()*120);
+    el.animate([
+      { transform:`translate(0,0) scale(${(k0*.6).toFixed(3)}) rotate(0deg)`, opacity:0 },
+      { transform:`translate(${(dx*.04).toFixed(1)}px,${(dy*.06).toFixed(1)}px) scale(${k0.toFixed(3)}) rotate(${(spin*.12).toFixed(0)}deg)`, opacity:1, offset:.16 },
+      { transform:`translate(${(dx*.45).toFixed(1)}px,${(dy*.4).toFixed(1)}px) scale(1) rotate(${(spin*.55).toFixed(0)}deg)`, opacity:1, offset:.58 },
+      { transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(.9) rotate(${spin.toFixed(0)}deg)`, opacity:1 }
+    ], { duration: 2100, easing: 'cubic-bezier(.4,0,.85,.6)', fill: 'forwards' }).onfinish = () => { el.remove(); gh.landed(); };
+  }
   /* ---------- Гринч: только в темноте. Вылезает из трубы, крадётся на цыпочках и по очереди роняет цифры 7-2-0-2.
      Санта Гринча не пугает: когда тот пролетает, Гринч грозит ему кулаком; Санта искрами поднимает
      все упавшие цифры, и Гринч начинает заново. Включили свет — «!», бежит к трубе и ныряет в неё.
@@ -999,19 +1023,19 @@
       switch (G.st){
         case 'emerge': if (t >= 1.6){ G.x = CX + 14; go('pick'); } break;
         case 'pick': { const d = target(); if (d){ G.tgt = d; G.goal = d.L - 13; go('walk'); } else go('dance'); break; }
-        case 'walk': if (stepTo(20, dt)) go('turn'); break;
-        case 'turn': G.face = -1; if (t >= .3) go('push'); break;
+        case 'walk': if (stepTo(26, dt)) go('turn'); break;
+        case 'turn': G.face = -1; if (t >= .23) go('push'); break;
         case 'push': if (t >= .42 && G.tgt && G.tgt.st === 'up'){ G.tgt.st = 'wobble'; G.tgt.t = 0; } if (t >= .8) go('gloat'); break;
-        case 'gloat': if (t >= 1.1) go('pick'); break;
+        case 'gloat': if (t >= .85) go('pick'); break;
         case 'dance': if (t >= 2.0){ G.goal = G.x; go('pace'); } break;
-        case 'pace': if (target()) go('pick'); else if (stepTo(9, dt)) G.goal = 100 + Math.random()*110; break;
+        case 'pace': if (target()) go('pick'); else if (stepTo(11.7, dt)) G.goal = 100 + Math.random()*110; break;
         case 'duck': if (s && s.x < G.x - 45) go('pop'); break;            // Санта пролетел
         case 'pop': if (t >= .35) go('fist'); break;
         case 'fist': if (t >= 1.6 && !(s && near(s, G.x + 40))) go('pick'); break;
-        case 'flee': if (t >= .55){ G.goal = CX + 9; go('run'); } break;
-        case 'run': if (stepTo(75, dt)) go('climb'); break;
-        case 'climb': if (t >= .4){ G.x = CX; go('dive'); } break;
-        case 'dive': if (t >= .6){ G.wait = 0; go('off'); } break;
+        case 'flee': if (t >= .4){ G.goal = CX + 9; go('run'); } break;
+        case 'run': if (stepTo(110, dt)) go('climb'); break;
+        case 'climb': if (t >= .3){ G.x = CX; go('dive'); } break;
+        case 'dive': if (t >= .45){ G.wait = 0; if (!isDark()) setTimeout(grinchFall, 1100); go('off'); } break;
       }
     }
     function pose(){
@@ -1024,7 +1048,7 @@
           else { const u = Math.min(1, (t - 1.15)/.45); P.x = CX + 14*u; P.y = TOP + (ROOF - TOP)*u*u - 7*Math.sin(Math.PI*u); P.face = -1; P.af = 130; P.ab = 110; P.lf = 22; P.lb = -16; P.inC = u < .45; }
           break;
         case 'walk': case 'pace': {                // крадётся на цыпочках: сгорбился, руки с длинными пальцами впереди
-          const [w, c] = cyc(.7, 26); Object.assign(P, { af: 72 + 10*w, ab: 58 - 10*w, bob: -1.3*c, sq: .93, lean: 9 });
+          const [w, c] = cyc(.54, 26); Object.assign(P, { af: 72 + 10*w, ab: 58 - 10*w, bob: -1.3*c, sq: .93, lean: 9 });
           if (G.st === 'pace'){ const r = Math.sin(t*20); P.af = 55 + 14*r; P.ab = 45 - 14*r; }
           break; }
         case 'turn': P.af = 60; P.ab = 50; P.sq = .95; P.bob = -.4*Math.sin(t*30); break;
@@ -1038,12 +1062,26 @@
         case 'duck': { const u = ease(Math.min(1, t/.3)); P.y = G.sy + (HIDE - G.sy)*u; P.x = G.x + (t > .3 ? .35*Math.sin(t*31) : 0); P.af = 160; P.ab = 150; break; }
         case 'pop': { const u = Math.min(1, t/.35); P.y = HIDE + (ROOF - HIDE)*ease(u) - 5*Math.sin(Math.PI*u); P.af = 150; P.ab = 140; break; }
         case 'fist': { const r = Math.sin(t*24), s = santa(); P.face = s && s.x > G.x ? -1 : 1; P.af = 150 + 22*r; P.ab = -15; P.y = ROOF - 1.6*Math.abs(Math.sin(t*9)); P.lean = 6; break; }   // грозит кулаком вслед
-        case 'flee': { const u = Math.min(1, t/.55); P.y = G.sy + (ROOF - G.sy)*ease(Math.min(1, u*2)) - 8*Math.sin(Math.PI*u); P.af = 165; P.ab = 160; P.lf = 25; P.lb = -25; P.bang = 1; break; }
-        case 'run': { const [w, c] = cyc(.3, 42); Object.assign(P, { af: 130 + 35*w, ab: 120 - 35*w, bob: -1.6*c, lean: 14, bang: t < .35 ? 1 : 0 }); break; }
-        case 'climb': { const u = Math.min(1, t/.4); P.x = G.sx + (CX - G.sx)*u; P.y = ROOF + (TOP - ROOF)*ease(u) - 6*Math.sin(Math.PI*u); P.af = 165; P.ab = 160; P.lf = 20; P.lb = -20; break; }
-        case 'dive': { const u = Math.min(1, t/.6); P.x = CX; P.y = G.sy - 4*Math.sin(Math.PI*Math.min(1, u*2.2)) + (u > .4 ? 40*Math.pow((u - .4)/.6, 1.6) : 0); P.af = 172; P.ab = 168; P.lf = 6; P.lb = -6; P.inC = 1; break; }
+        case 'flee': { const u = Math.min(1, t/.4); P.y = G.sy + (ROOF - G.sy)*ease(Math.min(1, u*2)) - 8*Math.sin(Math.PI*u); P.af = 165; P.ab = 160; P.lf = 25; P.lb = -25; P.bang = 1; break; }
+        case 'run': { const [w, c] = cyc(.22, 42); Object.assign(P, { af: 130 + 35*w, ab: 120 - 35*w, bob: -1.6*c, lean: 14, bang: t < .35 ? 1 : 0 }); break; }
+        case 'climb': { const u = Math.min(1, t/.3); P.x = G.sx + (CX - G.sx)*u; P.y = ROOF + (TOP - ROOF)*ease(u) - 6*Math.sin(Math.PI*u); P.af = 165; P.ab = 160; P.lf = 20; P.lb = -20; break; }
+        case 'dive': { const u = Math.min(1, t/.45); P.x = CX; P.y = G.sy - 4*Math.sin(Math.PI*Math.min(1, u*2.2)) + (u > .4 ? 40*Math.pow((u - .4)/.6, 1.6) : 0); P.af = 172; P.ab = 168; P.lf = 6; P.lb = -6; P.inC = 1; break; }
       }
       return P;
+    }
+
+    // мультяшный шлейф за убегающим Гринчем: линии скорости и снежная пыль из-под башмаков, быстро тают
+    let trailT = 0, puffN = 0;
+    function trail(P){
+      const b = P.face, x0 = P.x + b*3.5;
+      [[-8, 11], [-15, 17], [-23, 10]].forEach(([dy, L], k) => {
+        const l = document.createElementNS(SV, 'path'), y = P.y + dy + (Math.random() - .5)*1.5, len = L*(.7 + Math.random()*.5);
+        l.setAttribute('d', `M${f2(x0)} ${f2(y)}h${f2(b*len)}`); l.setAttribute('stroke', '#fff'); l.setAttribute('stroke-width', k === 1 ? 1.5 : 1.1);
+        l.setAttribute('stroke-linecap', 'round'); l.setAttribute('opacity', 0); fxL.appendChild(l);
+        if (l.animate) l.animate([{ opacity: .85, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${b*4}px)` }], { duration: 320, easing: 'ease-out' }).onfinish = () => l.remove();
+        else setTimeout(() => l.remove(), 320);
+      });
+      if (puffN++ % 2 === 0) part(P.x + b*2, P.y - .6, { dust: 1, vx: b*(10 + Math.random()*8), vy: -5 - Math.random()*5, g: 18, dur: .4, k: .55 + Math.random()*.4 });
     }
 
     let last = performance.now(), shown = false, inC = false, bangOn = false;
@@ -1057,6 +1095,7 @@
       if (G.st === 'off'){ if (shown){ gr.setAttribute('visibility', 'hidden'); shown = false; } return; }
       if (!shown){ gr.setAttribute('visibility', 'visible'); shown = true; }
       const P = pose(); G.dx = P.x; G.dy = P.y;
+      if (G.st === 'run'){ trailT += dt; if (trailT >= .04){ trailT = 0; trail(P); } }
       tr(gPos, `translate(${f2(P.x)} ${f2(P.y)})`);
       tr(gFlip, `scale(${P.face*GS} ${GS})`);
       tr(gBody, `translate(0 ${f2(P.bob)}) rotate(${f2(-P.lean)}) scale(1 ${P.sq.toFixed(3)})`);
