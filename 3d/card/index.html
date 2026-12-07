@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Smart Work Group — Wesołych Świąt 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#0b4a2b;font-family:Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;color:#fff}
@@ -20,6 +20,12 @@ body{overflow-x:hidden}
 #loader.door .t{color:#8a1420}
 #loader.door .bar{background:rgba(138,20,32,.15)}
 /* the page scrolls like the 2D card; the 3D canvas stays fixed behind it and follows the slots below */
+html.door-mode,html.door-mode body{overflow:hidden}
+#door{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#1a0507;display:block}
+/* 2D: blocks appear one after another */
+.rv{opacity:0;transform:translateY(30px) scale(.97)}
+.rv.on{animation:fadeUp 1.05s cubic-bezier(.2,.8,.25,1) forwards}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(30px) scale(.97);filter:blur(5px)}60%{opacity:1;transform:translateY(-4px) scale(1.003);filter:blur(0)}100%{opacity:1;transform:none}}
 #page{position:relative;z-index:2;max-width:460px;margin:0 auto;padding:0 26px;text-align:center;pointer-events:none;user-select:none;-webkit-user-select:none}
 #wslot{height:200px}
 #swslot{height:50px}
@@ -36,8 +42,8 @@ body{overflow-x:hidden}
   background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:opacity .6s}
 #foot .xmas,#foot .sign{position:relative;color:transparent!important;text-shadow:none!important}
 #foot .bstars svg{opacity:0;animation:none}
-.xmas{font-family:'Great Vibes',cursive;font-size:clamp(36px,12vw,68px);line-height:1.4;padding:.1em .2em 0;white-space:nowrap;text-shadow:0 2px 10px rgba(120,40,0,.35)}
-.sign{font-weight:700;font-size:clamp(14px,3.9vw,16px);letter-spacing:.08em;margin-top:4px}
+.xmas{font-family:'Caveat',cursive;font-weight:600;font-size:clamp(46px,14.5vw,76px);line-height:1.25;padding:.1em .2em 0;white-space:nowrap;text-shadow:0 2px 10px rgba(120,40,0,.35)}
+.sign{font-family:'Caveat',cursive;font-weight:600;font-size:clamp(22px,6.3vw,26px);letter-spacing:.02em;margin-top:2px}
 .bstars{display:flex;justify-content:center;gap:22px;align-items:center;margin-top:24px}
 .bstars svg{width:26px;height:26px;fill:#fff;filter:drop-shadow(0 0 6px rgba(255,255,255,.6));animation:twinkle 2.4s ease-in-out infinite}
 .bstars svg:nth-child(2){animation-delay:.8s;width:30px;height:30px}.bstars svg:nth-child(3){animation-delay:1.6s}
@@ -66,10 +72,15 @@ body.dark .p{color:#9fb0bf}
 @keyframes hoho{0%{opacity:0;transform:scale(.3) rotate(-10deg);filter:blur(2px)}12%{opacity:1;transform:scale(1.18) rotate(4deg);filter:blur(0)}22%{transform:scale(1) rotate(0)}40%{opacity:1;filter:blur(0)}100%{opacity:0;transform:translateY(-22px) scale(1.12);filter:blur(7px);letter-spacing:.25em}}
 .msg{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:33;max-width:440px;margin-left:auto;display:flex;flex-direction:column;
   height:min(640px,calc(100vh - 100px - env(safe-area-inset-bottom)));border-radius:22px;color:#fff;
-  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(8,30,18,.22));-webkit-backdrop-filter:blur(3.5px) saturate(1.5) brightness(.82);backdrop-filter:blur(3.5px) saturate(1.5) brightness(.82);text-shadow:0 1px 3px rgba(0,0,0,.55);
+  background:linear-gradient(160deg,rgba(26,52,38,.74),rgba(6,22,13,.84) 55%,rgba(3,14,8,.88));-webkit-backdrop-filter:blur(7px) saturate(1.3);backdrop-filter:blur(7px) saturate(1.3);text-shadow:0 1px 2px rgba(0,0,0,.5);
   box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.22);
   transform-origin:calc(100% - 88px) calc(100% + 34px);transform:scale(.06);opacity:0;visibility:hidden;
   transition:transform .45s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s,visibility 0s .45s}
+.msg::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.03) 22%,transparent 23%,transparent 62%,rgba(255,255,255,.045) 63%,transparent 70%),
+    radial-gradient(ellipse 60% 40% at 18% 8%,rgba(255,255,255,.08),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.msg>*{position:relative;z-index:1}
 .msg.open{transform:none;opacity:1;visibility:visible;transition:transform .55s cubic-bezier(.3,1.25,.45,1),opacity .2s ease,visibility 0s}
 .msg:not(.open) *{animation-play-state:paused!important}
 .msg .mhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 14px;font-size:12px;color:rgba(255,255,255,.7)}
@@ -81,7 +92,7 @@ body.dark .p{color:#9fb0bf}
 .msg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .msg .chat{padding-top:4px}
 .msg .bub{position:relative;width:-webkit-fit-content;width:fit-content;max-width:92%;margin:0 0 10px;padding:9px 12px 10px;border-radius:4px 16px 16px 16px;
-  background:rgba(6,26,16,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transform-origin:0 0;animation:bubIn .35s cubic-bezier(.3,1.3,.5,1) both}
+  background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transform-origin:0 0;animation:bubIn .35s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes bubIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
 .msg .bub.media{width:auto;max-width:none;padding:2px 0;background:none;box-shadow:none;border-radius:0}
 .msg .tdots{display:inline-flex;gap:4px;padding:4px 2px}
@@ -106,18 +117,39 @@ body.dark .p{color:#9fb0bf}
 <script src="../../gsap.min.js"></script>
 </head>
 <body>
-<div id="loader"><script>if(location.search.includes("from=door"))document.currentScript.parentNode.classList.add("door")</script><div class="t">Smart Work Group</div><div class="bar"><i></i></div></div>
+<script>
+/* the card opens with the 3D door (an embedded page on top); the card loads underneath meanwhile */
+window.__music = new Audio('../../music.m4a?v=2'); __music.loop = true; __music.volume = 0.7; __music.preload = 'auto';
+window.__door = { on: !/from=door|nodoor/.test(location.search), tapped: false, gone: false, onGo: null };
+if (__door.on) {
+  document.documentElement.classList.add('door-mode');
+  const f = document.createElement('iframe'); f.id = 'door'; f.src = '../?embed=1'; f.allow = 'autoplay'; f.title = 'Drzwi';
+  document.body.appendChild(f);
+}
+window.__doorTap = function () {            // called by the door page inside the tap, so the music may start here
+  __door.tapped = true; __music.volume = 0;
+  try { const p = __music.play(); if (p) p.then(function () { __door.playing = true; window.gsap && gsap.to(__music, { volume: 0.7, duration: 3 }); }).catch(function () {}); } catch (e) {}
+};
+window.__doorGo = function () {             // the camera flies into the doorway: the card takes over
+  if (__door.gone) return; __door.gone = true;
+  const f = document.getElementById('door');
+  if (f) { f.style.transition = 'opacity .6s'; f.style.opacity = 0; f.style.pointerEvents = 'none'; setTimeout(function () { f.remove(); }, 700); }
+  document.documentElement.classList.remove('door-mode'); scrollTo(0, 0);
+  __door.onGo && __door.onGo();
+};
+</script>
+<div id="loader"><script>if(location.search.includes("from=door"))document.currentScript.parentNode.classList.add("door")</script><div class="bar"><i></i></div></div>
 <div id="page">
   <div id="wslot"></div>
   <div id="swslot"></div>
-  <div class="h-caps">Dobrze być z Wami</div>
-  <div class="h-script">w jednym zespole.</div>
-  <p class="p">Każdego dnia udowadniacie, że zgrana ekipa potrafi zdziałać naprawdę wiele, a dobra atmosfera to nasz największy atut.</p>
+  <div class="rv"><div class="h-caps">Dobrze być z Wami</div>
+  <div class="h-script">w jednym zespole.</div></div>
+  <p class="p rv">Każdego dnia udowadniacie, że zgrana ekipa potrafi zdziałać naprawdę wiele, a dobra atmosfera to nasz największy atut.</p>
   <div id="stage"><div id="hint">↔ Obracaj palcem</div></div>
-  <div class="line"></div>
-  <div class="lead">Niech nadchodzący 2027 rok</div>
-  <p class="p">przyniesie nam jeszcze więcej wspólnej satysfakcji, wzajemnego wsparcia i radości z tego, że gramy do jednej bramki.</p>
-  <div id="foot"><div class="frost"></div><div class="xmas">Wesołych Świąt!</div><div class="sign">Życzy zespół Smart Work Group</div><div class="bstars"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 7.1 7.6.5-5.9 4.9 1.9 7.4L12 17.3l-6.4 4.1 1.9-7.4L1.6 9.1l7.6-.5z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 7.1 7.6.5-5.9 4.9 1.9 7.4L12 17.3l-6.4 4.1 1.9-7.4L1.6 9.1l7.6-.5z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 7.1 7.6.5-5.9 4.9 1.9 7.4L12 17.3l-6.4 4.1 1.9-7.4L1.6 9.1l7.6-.5z"/></svg></div></div>
+  <div class="line rv"></div>
+  <div class="lead rv">Niech nadchodzący 2027 rok</div>
+  <p class="p rv">przyniesie nam jeszcze więcej wspólnej satysfakcji, wzajemnego wsparcia i radości z tego, że gramy do jednej bramki.</p>
+  <div id="foot" class="rv"><div class="frost"></div><div class="xmas">Wesołych Świąt!</div><div class="sign">Życzy zespół Smart Work Group</div><div class="bstars"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 7.1 7.6.5-5.9 4.9 1.9 7.4L12 17.3l-6.4 4.1 1.9-7.4L1.6 9.1l7.6-.5z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 7.1 7.6.5-5.9 4.9 1.9 7.4L12 17.3l-6.4 4.1 1.9-7.4L1.6 9.1l7.6-.5z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 7.1 7.6.5-5.9 4.9 1.9 7.4L12 17.3l-6.4 4.1 1.9-7.4L1.6 9.1l7.6-.5z"/></svg></div></div>
 </div>
 <button id="sound" aria-label="Dźwięk">🔇</button>
 <button id="info" type="button" aria-label="Wiadomość od zespołu" aria-expanded="false" aria-controls="msg"><span class="ii">i</span><b class="badge">1</b></button>
@@ -213,8 +245,11 @@ function updateSpin(dt) {
 /* ---------- top of the card (2D reference): 3D wreath around the logo, red ribbon, swinging baubles ----------
    Lives in camera space (HUD), so it stays at the top of the card while the diorama turns. */
 scene.add(camera);
-const hud = new THREE.Group(); camera.add(hud);
-const HUD_D = 12;
+const hudScene = new THREE.Scene(); hudScene.environment = scene.environment;
+const hudCam = new THREE.OrthographicCamera(0, innerWidth, 0, -innerHeight, -3000, 3000);   // 1 unit = 1 CSS px, y down = -y
+const hud = new THREE.Group(); hudScene.add(hud);
+const hudKey = new THREE.DirectionalLight(0xfff2e0, 2.2); hudKey.position.set(-0.35, 0.6, 1); hudScene.add(hudKey);
+const hudFill = new THREE.HemisphereLight(0xeaf2ff, 0x2c3b2e, 0.8); hudScene.add(hudFill);
 const wreath = new THREE.Group(); hud.add(wreath);
 const wreathIn = new THREE.Group(); wreath.add(wreathIn);       // inner group: entrance spin + sway
 const wreathBulbs = [];
@@ -293,8 +328,10 @@ const wreathBulbs = [];
   wreathIn.add(wire);
   const bulbG = new THREE.SphereGeometry(0.02, 10, 8); bulbG.scale(1, 1.35, 1);
   const bulbW = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ color: '#e9e2c8', roughness: 0.25, emissive: '#ffb84a', emissiveIntensity: 0 }));
-  for (let i = 0; i < 44; i++) { const t = i / 44 * Math.PI * 2 + 0.05; const b = new THREE.Mesh(bulbG, bulbW[i % 3]); b.position.copy(onRing(t, Math.sin(t * 9) * 1.1, 1.17)); b.rotation.z = t; wreathIn.add(b); }
-  wreathBulbs.push(...bulbW);
+  const glowW = [0, 1, 2].map(() => new THREE.SpriteMaterial({ map: dotTex(0.5), color: '#ffc46a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  for (let i = 0; i < 44; i++) { const t = i / 44 * Math.PI * 2 + 0.05; const b = new THREE.Mesh(bulbG, bulbW[i % 3]); b.position.copy(onRing(t, Math.sin(t * 9) * 1.1, 1.17)); b.rotation.z = t; wreathIn.add(b);
+    const g = new THREE.Sprite(glowW[i % 3]); g.scale.setScalar(0.17); g.position.copy(b.position); g.position.z += 0.03; wreathIn.add(g); }   // own glow (the HUD pass has no bloom)
+  wreathBulbs.push(...bulbW); wreath.userData.glowW = glowW;
   // velvet bow at the bottom, like the 2D card
   const vel = new THREE.MeshPhysicalMaterial({ color: '#c3141f', roughness: 0.55, sheen: 1, sheenColor: new THREE.Color('#ff6a6a'), sheenRoughness: 0.4 });
   const bow = new THREE.Group(); bow.position.set(0, -R - 0.06, 0.2); wreathIn.add(bow);
@@ -318,7 +355,7 @@ const wreathBulbs = [];
   halo.scale.setScalar(3.2); halo.position.z = -0.3; wreathIn.add(halo); wreath.userData.halo = halo;
 })();
 // swinging baubles hanging from the top edge (2D: orange and gold balls)
-const BAUBLES = [{ fx: 0.09, len: 84, r: 20, c: '#ff7a1a' }, { fx: 0.23, len: 128, r: 17, c: '#f6c94c' }, { fx: 0.77, len: 112, r: 18, c: '#ff7a1a' }, { fx: 0.91, len: 70, r: 21, c: '#f6c94c' }];
+const BAUBLES = [{ px: 47, len: 96, r: 21, c: '#ff7a1a' }, { px: -47, len: 126, r: 21, c: '#f6c94c' }];
 const baubles = BAUBLES.map((b, i) => {
   const p = new THREE.Group();
   const str = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, b.len, 6), new THREE.MeshStandardMaterial({ color: '#d9a93a', metalness: 0.8, roughness: 0.4 }));
@@ -327,16 +364,13 @@ const baubles = BAUBLES.map((b, i) => {
   cap.position.y = -b.len - b.r * 0.1; p.add(cap);
   const ball = new THREE.Mesh(new THREE.SphereGeometry(b.r, 32, 24), new THREE.MeshPhysicalMaterial({ color: b.c, metalness: 0.85, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.1 }));
   ball.position.y = -b.len - b.r * 1.15; p.add(ball);
-  p.userData = { ...b, ph: i * 1.7, pull: 0, str, cap, ball, kind: b.c === '#ff7a1a' ? 'santa' : 'snow' }; hud.add(p); return p;
+  p.userData = { ...b, ph: i * 1.8, pull: 0, dy: 0, str, cap, ball, kind: b.c === '#ff7a1a' ? 'santa' : 'snow' }; hud.add(p); return p;
 });
-function hudAt(px, py) {
-  const p = new V(px / innerWidth * 2 - 1, -(py / innerHeight * 2 - 1), 0.5).unproject(camera);
-  camera.worldToLocal(p); return p.multiplyScalar(HUD_D / -p.z);
-}
+function hudAt(px, py) { return new V(px, -py, 0); }
 const COLW = 460, HW = 9.4;                  // column width as in 2D; half-width of the island that fills it
 const colW = () => Math.min(innerWidth, COLW);
 function hudMetrics() { const Rpx = Math.min(84, colW() * 0.22); return { Rpx, cy: Rpx * 0.95 + 10 }; }
-const wppNow = () => 2 * HUD_D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
+const wppNow = () => 1;
 function layoutHud() {
   const W = innerWidth, cw = colW(), left = (W - cw) / 2, wpp = wppNow();
   const pg = $('page').getBoundingClientRect().top;
@@ -344,12 +378,12 @@ function layoutHud() {
   wreath.position.copy(hudAt(W / 2, pg + cy)); wreath.scale.setScalar(Rpx * wpp);
   const top = cy / Rpx + 0.3, rib = wreath.userData.rib;
   rib.scale.y = top - 0.7; rib.position.y = 0.7 + (top - 0.7) / 2;
-  baubles.forEach(b => { b.position.copy(hudAt(left + cw * b.userData.fx, pg - 4)); b.scale.setScalar(wpp); });
+  baubles.forEach(b => { const u = b.userData; b.position.copy(hudAt(u.px > 0 ? left + u.px : left + cw + u.px, pg - 4 - u.dy)); b.scale.setScalar(wpp); });
   const sr = $('swslot').getBoundingClientRect();
-  lsw.position.copy(hudAt(W / 2, sr.top + sr.height / 2)); lsw.scale.setScalar(wpp);
+  lsw.position.copy(hudAt(W / 2, sr.top + sr.height / 2)); lsw.scale.setScalar(wpp * (lsw.userData.k ?? 1));
 }
 function updateHud(t) {
-  wreathIn.rotation.y = Math.sin(t * 0.5) * 0.14; wreath.rotation.z = Math.sin(t * 0.7) * 0.025;
+  wreathIn.rotation.y = Math.sin(t * 0.5) * 0.04; wreath.rotation.z = Math.sin(t * 0.7) * 0.025;
   baubles.forEach(b => {
     const u = b.userData, L = u.len + u.pull;
     b.rotation.z = Math.sin(t * 1.15 + u.ph) * 0.07; u.ball.rotation.y = t * 0.4 + u.ph;
@@ -357,6 +391,7 @@ function updateHud(t) {
   });
   wreathBulbs.forEach((m, i) => m.emissiveIntensity = night ? 4 * (0.65 + 0.35 * Math.sin(t * 2.4 + i * 2.1)) : 0);   // glow only in the dark
   wreath.userData.halo.material.opacity = night ? 0.32 + 0.1 * Math.sin(t * 2) : 0;
+  wreath.userData.glowW.forEach((m, i) => m.opacity = night ? 0.6 + 0.35 * Math.sin(t * 2.4 + i * 2.1) : 0);
 }
 
 /* The camera stays at the front. Its distance makes the island fill the column width (as the 2D office does);
@@ -734,7 +769,7 @@ function makeSanta() {
   for (const x of [-0.35, 0.35]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(x * 0.6, 0.9, 0.9), new V(x, 0.6, 2.3), new V(0, 0.65, 3.6)]), reinM));
   // 2D: orange "Pracuj z nami!" banner with a swallowtail, trailing behind the sleigh on a gold rod
   {
-    const BW = 3.0, BH = 0.86;
+    const BW = 4.9, BH = 1.36;
     const mkTex = notchLeft => {                     // the swallowtail is always at the tail end
       const c = document.createElement('canvas'); c.width = 1024; c.height = 294;
       const x2 = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -764,12 +799,12 @@ function makeSanta() {
           transformed.y -= tl * tl * 0.12;`);
       };
       const m = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH, 30, 6), bm);
-      m.rotation.y = flip ? Math.PI / 2 : -Math.PI / 2; m.position.set(0, 1.05, -1.75 - BW / 2); return m;
+      m.rotation.y = flip ? Math.PI / 2 : -Math.PI / 2; m.position.set(0, 1.15, -1.75 - BW / 2); return m;
     };
     g.add(mk(false), mk(true));
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, BH + 0.2), gold); rod.position.set(0, 1.05, -1.72); g.add(rod);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, BH + 0.2), gold); rod.position.set(0, 1.15, -1.72); g.add(rod);
     const ropeM = new THREE.LineBasicMaterial({ color: '#d9a93a' });
-    for (const y of [BH / 2 + 0.08, -BH / 2 - 0.08]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0, 0.95, -1.0), new V(0, 1.05 + y, -1.72)]), ropeM));
+    for (const y of [BH / 2 + 0.08, -BH / 2 - 0.08]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(0, 0.95, -1.0), new V(0, 1.15 + y, -1.72)]), ropeM));
   }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   g.scale.setScalar(1.15); g.visible = false;
@@ -1345,7 +1380,7 @@ function pick(x, y) {
   const sr = $('swslot').getBoundingClientRect(), sw = 40 * 1.1;
   if (Math.abs(x - innerWidth / 2) < sw && Math.abs(y - (sr.top + sr.height / 2)) < 26) return { type: 'switch' };
   for (const b of baubles) {
-    const p = toPx(b.userData.ball.getWorldPosition(tmpV));
+    const w = b.userData.ball.getWorldPosition(tmpV), p = { x: w.x, y: -w.y };   // HUD units are CSS px
     if (Math.hypot(x - p.x, y - p.y) < b.userData.r + 12) return { type: 'bauble', b, p };
   }
   let best = null, bd = 24;
@@ -1386,17 +1421,20 @@ function applyMode(instant) {
   const d = instant ? 0 : 1.2;
   scene.background = night ? bgNight : bgDay;
   stars.visible = night;
-  gsap.to(hemi, { intensity: night ? 0.12 : 1.3, duration: d });   // night: dark facade, only windows glow
+  gsap.to(hemi, { intensity: night ? 0.12 : 0.8, duration: d });   // night: dark facade, only windows glow
   hemi.color.set(night ? 0x8aa4ff : 0xe4eeff);
   sun.color.set(night ? 0x9db6ff : 0xfff0dc);
-  gsap.to(sun, { intensity: night ? 0.4 : 2.6, duration: d });
+  gsap.to(sun, { intensity: night ? 0.4 : 1.7, duration: d });
   sun.position.copy(night ? new V(-16, 28, 14) : new V(18, 30, 22));
-  scene.environmentIntensity = night ? 0.06 : 0.9;
+  scene.environmentIntensity = night ? 0.06 : 0.5;
   glowMats.forEach(g => gsap.to(g.m, { emissiveIntensity: night ? g.n : g.d, duration: d }));
   gsap.to(partyLight, { intensity: night ? 8 : 0, duration: d });
   gsap.to(lobbyLight, { intensity: night ? 6 : 0, duration: d });
   gsap.to(signLight, { intensity: night ? 2.5 : 0, duration: d });
-  bloom.strength = night ? 0.55 : 0.18; bloom.threshold = night ? 0.78 : 0.95; bloom.radius = night ? 0.4 : 0.3;
+  gsap.to(hudKey, { intensity: night ? 0.7 : 2.2, duration: d }); gsap.to(hudFill, { intensity: night ? 0.25 : 0.8, duration: d });
+  hudScene.environmentIntensity = night ? 0.25 : 0.8;
+  renderer.toneMappingExposure = night ? 1.0 : 0.9;
+  bloom.strength = night ? 0.55 : 0.08; bloom.threshold = night ? 0.78 : 0.95; bloom.radius = night ? 0.4 : 0.3;
   snow.material.opacity = night ? 0.95 : 0.75;
   puffs.forEach(p => p.material.color.set(night ? 0xaab4c8 : 0xffffff));
   sole.value = night ? 3.2 : 1.1;
@@ -1408,7 +1446,8 @@ function applyMode(instant) {
   if (!instant) paintFrost();
 }
 function toggleLight() { night = !night; clickSound(night); applyMode(); if (!night) escapeRoof(); }
-const music = new Audio('../../music.m4a?v=2'); music.loop = true; music.volume = 0.7;
+const music = window.__music;
+music.addEventListener('play', () => { soundOn = true; updSound(); });
 function updSound() { $('sound').textContent = soundOn ? '🔊' : '🔇'; }
 $('sound').onclick = () => {
   soundOn = !soundOn; updSound();
@@ -1416,20 +1455,60 @@ $('sound').onclick = () => {
 };
 
 /* ---------- start ---------- */
+{ const soft = { Wall_White: '#c9cbc8', Trim_White: '#d2d3d0', Snow: '#dfe6ef', Steel: '#b9bcc2' };   // day: no glaring whites
+  scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m && soft[m.name]) m.color.set(soft[m.name]); }); }); }
 measureStage(); applyMode(true);
-for (let i = 0; i < 4; i++) gsap.delayedCall(0.3 + i * 0.5, () => dropFromPipe());
-gsap.delayedCall(3, santaFlight);
-gsap.delayedCall(6, function loopHill() { if (!night && hillOnScreen()) hillSteal(); gsap.delayedCall(rnd(8, 11), loopHill); });
-gsap.delayedCall(6, function loopRoof() { roofSneak(); gsap.delayedCall(rnd(16, 22), loopRoof); });
-$('loader').style.transition = 'opacity 1.4s'; $('loader').style.opacity = 0; setTimeout(() => $('loader').remove(), 1500);
-if (location.search.includes('from=door')) {          // continue the door's music without a gap
-  try { music.currentTime = +sessionStorage.getItem('swMusicT') || 0; } catch (e) {}
-  music.play().then(() => { soundOn = true; updSound(); }).catch(() => {});
+// hidden until the intro assembles the card
+baubles.forEach(b => { b.userData.dy = 220; b.visible = false; });
+lsw.userData.k = 0.001; wreathIn.scale.setScalar(0.001); dio.visible = false;
+const rvEls = [...document.querySelectorAll('.rv')];
+/* the sleigh team flies past right in front of the camera, close and big, parts at different depths (2D: team fly-through) */
+const flyTeam = makeSanta(); camera.add(flyTeam);
+flyTeam.traverse(o => { if (o.isMesh) o.castShadow = false; });
+function santaThrough() {
+  const ray = new V(0, 0.22, 0.5).unproject(camera); camera.worldToLocal(ray); ray.normalize();   // through the upper part of the screen
+  const at = (z, dx) => ray.clone().multiplyScalar(z / ray.z).add(new V(dx, 0, 0));
+  const u = { k: 0 }; flyTeam.visible = true; flyTeam.scale.setScalar(1.15);
+  flyTeam.rotation.set(0.05, -Math.PI / 2 + 0.36, 0);                      // heading left and a little towards the viewer
+  if (soundOn) fx('santa_hoho.m4a', 0.75);
+  gsap.to(u, { k: 1, duration: 2.6, ease: 'power1.in', onUpdate: () => {
+    const z = THREE.MathUtils.lerp(-13, -2.2, u.k), dx = THREE.MathUtils.lerp(10, -11, u.k);
+    flyTeam.position.copy(at(z, dx)); flyTeam.position.y += Math.sin(u.k * 9) * 0.15;
+  }, onComplete: () => { flyTeam.visible = false; } });
 }
-gsap.from(wreathIn.rotation, { z: -3.8, duration: 1.4, ease: 'back.out(1.3)', delay: 0.2 });
-gsap.from(wreathIn.scale, { x: 0.25, y: 0.25, z: 0.25, duration: 1.4, ease: 'back.out(1.3)', delay: 0.2 });
-setTimeout(() => { $('hint').style.opacity = 1; }, 900);
-setTimeout(() => { $('hint').style.opacity = 0; }, 4800);
+let started = false;
+function startCard() {
+  if (started) return; started = true;
+  const ld = $('loader'); if (ld) { ld.style.transition = 'opacity .6s'; ld.style.opacity = 0; setTimeout(() => ld.remove(), 700); }
+  scrollTo(0, 0);
+  santaThrough();
+  const T0 = 0.9;                                                          // the team has passed: the card assembles
+  gsap.delayedCall(T0 + 0.25, () => {
+    gsap.fromTo(wreathIn.scale, { x: 0.25, y: 0.25, z: 0.25 }, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'back.out(1.3)' });
+    gsap.fromTo(wreathIn.rotation, { z: -3.8 }, { z: 0, duration: 1.4, ease: 'back.out(1.3)' });
+  });
+  baubles.forEach((b, i) => gsap.delayedCall(T0 + 0.35 + i * 0.15, () => { b.visible = true; gsap.fromTo(b.userData, { dy: 170 }, { dy: 0, duration: 1.3, ease: 'back.out(2.2)' }); }));
+  gsap.delayedCall(T0 + 1.05, () => gsap.to(lsw.userData, { k: 1, duration: 0.6, ease: 'back.out(2.5)' }));
+  const at = [1.35, 1.65, 2.25, 2.55, 2.85, 3.15];                         // title, text, (3D scene), line, lead, text, footer
+  rvEls.forEach((el, i) => gsap.delayedCall(T0 + (at[i] ?? 3.15 + (i - 5) * 0.3), () => el.classList.add('on')));
+  gsap.delayedCall(T0 + 1.95, () => {
+    dio.visible = true;
+    gsap.fromTo(dio.position, { y: -7 }, { y: 0, duration: 1.4, ease: 'back.out(1.1)' });
+    gsap.fromTo(dio.scale, { x: 0.86, y: 0.86, z: 0.86 }, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'power3.out' });
+  });
+  for (let i = 0; i < 4; i++) gsap.delayedCall(T0 + 3.4 + i * 0.5, () => dropFromPipe());
+  gsap.delayedCall(T0 + 9, santaFlight);
+  gsap.delayedCall(T0 + 8, function loopHill() { if (!night && hillOnScreen()) hillSteal(); gsap.delayedCall(rnd(8, 11), loopHill); });
+  gsap.delayedCall(T0 + 10, function loopRoof() { roofSneak(); gsap.delayedCall(rnd(16, 22), loopRoof); });
+  gsap.delayedCall(T0 + 3.4, () => { $('hint').style.opacity = 1; });
+  gsap.delayedCall(T0 + 7.4, () => { $('hint').style.opacity = 0; });
+}
+if (location.search.includes('from=door')) {          // came from the standalone door page: continue its music
+  try { music.currentTime = +sessionStorage.getItem('swMusicT') || 0; } catch (e) {}
+  music.play().catch(() => {});
+}
+if (window.__door.on && !window.__door.gone) window.__door.onGo = startCard;   // waits for the door
+else startCard();
 
 /* ---------- frosted window at the bottom: frost on the glass, the greeting wiped off with a finger ---------- */
 function paintFrost() {
@@ -1439,25 +1518,31 @@ function paintFrost() {
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
   const [mc, m] = mk(), [tc, t] = mk();
   let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  // tint: milky frost, thicker towards the frame, speckles and feathery crystals growing from the edges
-  t.fillStyle = night ? 'rgba(200,215,232,.26)' : 'rgba(240,248,252,.40)'; t.fillRect(0, 0, W, H);
-  const vg = t.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.2, W / 2, H * 0.45, Math.max(W, H) * 0.75);
-  vg.addColorStop(0, 'rgba(255,255,255,0)'); vg.addColorStop(1, night ? 'rgba(210,225,240,.42)' : 'rgba(255,255,255,.55)');
+  // tint: warm orange glass (2D footer colours), frosted at the edges, a soft glare across it
+  const og = t.createLinearGradient(0, 0, 0, H);
+  if (night) { og.addColorStop(0, 'rgba(240,140,60,.62)'); og.addColorStop(0.5, 'rgba(210,100,20,.66)'); og.addColorStop(1, 'rgba(170,70,0,.72)'); }
+  else { og.addColorStop(0, 'rgba(255,166,77,.82)'); og.addColorStop(0.45, 'rgba(255,122,26,.84)'); og.addColorStop(1, 'rgba(224,90,0,.88)'); }
+  t.fillStyle = og; t.fillRect(0, 0, W, H);
+  const vg = t.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.25, W / 2, H * 0.45, Math.max(W, H) * 0.78);
+  vg.addColorStop(0, 'rgba(255,240,225,0)'); vg.addColorStop(1, 'rgba(255,240,225,.38)');
   t.fillStyle = vg; t.fillRect(0, 0, W, H);
-  for (let i = 0; i < W * H / 140; i++) { t.fillStyle = `rgba(255,255,255,${(0.05 + R() * 0.3).toFixed(2)})`; const s = (0.5 + R() * 1.6) * k; t.fillRect(R() * W, R() * H, s, s); }
+  const gl = t.createLinearGradient(0, 0, W, H * 0.9);
+  gl.addColorStop(0.18, 'rgba(255,255,255,0)'); gl.addColorStop(0.27, 'rgba(255,255,255,.16)'); gl.addColorStop(0.31, 'rgba(255,255,255,.05)'); gl.addColorStop(0.36, 'rgba(255,255,255,0)');
+  t.fillStyle = gl; t.fillRect(0, 0, W, H);
+  for (let i = 0; i < W * H / 160; i++) { t.fillStyle = `rgba(255,245,235,${(0.04 + R() * 0.22).toFixed(2)})`; const s = (0.5 + R() * 1.5) * k; t.fillRect(R() * W, R() * H, s, s); }
   const fern = (x, y, a, len, w, d) => {
     if (d > 4 || len < 3 * k) return;
     const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
-    t.strokeStyle = `rgba(255,255,255,${0.05 + 0.04 * (4 - d)})`; t.lineWidth = w; t.beginPath(); t.moveTo(x, y); t.lineTo(x2, y2); t.stroke();
+    t.strokeStyle = `rgba(255,248,240,${0.05 + 0.04 * (4 - d)})`; t.lineWidth = w; t.beginPath(); t.moveTo(x, y); t.lineTo(x2, y2); t.stroke();
     const n = 3 + (R() * 3 | 0);
     for (let i = 1; i <= n; i++) { const u = i / (n + 1), px = x + (x2 - x) * u, py = y + (y2 - y) * u;
       fern(px, py, a + 0.9 + R() * 0.3, len * 0.42, w * 0.7, d + 1); fern(px, py, a - 0.9 - R() * 0.3, len * 0.42, w * 0.7, d + 1); }
   };
   t.lineCap = 'round';
-  for (let i = 0; i < 70; i++) {
-    const side = i % 4, u = Math.pow(R(), 1.6) * (R() < 0.5 ? 1 : -1) * 0.5 + 0.5;   // denser towards the corners
+  for (let i = 0; i < 60; i++) {
+    const side = i % 4, u = Math.pow(R(), 1.6) * (R() < 0.5 ? 1 : -1) * 0.5 + 0.5;
     const [x, y, a] = side === 0 ? [u * W, 0, Math.PI / 2] : side === 1 ? [u * W, H, -Math.PI / 2] : side === 2 ? [0, u * H, 0] : [W, u * H, Math.PI];
-    fern(x, y, a + (R() - 0.5) * 1.4, (18 + R() * 40) * k, 1.0 * k, 0);
+    fern(x, y, a + (R() - 0.5) * 1.4, (16 + R() * 36) * k, 1.0 * k, 0);
   }
   // soft snow drift on the bottom of the frame
   t.fillStyle = night ? 'rgba(220,232,245,.92)' : 'rgba(255,255,255,.97)'; t.beginPath(); t.moveTo(0, H);
@@ -1474,8 +1559,9 @@ function paintFrost() {
   };
   const xm = foot.querySelector('.xmas'), sg = foot.querySelector('.sign');
   // wet rim around the wiped strokes (water and frost pushed aside by the finger)
-  t.strokeStyle = t.fillStyle = 'rgba(255,255,255,.45)'; wipe(t, xm, 6.5, 2.5); wipe(t, sg, 3.2, 1.5);
-  for (const g of [m, t]) { g.globalCompositeOperation = 'destination-out'; g.strokeStyle = g.fillStyle = '#000'; wipe(g, xm, 3.2, 1.2); wipe(g, sg, 0.8, 0.6); }
+  t.strokeStyle = t.fillStyle = 'rgba(255,250,240,.28)'; wipe(t, xm, 11, 5); wipe(t, sg, 7, 3.5);        // wet halo
+  t.strokeStyle = t.fillStyle = 'rgba(255,252,246,.9)'; wipe(t, xm, 4.2, 1.2); wipe(t, sg, 2.8, 0.8);    // thin bright rim (outline)
+  for (const g of [m, t]) { g.globalCompositeOperation = 'destination-out'; g.strokeStyle = g.fillStyle = '#000'; wipe(g, xm, 1.2, 0.9); wipe(g, sg, 0.4, 0.5); }
   // little finger-drawn stars
   const st = foot.querySelector('.bstars').getBoundingClientRect();
   [-1, 0, 1].forEach(i => {
@@ -1504,6 +1590,7 @@ const frostIfResized = () => { if (frostW !== innerWidth) { frostW = innerWidth;
 document.fonts.ready.then(() => { frostW = innerWidth; paintFrost(); });
 addEventListener('resize', () => {
   frostIfResized();
+  hudCam.right = innerWidth; hudCam.bottom = -innerHeight; hudCam.updateProjectionMatrix();
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); measureStage();
 });
@@ -1519,13 +1606,15 @@ renderer.setAnimationLoop(() => {
   if (note.visible && flags[cur.k]) { flags[cur.k].mesh.getWorldPosition(note.position); note.position.y += 1.0 + Math.sin(t * 3) * 0.1; }
   updateParty(t); updateSmoke(t); updateSnow(dt, t);
   if (santa.visible) santa.userData.banU.uT.value = t;
+  if (flyTeam.visible) { flyTeam.userData.banU.uT.value = t; flyTeam.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 11 + (i % 4) * 1.6) * 0.7); }
   if (santa.visible) santa.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 11 + (i % 4) * 1.6) * 0.7);
   if (grinchModel) grinchModel.position.y = walking ? Math.abs(Math.sin(t * 11)) * 0.045 : 0;
   if (night) partyLight.color.setHSL(0.07 + Math.sin(t * 1.7) * 0.03, 0.9, 0.6);
   bulbMats.forEach((m, i) => m.emissiveIntensity = (night ? 3.2 : 0.9) * (0.55 + 0.45 * Math.sin(t * 2.6 + i * 1.3)));
   composer.render();
+  renderer.autoClear = false; renderer.clearDepth(); renderer.render(hudScene, hudCam); renderer.autoClear = true;
 });
-window.__dbg = { renderer, hillSteal, crestAt, scene, camera, dio, spin, digits, restoreDigits, view, syncView, measureStage, flags, setTrack, pick, onTap, snowDump, openGift, resting, world, party, grinch, dropFromPipe, hillSteal, roofSneak, escapeRoof, santaFlight };
+window.__dbg = { renderer, hudScene, hudCam, flyTeam, santaThrough, startCard, hillSteal, crestAt, scene, camera, dio, spin, digits, restoreDigits, view, syncView, measureStage, flags, setTrack, pick, onTap, snowDump, openGift, resting, world, party, grinch, dropFromPipe, hillSteal, roofSneak, escapeRoof, santaFlight };
 </script>
 </body>
 </html>

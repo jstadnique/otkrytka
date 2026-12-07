@@ -11,7 +11,7 @@
 <style>
   html,body{margin:0;height:100%;background:#1a0507;overflow:hidden;font-family:Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
-  .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 42%,transparent 45%,rgba(8,0,2,.65) 100%),linear-gradient(180deg,rgba(8,0,2,.35),transparent 18%,transparent 78%,rgba(8,0,2,.45))}
+  .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 56% at 50% 46%,transparent 52%,rgba(10,0,3,.55) 78%,rgba(6,0,2,.97) 100%),linear-gradient(180deg,rgba(6,0,2,.85),transparent 16%,transparent 84%,rgba(6,0,2,.8))}
   .grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     animation:grain .5s steps(4) infinite}
@@ -63,7 +63,7 @@
   <p>Prototyp 3D · scena wejścia</p>
   <div class="row"><button id="again">↺ Jeszcze raz</button><a href="card/?from=door">Otwórz kartkę →</a></div>
 </div>
-<div id="load"><small>SmartWork</small><div class="bar"><i id="lbar"></i></div></div>
+<div id="load"><div class="bar"><i id="lbar"></i></div></div>
 <audio id="music" src="../music.m4a?v=2" loop preload="auto"></audio>
 <audio id="click" src="../click.wav" preload="auto"></audio>
 
@@ -350,10 +350,10 @@ function lantern(x) {
   g.traverse(o => { if (o.isMesh && o !== glass && o !== flame) o.castShadow = true; });
   lanterns.push({ light, flame, flameMat, ph: Math.random() * 10 });
 }
-lantern(-.9); lantern(.9);
+lantern(-.8); lantern(.8);
 
 /* ---------- light switch on the wall ---------- */
-const sw = new THREE.Group(); sw.position.set(.9, 1.08, .0); scene.add(sw);
+const sw = new THREE.Group(); sw.position.set(.8, 1.08, .0); scene.add(sw);
 {
   const pl = new THREE.Shape(); roundRect(pl, -.045, -.065, .09, .13, .014);
   const plate = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(pl, { depth: .008, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 3 }), M.cream));
@@ -367,24 +367,7 @@ led.position.set(0, -.048, .016); sw.add(led);
 const swHit = new THREE.Mesh(new THREE.BoxGeometry(.24, .3, .1), new THREE.MeshBasicMaterial({ visible: false }));
 swHit.position.z = .03; sw.add(swHit);
 
-/* ---------- emblem plaque above the door ---------- */
-let emblemMat;
-{
-  const tex = await new THREE.TextureLoader().loadAsync('../emblem.png');
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const pg = new THREE.Group(); pg.position.set(0, AC + .9, .02); scene.add(pg);
-  const s = new THREE.Shape(); roundRect(s, -.26, -.2, .52, .4, .05);
-  const plaque = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .02, bevelEnabled: true, bevelThickness: .01, bevelSize: .012, bevelSegments: 4 }), M.frame));
-  pg.add(plaque);
-  const edge = new THREE.Shape(); roundRect(edge, -.24, -.18, .48, .36, .04);
-  const eh = new THREE.Path(); roundRect(eh, -.228, -.168, .456, .336, .034); edge.holes.push(eh);
-  const em = new THREE.Mesh(new THREE.ExtrudeGeometry(edge, { depth: .004, bevelEnabled: false }), M.gold); em.position.z = .03; pg.add(em);
-  const lg = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3 * 167 / 200),
-    emblemMat = new THREE.MeshPhysicalMaterial({ color: 0xffc85a, metalness: 1, roughness: .25, map: tex, transparent: true, alphaTest: .05, envMap: envTex, envMapIntensity: 1.1 }));
-  lg.position.z = .036; pg.add(lg);
-  // brackets
-  [-1, 1].forEach(sx => { const c = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), M.brass); c.position.set(sx * .21, .15, .035); pg.add(c); });
-}
+let emblemMat = null;               // the emblem plaque above the door was removed
 lbar.style.width = '55%';
 
 /* ---------- door ---------- */
@@ -513,7 +496,7 @@ function fit() {
   bloom.resolution.set(w / 2, h / 2);
   camera.aspect = w / h;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-  dist = Math.max(3.2 / 2 / tf, 1.78 / 2 / (tf * camera.aspect));
+  dist = Math.max(2.6 / 2 / tf, 1.52 / 2 / (tf * camera.aspect));
   camera.updateProjectionMatrix();
   snowU.uPx.value = h * DPR / (2 * tf);
 }
@@ -546,11 +529,14 @@ function toggleNight() {
   gsap.to(rocker.rotation, { x: to ? .22 : -.22, duration: .18, ease: 'back.out(3)' });
   gsap.to(S, { night: to, duration: .9, ease: 'power2.inOut' });
 }
+const EMBED = location.search.includes('embed');
 function openDoor() {
   opened = busy = true;
+  if (EMBED) { try { parent.__doorTap && parent.__doorTap(); } catch (e) {} }
   hand.classList.add('hide'); ring.classList.add('hide'); swring.classList.add('hide'); tap.classList.add('hide');
-  try { music.volume = 0; music.play(); gsap.to(music, { volume: .8, duration: 3 }); } catch (e) {}
-  const tl = gsap.timeline({ onComplete: () => { try { sessionStorage.setItem('swMusicT', music.currentTime); } catch (e) {} location.href = 'card/?from=door'; } });
+  if (!EMBED) try { music.volume = 0; music.play(); gsap.to(music, { volume: .8, duration: 3 }); } catch (e) {}
+  if (EMBED) gsap.delayedCall(1.75, () => { try { parent.__doorGo && parent.__doorGo(); } catch (e) {} });   // fly into the doorway, the card takes over
+  const tl = gsap.timeline({ onComplete: () => { if (EMBED) return; try { sessionStorage.setItem('swMusicT', music.currentTime); } catch (e) {} location.href = 'card/?from=door'; } });
   tl.to(knob.rotation, { z: -.9, duration: .22, ease: 'power2.out' })
     .to(knob.rotation, { z: 0, duration: .3, ease: 'power2.in' }, .35)
     .to(S, { open: 1, duration: 1.7, ease: 'power2.inOut' }, .3)
@@ -595,7 +581,7 @@ function frame(_ts, fixed) {
   moon.intensity = THREE.MathUtils.lerp(.25, .6, N);
   scene.environmentIntensity = THREE.MathUtils.lerp(.18, .08, N);
   bloom.strength = THREE.MathUtils.lerp(.55, .72, N);
-  M.gold.envMapIntensity = THREE.MathUtils.lerp(1.1, .4, N); M.brass.envMapIntensity = THREE.MathUtils.lerp(.9, .35, N); emblemMat.envMapIntensity = M.gold.envMapIntensity;
+  M.gold.envMapIntensity = THREE.MathUtils.lerp(1.1, .4, N); M.brass.envMapIntensity = THREE.MathUtils.lerp(.9, .35, N); if (emblemMat) emblemMat.envMapIntensity = M.gold.envMapIntensity;
   wreathGlow.intensity = N * .22;
   led.material.color.setRGB(3 - N * 2.6, 1.6 - N * .4, .5 + N * 2);
 
@@ -615,8 +601,8 @@ function frame(_ts, fixed) {
 
   // hints follow the knob / switch
   if (!opened) {
-    const [kx, ky] = toScreen(knob, [0, 0, .05]); ring.style.transform = `translate(${kx}px,${ky}px)`; hand.style.transform = `translate(${kx + 2}px,${ky + 8}px)`;
-    const [sx, sy] = toScreen(sw, [0, 0, .02]); swring.style.transform = `translate(${sx}px,${sy}px)`;
+    const [kx, ky] = toScreen(knob, [0, 0, .05]); ring.style.left = kx + 'px'; ring.style.top = ky + 'px'; hand.style.transform = `translate(${kx + 2}px,${ky + 8}px)`;
+    const [sx, sy] = toScreen(sw, [0, 0, .02]); swring.style.left = sx + 'px'; swring.style.top = sy + 'px';
   }
 
   snowU.uTime.value = t;
