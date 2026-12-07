@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
+<link rel="prefetch" href="card/scene.glb"><link rel="prefetch" href="card/grinch.glb">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wesołych Świąt — SmartWork · 3D</title>
@@ -60,7 +61,7 @@
 <div id="end">
   <h1>Wesołych<br>Świąt!</h1>
   <p>Prototyp 3D · scena wejścia</p>
-  <div class="row"><button id="again">↺ Jeszcze raz</button><a href="../">Otwórz kartkę →</a></div>
+  <div class="row"><button id="again">↺ Jeszcze raz</button><a href="card/?from=door">Otwórz kartkę →</a></div>
 </div>
 <div id="load"><small>SmartWork</small><div class="bar"><i id="lbar"></i></div></div>
 <audio id="music" src="../music.m4a?v=2" loop preload="auto"></audio>
@@ -549,7 +550,7 @@ function openDoor() {
   opened = busy = true;
   hand.classList.add('hide'); ring.classList.add('hide'); swring.classList.add('hide'); tap.classList.add('hide');
   try { music.volume = 0; music.play(); gsap.to(music, { volume: .8, duration: 3 }); } catch (e) {}
-  const tl = gsap.timeline({ onComplete: () => { $('end').classList.add('on'); busy = false; } });
+  const tl = gsap.timeline({ onComplete: () => { try { sessionStorage.setItem('swMusicT', music.currentTime); } catch (e) {} location.href = 'card/?from=door'; } });
   tl.to(knob.rotation, { z: -.9, duration: .22, ease: 'power2.out' })
     .to(knob.rotation, { z: 0, duration: .3, ease: 'power2.in' }, .35)
     .to(S, { open: 1, duration: 1.7, ease: 'power2.inOut' }, .3)
