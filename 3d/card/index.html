@@ -7,24 +7,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b4a2b;font-family:Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
-#loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1d3466,#060c20);color:#fff;z-index:30;transition:opacity .9s}
-#loader .t{font-family:'Great Vibes',cursive;font-size:44px}
+:root{--green-1:#13703f;--green-2:#0b4a2b;--or-1:#ffa64d;--or-2:#ff7a1a;--or-3:#e05a00;--gold:#f6c94c;--gold-2:#ffe08a;--snow:#f4f8fb}
+#loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,var(--green-1) 0%,var(--green-2) 75%);color:#fff;z-index:30;transition:opacity .9s}
+#loader .t{font-family:'Great Vibes',cursive;font-size:44px;color:var(--gold)}
 #loader .bar{width:170px;height:3px;background:rgba(255,255,255,.18);margin-top:16px;border-radius:2px;overflow:hidden}
-#loader .bar i{display:block;height:100%;width:0;background:#ff6a10;transition:width .2s}
-#title{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;text-align:center;font-family:'Great Vibes',cursive;font-size:clamp(42px,10vw,76px);line-height:1.1;color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.45),0 0 40px rgba(255,140,60,.35);pointer-events:none;z-index:5;opacity:0;transition:opacity 1.2s}
-#ui{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 92px);display:flex;flex-direction:column;gap:10px;z-index:6}
-#ui button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(15,25,50,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-#ui button svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#ui button.on{background:#ff6a10;border-color:#ff6a10}
-#sheet{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translate(-50%,0);width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 20px 12px;border-radius:18px;background:rgba(8,16,38,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:13.5px;line-height:1.55;z-index:5;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;border:1px solid rgba(255,255,255,.12)}
-#sheet.hide{transform:translate(-50%,130%);opacity:0}
+#loader .bar i{display:block;height:100%;width:0;background:var(--or-2);transition:width .2s}
+#head{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:0;right:0;text-align:center;pointer-events:none;z-index:5;opacity:0;transition:opacity 1.2s}
+#head .cap{font-weight:800;font-size:clamp(17px,4.6vw,26px);letter-spacing:.14em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+#head .scr{font-family:'Great Vibes',cursive;font-size:clamp(36px,9.5vw,58px);line-height:1;color:var(--gold);filter:drop-shadow(0 0 6px rgba(246,201,76,.55));margin-top:2px}
+#foot{position:fixed;left:0;right:0;bottom:0;padding:26px 12px calc(env(safe-area-inset-bottom) + 12px);text-align:center;z-index:5;color:#fff;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,214,150,.55) 0%,transparent 60%),linear-gradient(180deg,var(--or-1) 0%,var(--or-2) 45%,var(--or-3) 100%)}
+#foot::before{content:"";position:absolute;left:0;right:0;top:-10px;height:22px;background:radial-gradient(circle at 12px -2px,var(--snow) 11px,transparent 11.5px) repeat-x;background-size:24px 22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+#foot::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--snow)}
+#foot .scr{font-family:'Great Vibes',cursive;font-size:clamp(38px,10vw,56px);line-height:1;text-shadow:0 2px 10px rgba(120,40,0,.35)}
+#foot .sig{font-weight:600;font-size:13px;letter-spacing:.04em;margin-top:6px}
+#ui{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 104px);display:flex;flex-direction:column;gap:10px;z-index:6}
+#ui button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(246,201,76,.55);background:rgba(6,45,25,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#ui button svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ui button.on{background:var(--or-2);border-color:var(--or-2)}
+#sheet{position:fixed;left:50%;bottom:var(--footH,120px);transform:translate(-50%,0);width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:12px 16px 12px;border-radius:16px;background:rgba(5,42,23,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:13.5px;line-height:1.5;text-align:center;z-index:5;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;border:1px solid rgba(246,201,76,.35);margin-bottom:12px}
+#sheet.hide{transform:translate(-50%,40px);opacity:0;pointer-events:none}
 #sheet p{margin:0}
-#sheet .big{font-family:'Great Vibes',cursive;font-size:30px;color:#ffb36b;margin:6px 0 0}
-#sheet .sig{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;text-align:right}
-@media (max-width:480px){#sheet{font-size:12px;line-height:1.45;padding:12px 15px 9px}#sheet .big{font-size:24px;margin-top:2px}#ui{top:calc(env(safe-area-inset-top) + 78px)}}
-#hint{position:fixed;left:0;right:0;top:50%;text-align:center;color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none;z-index:4;opacity:0;transition:opacity .8s}
+#sheet .cap{font-weight:800;letter-spacing:.12em;color:var(--gold);font-size:13px;margin:8px 0 2px}
+@media (max-width:480px){#sheet{font-size:12px;line-height:1.42;padding:10px 13px}#sheet .cap{font-size:12px;margin-top:6px}#foot{padding-top:20px}#foot .sig{font-size:12px}}
+#hint{position:fixed;left:0;right:0;top:46%;text-align:center;color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none;z-index:4;opacity:0;transition:opacity .8s}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -33,18 +41,19 @@ canvas{display:block}
 </head>
 <body>
 <div id="loader"><div class="t">Smart Work Group</div><div class="bar"><i></i></div></div>
-<div id="title">Wesołych Świąt!</div>
-<div id="hint">Obracaj palcem · przybliżaj dwoma</div>
+<div id="head"><div class="cap">DOBRZE BYĆ Z WAMI</div><div class="scr">w jednym zespole.</div></div>
+<div id="hint">Obracaj palcem</div>
 <div id="ui">
   <button id="bLight" title="Światło"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
   <button id="bMusic" title="Muzyka"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
   <button id="bText" class="on" title="Życzenia"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
 </div>
 <div id="sheet" class="hide">
-  <p>Dobrze być z Wami w jednym zespole. Każdego dnia udowadniacie, że zgrana ekipa potrafi zdziałać naprawdę wiele, a dobra atmosfera to nasz największy atut. Niech nadchodzący 2027 rok przyniesie nam jeszcze więcej wspólnej satysfakcji, wzajemnego wsparcia i radości z tego, że gramy do jednej bramki.</p>
-  <p class="big">Wesołych Świąt!</p>
-  <p class="sig">Życzy zespół Smart Work Group</p>
+  <p>Każdego dnia udowadniacie, że zgrana ekipa potrafi zdziałać naprawdę wiele, a dobra atmosfera to nasz największy atut.</p>
+  <p class="cap">NIECH NADCHODZĄCY 2027 ROK</p>
+  <p>przyniesie nam jeszcze więcej wspólnej satysfakcji, wzajemnego wsparcia i radości z tego, że gramy do jednej bramki.</p>
 </div>
+<div id="foot"><div class="scr">Wesołych Świąt!</div><div class="sig">Życzy zespół Smart Work Group</div></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -55,6 +64,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
 const V = THREE.Vector3;
 const B = (x, y, z) => new V(x, z, -y);           // Blender (Z-up) -> three (Y-up)
@@ -107,8 +118,10 @@ function updateSpin(dt) {
 }
 const view = { d: 60, off: 0 };
 function layoutPads() {
-  const top = $('title').getBoundingClientRect().bottom + 6;
-  const sh = $('sheet'), bottom = sh.classList.contains('hide') ? 24 : sh.offsetHeight + 24;
+  const top = $('head').getBoundingClientRect().bottom + 4;
+  const footH = $('foot').offsetHeight;
+  document.documentElement.style.setProperty('--footH', footH + 'px');
+  const sh = $('sheet'), bottom = footH + (sh.classList.contains('hide') ? 6 : sh.offsetHeight + 16);
   return { top, bottom };
 }
 function applyView() {
@@ -139,8 +152,18 @@ function dotTex(soft) {
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const bgDay = gradTex([[0, '#8fb9e6'], [0.55, '#dce9f6'], [1, '#f7fbff']]);
-const bgNight = gradTex([[0, '#03081a'], [0.5, '#0c1b40'], [1, '#1b3263']]);
+function radialTex(c1, c2) {             // 2D card: radial-gradient(ellipse at 50% 30%, green-1 0%, green-2 75%)
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = c2; g.fillRect(0, 0, 512, 1024);
+  g.save(); g.translate(256, 307); g.scale(1, 1.6);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, 430);
+  gr.addColorStop(0, c1); gr.addColorStop(0.75, c2); gr.addColorStop(1, c2);
+  g.fillStyle = gr; g.fillRect(-400, -400, 800, 800); g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const bgDay = radialTex('#13703f', '#0b4a2b');
+const bgNight = radialTex('#0d5a32', '#062c19');
 
 /* stars */
 const stars = (() => {
@@ -251,6 +274,69 @@ function updateParty(t) {
   if (mannequin) mannequin.rotateOnWorldAxis(Y, 0.02);
 }
 
+const matCache = {};
+const mat = (c, r = 0.55, m = 0) => matCache[c + r + m] ||= new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+/* ---------- from the 2D card: gold «2027» on the roof, light strings, snowman ---------- */
+const deco = new THREE.Group(); dio.add(deco);
+const roofTop = groundAt(0, 1.0, 20, 7.0);
+const goldMat = new THREE.MeshStandardMaterial({ color: '#f6c94c', metalness: 1, roughness: 0.24, emissive: '#ff9a2a', emissiveIntensity: 0 });
+const Y27 = { x: 0, y: roofTop + 0.15, z: 1.15 };
+const digits = [];
+new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json', font => {
+  const geos = '2027'.split('').map(ch => {
+    const g = new TextGeometry(ch, { font, size: 1.3, depth: 0.3, curveSegments: 8, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.04, bevelSegments: 3 });
+    g.computeBoundingBox(); const b = g.boundingBox;
+    g.translate(-(b.min.x + b.max.x) / 2, 0, -0.15); g.userData.w = b.max.x - b.min.x; return g;
+  });
+  const gap = 0.14, total = geos.reduce((s, g) => s + g.userData.w, 0) + gap * 3;
+  let x = -total / 2;
+  geos.forEach((g, i) => {
+    const m = new THREE.Mesh(g, goldMat); m.castShadow = true;
+    m.position.set(Y27.x + x + g.userData.w / 2, Y27.y, Y27.z); x += g.userData.w + gap;
+    m.userData.home = m.position.clone(); deco.add(m); digits.push(m);
+  });
+});
+// light strings: same colours as the 2D garlands
+const BULB_COLS = ['#ff3b3b', '#ffd45a', '#3ddc84', '#4fb3ff', '#ff8a1a'];
+const bulbMats = BULB_COLS.map(c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6, roughness: 0.3 }));
+const bulbGeo = new THREE.SphereGeometry(0.075, 10, 8);
+const wireMat = new THREE.LineBasicMaterial({ color: '#1d3a26' });
+function lightString(a, b, sag, n, shift = 0) {
+  const pt = t => new V().lerpVectors(a, b, t).add(new V(0, -sag * 4 * t * (1 - t), 0));
+  deco.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 25 }, (_, i) => pt(i / 24))), wireMat));
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(bulbGeo, bulbMats[(i + shift) % bulbMats.length]);
+    m.position.copy(pt((i + 0.5) / n)).add(new V(0, -0.07, 0)); deco.add(m);
+  }
+}
+lightString(new V(-1.9, Y27.y + 1.75, Y27.z + 0.25), new V(1.9, Y27.y + 1.75, Y27.z + 0.25), 0.28, 12);
+lightString(new V(-2.0, Y27.y - 0.05, Y27.z + 0.3), new V(2.0, Y27.y - 0.05, Y27.z + 0.3), 0.16, 10, 2);
+for (let i = 0; i < 4; i++) {                                   // front cornice, 4 swags
+  const x0 = -5 + i * 2.5;
+  lightString(new V(x0, 6.12, 2.42), new V(x0 + 2.5, 6.12, 2.42), 0.32, 9, i);
+}
+for (let i = 0; i < 2; i++) {                                   // right side cornice, 2 swags
+  const z0 = 2.25 - i * 2.75;
+  lightString(new V(5.17, 6.12, z0), new V(5.17, 6.12, z0 - 2.75), 0.32, 9, i + 1);
+}
+// snowman (2D card: left of the building)
+(() => {
+  const g = new THREE.Group(), snowM = mat('#f6f8fb', 0.85), coal = mat('#1b1b1b', 0.7);
+  [[0.62, 0.55], [0.46, 1.42], [0.33, 2.08]].forEach(([r, y]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), snowM); s.position.y = y; g.add(s); });
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.32, 10), mat('#ff7a1a', 0.5)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.08, 0.45); g.add(nose);
+  for (const sx of [-0.11, 0.11]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), coal); e.position.set(sx, 2.2, 0.29); g.add(e); }
+  for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), coal); bt.position.set(0, 1.62 - i * 0.2, 0.44 - i * 0.01); g.add(bt); }
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 24), coal); brim.position.y = 2.36; g.add(brim);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.38, 24), coal); crown.position.y = 2.56; g.add(crown);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.07, 24), mat('#c3141f', 0.5)); band.position.y = 2.41; g.add(band);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.075, 10, 24), mat('#ff7a1a', 0.7)); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.8; g.add(scarf);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.05), mat('#ff7a1a', 0.7)); tail.position.set(0.2, 1.58, 0.33); tail.rotation.z = 0.25; g.add(tail);
+  for (const sx of [-1, 1]) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.8, 6), mat('#5a3410', 0.8)); arm.position.set(sx * 0.68, 1.6, 0); arm.rotation.z = sx * 1.0; g.add(arm); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const x = -6.6, z = 3.6; g.position.set(x, groundAt(x, z, 6, 0.3) - 0.08, z); g.rotation.y = 0.35;
+  deco.add(g);
+})();
+
 /* chimney smoke */
 const chimTop = B(-3.2, 1.6, 8.55);
 const puffTex = dotTex(0.45);
@@ -289,8 +375,6 @@ function updateSnow(dt, t) {
 
 /* ---------- gifts ---------- */
 const PAL = [['#e8541a', '#ffffff'], ['#f4f1ea', '#e8541a'], ['#c9a227', '#8a1020'], ['#1f6f43', '#f3d27a'], ['#b3122e', '#f3d27a'], ['#1b2d5a', '#e8541a']];
-const matCache = {};
-const mat = (c, r = 0.55, m = 0) => matCache[c + r + m] ||= new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 function makeGift() {
   const s = rnd(0.5, 0.8), h = s * rnd(0.7, 1.15), [c1, c2] = PAL[(Math.random() * PAL.length) | 0];
   const g = new THREE.Group();
@@ -457,7 +541,7 @@ function roofSneak() {
   busy = true; onRoof = true;
   const H = 1.5; grinch.scale.setScalar(H); grinch.rotation.set(0, 0.5, 0);
   grinch.position.set(chimTop.x, chimTop.y - 1.7, chimTop.z); grinch.visible = true;
-  const roofY = groundAt(0.4, 1.2, 20, 7.0);
+  const roofY = groundAt(2.8, 0.6, 20, 7.0);
   roofTl = gsap.timeline({ onComplete: hideGrinch })
     .to(grinch.position, { y: chimTop.y - 0.75, duration: 0.9, ease: 'power2.out' })                 // peek
     .to(grinch.rotation, { y: -0.6, duration: 0.5, ease: 'sine.inOut' })
@@ -466,7 +550,7 @@ function roofSneak() {
     .to(grinch.position, { x: -2.0, z: -0.4, y: groundAt(-2.0, -0.4, 20, 7.0), duration: 0.4, ease: 'power2.in' })
     .add(() => walking = true)
     .to(grinch.rotation, { y: 0.55, duration: 0.3 })
-    .to(grinch.position, { x: 0.4, z: 1.2, y: roofY, duration: 3.2, ease: 'sine.inOut' })          // tiptoe to the edge
+    .to(grinch.position, { x: 2.8, z: 0.6, y: roofY, duration: 3.2, ease: 'sine.inOut' })          // tiptoe to the edge
     .add(() => walking = false)
     .to(grinch.rotation, { y: -0.5, duration: 0.6, ease: 'sine.inOut' })
     .to(grinch.rotation, { y: 1.1, duration: 0.8, ease: 'sine.inOut' })
@@ -525,6 +609,7 @@ function applyMode(instant) {
   snow.material.opacity = night ? 0.95 : 0.75;
   puffs.forEach(p => p.material.color.set(night ? 0xaab4c8 : 0xffffff));
   sole.value = night ? 3.2 : 1.1;
+  gsap.to(goldMat, { emissiveIntensity: night ? 0.35 : 0, duration: d });
   if (grinch) grinch.userData.feet.intensity = night ? 3 : 0;
   $('bLight').classList.toggle('on', !night);
 }
@@ -543,7 +628,7 @@ gsap.delayedCall(3, santaFlight);
 gsap.delayedCall(9, function loopHill() { hillSteal(); gsap.delayedCall(rnd(11, 16), loopHill); });
 gsap.delayedCall(6, function loopRoof() { roofSneak(); gsap.delayedCall(rnd(16, 22), loopRoof); });
 $('loader').style.opacity = 0; setTimeout(() => $('loader').remove(), 1000);
-setTimeout(() => $('title').style.opacity = 1, 400);
+setTimeout(() => $('head').style.opacity = 1, 400);
 setTimeout(() => { $('hint').style.opacity = 1; }, 900);
 setTimeout(() => { $('hint').style.opacity = 0; }, 4800);
 setTimeout(() => { $('sheet').classList.remove('hide'); fitCamera(true); }, 2600);
@@ -561,6 +646,7 @@ renderer.setAnimationLoop(() => {
   if (santa.visible) santa.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 11 + (i % 4) * 1.6) * 0.7);
   if (grinchModel) grinchModel.position.y = walking ? Math.abs(Math.sin(t * 11)) * 0.045 : 0;
   if (night) partyLight.color.setHSL(0.07 + Math.sin(t * 1.7) * 0.03, 0.9, 0.6);
+  bulbMats.forEach((m, i) => m.emissiveIntensity = (night ? 3.2 : 0.9) * (0.55 + 0.45 * Math.sin(t * 2.6 + i * 1.3)));
   composer.render();
 });
 window.__dbg = { scene, camera, dio, spin, world, party, grinch, dropFromPipe, hillSteal, roofSneak, escapeRoof, santaFlight };
