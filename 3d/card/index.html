@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Smart Work Group — Wesołych Świąt 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1530;font-family:Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1d3466,#060c20);color:#fff;z-index:30;transition:opacity .9s}
+#loader .t{font-family:'Great Vibes',cursive;font-size:44px}
+#loader .bar{width:170px;height:3px;background:rgba(255,255,255,.18);margin-top:16px;border-radius:2px;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:#ff6a10;transition:width .2s}
+#title{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;text-align:center;font-family:'Great Vibes',cursive;font-size:clamp(42px,10vw,76px);line-height:1.1;color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.45),0 0 40px rgba(255,140,60,.35);pointer-events:none;z-index:5;opacity:0;transition:opacity 1.2s}
+#ui{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 92px);display:flex;flex-direction:column;gap:10px;z-index:6}
+#ui button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(15,25,50,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#ui button svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ui button.on{background:#ff6a10;border-color:#ff6a10}
+#sheet{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translate(-50%,0);width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 20px 12px;border-radius:18px;background:rgba(8,16,38,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:13.5px;line-height:1.55;z-index:5;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;border:1px solid rgba(255,255,255,.12)}
+#sheet.hide{transform:translate(-50%,130%);opacity:0}
+#sheet p{margin:0}
+#sheet .big{font-family:'Great Vibes',cursive;font-size:30px;color:#ffb36b;margin:6px 0 0}
+#sheet .sig{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;text-align:right}
+#hint{position:fixed;left:0;right:0;top:50%;text-align:center;color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none;z-index:4;opacity:0;transition:opacity .8s}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script src="../../gsap.min.js"></script>
+</head>
+<body>
+<div id="loader"><div class="t">Smart Work Group</div><div class="bar"><i></i></div></div>
+<div id="title">Wesołych Świąt!</div>
+<div id="hint">Obracaj palcem · przybliżaj dwoma</div>
+<div id="ui">
+  <button id="bLight" title="Światło"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+  <button id="bMusic" title="Muzyka"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  <button id="bText" class="on" title="Życzenia"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
+</div>
+<div id="sheet" class="hide">
+  <p>Dobrze być z Wami w jednym zespole. Każdego dnia udowadniacie, że zgrana ekipa potrafi zdziałać naprawdę wiele, a dobra atmosfera to nasz największy atut. Niech nadchodzący 2027 rok przyniesie nam jeszcze więcej wspólnej satysfakcji, wzajemnego wsparcia i radości z tego, że gramy do jednej bramki.</p>
+  <p class="big">Wesołych Świąt!</p>
+  <p class="sig">Życzy zespół Smart Work Group</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const V = THREE.Vector3;
+const B = (x, y, z) => new V(x, z, -y);           // Blender (Z-up) -> three (Y-up)
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 600);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.enablePan = false; controls.minDistance = 7; controls.maxDistance = 90;
+controls.target.set(0, -3.5, 0);
+controls.autoRotate = true; controls.autoRotateSpeed = 0.45;
+let arTimer;
+controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(arTimer); });
+controls.addEventListener('end', () => { arTimer = setTimeout(() => controls.autoRotate = true, 9000); });
+function fitCamera() {
+  const a = innerWidth / innerHeight, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const d = Math.max(16 / t, 11.5 / (t * a));
+  camera.position.copy(controls.target).addScaledVector(new V(0.5, 0.2, 0.84).normalize(), d);
+}
+
+function gradTex(stops) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function dotTex(soft) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(soft, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const bgDay = gradTex([[0, '#8fb9e6'], [0.55, '#dce9f6'], [1, '#f7fbff']]);
+const bgNight = gradTex([[0, '#03081a'], [0.5, '#0c1b40'], [1, '#1b3263']]);
+
+/* stars */
+const stars = (() => {
+  const n = 900, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const v = new V().randomDirection().multiplyScalar(220); v.y = Math.abs(v.y) * 0.9 + 10; p.set([v.x, v.y, v.z], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ size: 1.3, map: dotTex(0.3), transparent: true, depthWrite: false, color: 0xdfe8ff }));
+})();
+scene.add(stars);
+
+/* lights (all created up front: toggling only changes intensity) */
+const hemi = new THREE.HemisphereLight(0xe4eeff, 0x3d4a66, 1.3);
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 26, bottom: -26, near: 1, far: 120 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+const partyLight = new THREE.PointLight(0xffa860, 0, 9, 1.5); partyLight.position.copy(B(1.8, -1.3, 1.5));
+const lobbyLight = new THREE.PointLight(0xffc48a, 0, 6, 1.5); lobbyLight.position.copy(B(4.3, 0.55, 1.5));
+const signLight = new THREE.PointLight(0xff7a30, 0, 9, 2); signLight.position.copy(B(0, -3.6, 5.0));
+const pipeLight = new THREE.PointLight(0xffc070, 0, 7, 2); pipeLight.position.copy(B(0, -0.3, -7.4));
+scene.add(hemi, sun, sun.target, partyLight, lobbyLight, signLight, pipeLight);
+
+/* post */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.9, 0.55, 0.62);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- loading ---------- */
+const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+const prog = { a: 0, b: 0 };
+const setBar = () => $('loader').querySelector('i').style.width = (prog.a * 0.6 + prog.b * 0.4) * 100 + '%';
+const pr = k => e => { if (e.total) { prog[k] = e.loaded / e.total; setBar(); } };
+const [worldG, grinchG] = await Promise.all([
+  loader.loadAsync('scene.glb', pr('a')),
+  loader.loadAsync('grinch.glb', pr('b')).catch(() => null)
+]);
+
+/* ---------- world ---------- */
+const world = worldG.scene; scene.add(world);
+const GLOW = {
+  Window_Warm: { c: '#ffb45a', d: 0.0, n: 1.4 },
+  Bulb_Warm: { c: '#ffd48a', d: 1.0, n: 3.2 },
+  Interior_Wall: { c: '#ffcf9a', d: 0.12, n: 0.8 },
+  Sign_Orange: { c: '#ff5a08', d: 0.35, n: 2.0 },
+  Sign_Grey: { c: '#eef3fa', d: 0.0, n: 1.2 },
+};
+const glowMats = [], solid = [];
+world.traverse(o => {
+  if (!o.isMesh) return;
+  o.castShadow = true; o.receiveShadow = true; solid.push(o);
+  (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+    const n = (m.name || '').split('.')[0];
+    if (n.startsWith('Glass')) {
+      m.transparent = true; m.opacity = 0.16; m.depthWrite = false; m.roughness = 0.05; m.metalness = 0;
+      if ('transmission' in m) m.transmission = 0;
+      o.castShadow = false; o.renderOrder = 2;
+    }
+    const g = GLOW[n];
+    if (g) { m.emissive = new THREE.Color(g.c); m.emissiveMap = null; glowMats.push({ m, ...g }); o.castShadow = n !== 'Window_Warm' && o.castShadow; }
+  });
+});
+{ // side ground-floor glazing next to the party room becomes clear glass, so the party reads from the side too
+  let glass = null; world.traverse(o => { if (o.isMesh && !glass && o.material.name === 'Glass_Clear') glass = o.material; });
+  const sg = world.getObjectByName('SD_gf_gl0');
+  if (glass && sg) { sg.material = glass; sg.castShadow = false; sg.renderOrder = 2; }
+}
+const groundRay = new THREE.Raycaster();
+function groundAt(x, z, fromY = -7.5, fallback = -12) {
+  groundRay.set(new V(x, fromY, z), new V(0, -1, 0));
+  const h = groundRay.intersectObjects(solid, false)[0];
+  return h ? h.point.y : fallback;
+}
+
+/* party silhouettes: yaw-billboard towards the camera so they read from front and side */
+const Y = new V(0, 1, 0);
+const party = [];
+const figDefs = { PARTY_train: [], PARTY_seatA: ['PARTY_seatA_arm'], PARTY_seatB: ['PARTY_seatB_arm'], PARTY_table: [], PARTY_tree: [], PARTY_boy: ['PARTY_boy_armL', 'PARTY_boy_armR'] };
+for (const [name, arms] of Object.entries(figDefs)) {
+  const o = world.getObjectByName(name); if (!o) continue;
+  const f0 = new V(0, 0, 1).applyQuaternion(o.quaternion);
+  party.push({ name, o, q0: o.quaternion.clone(), p0: o.position.clone(), a0: Math.atan2(f0.x, f0.z),
+    arms: arms.map(n => world.getObjectByName(n)).filter(Boolean).map(a => ({ a, q0: a.quaternion.clone(), p0: a.position.clone() })) });
+}
+const mannequin = world.getObjectByName('PARTY_mannequin');
+const qTmp = new THREE.Quaternion(), qW = new THREE.Quaternion(), vTmp = new V();
+function updateParty(t) {
+  for (const p of party) {
+    const dx = camera.position.x - p.p0.x, dz = camera.position.z - p.p0.z;
+    const yaw = Math.atan2(dx, dz) - p.a0;
+    qTmp.setFromAxisAngle(Y, yaw);
+    p.o.quaternion.copy(qTmp).multiply(p.q0);
+    let ox = 0, oy = 0;
+    if (p.name === 'PARTY_train') ox = Math.sin(t * 0.7) * 0.55;
+    if (p.name === 'PARTY_seatA' || p.name === 'PARTY_seatB') oy = Math.abs(Math.sin(t * 4.2 + (p.name === 'PARTY_seatB' ? 1.3 : 0))) * 0.035;
+    if (p.name === 'PARTY_boy') oy = Math.abs(Math.sin(t * 5.0)) * 0.05;
+    p.o.position.set(p.p0.x + ox, p.p0.y + oy, p.p0.z);
+    p.arms.forEach((r, i) => {
+      // local wave on top of the stored pose (Blender local Y -> glTF local -Z)
+      qW.setFromAxisAngle(new V(0, 0, 1), Math.sin(t * 4.2 + i * 2.1) * 0.35);
+      r.a.quaternion.copy(qTmp).multiply(r.q0).multiply(qW);
+      r.a.position.set(r.p0.x + ox, r.p0.y + oy, r.p0.z);
+    });
+  }
+  if (mannequin) mannequin.rotateOnWorldAxis(Y, 0.02);
+}
+
+/* chimney smoke */
+const chimTop = B(-3.2, 1.6, 8.55);
+const puffTex = dotTex(0.45);
+const puffs = [];
+for (let i = 0; i < 22; i++) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
+  s.userData.k = i / 22; s.userData.sx = rnd(-1, 1); s.userData.sz = rnd(-1, 1); scene.add(s); puffs.push(s);
+}
+function updateSmoke(t) {
+  for (const s of puffs) {
+    const l = (t * 0.16 + s.userData.k) % 1;
+    s.position.set(chimTop.x + l * 1.8 + Math.sin(t * 0.8 + s.userData.k * 9) * 0.25 * l + s.userData.sx * 0.15,
+      chimTop.y + l * 5.5, chimTop.z + s.userData.sz * 0.3 * l);
+    const sc = 0.55 + l * 2.6; s.scale.set(sc, sc, sc);
+    s.material.opacity = Math.sin(Math.PI * Math.min(1, l * 1.15)) * (night ? 0.42 : 0.6);
+  }
+}
+
+/* snow */
+const snow = (() => {
+  const n = 1600, p = new Float32Array(n * 3), sp = new Float32Array(n);
+  for (let i = 0; i < n; i++) { p.set([rnd(-26, 26), rnd(-24, 22), rnd(-26, 26)], i * 3); sp[i] = rnd(0.6, 1.6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, map: dotTex(0.35), transparent: true, depthWrite: false, opacity: 0.9 }));
+  pts.userData.sp = sp; scene.add(pts); return pts;
+})();
+function updateSnow(dt, t) {
+  const a = snow.geometry.attributes.position, sp = snow.userData.sp;
+  for (let i = 0; i < sp.length; i++) {
+    let y = a.getY(i) - sp[i] * dt * 1.4;
+    if (y < -24) y = 22;
+    a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 0.8 + i) * dt * 0.25);
+  }
+  a.needsUpdate = true;
+}
+
+/* ---------- gifts ---------- */
+const PAL = [['#e8541a', '#ffffff'], ['#f4f1ea', '#e8541a'], ['#c9a227', '#8a1020'], ['#1f6f43', '#f3d27a'], ['#b3122e', '#f3d27a'], ['#1b2d5a', '#e8541a']];
+const matCache = {};
+const mat = (c, r = 0.55, m = 0) => matCache[c + r + m] ||= new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+function makeGift() {
+  const s = rnd(0.5, 0.8), h = s * rnd(0.7, 1.15), [c1, c2] = PAL[(Math.random() * PAL.length) | 0];
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(s, h, s), mat(c1, 0.6));
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(s * 1.02, h * 1.02, s * 0.16), mat(c2, 0.35, 0.2));
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(s * 0.16, h * 1.02, s * 1.02), mat(c2, 0.35, 0.2));
+  const bowG = new THREE.TorusGeometry(s * 0.14, s * 0.045, 8, 16);
+  const b1 = new THREE.Mesh(bowG, mat(c2, 0.35, 0.2)); b1.position.set(-s * 0.12, h / 2 + s * 0.1, 0); b1.rotation.set(0, 0, 0.6);
+  const b2 = b1.clone(); b2.position.x = s * 0.12; b2.rotation.z = -0.6;
+  g.add(box, r1, r2, b1, b2);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.userData.h = h; return g;
+}
+const pipeOut = B(0, -0.3, -6.9);
+const resting = [];
+function dropFromPipe(gift) {
+  gift ||= makeGift(); scene.add(gift); gift.visible = true;
+  gift.position.copy(pipeOut); gift.rotation.set(0, rnd(0, 6), 0); gift.scale.setScalar(1);
+  const tx = rnd(-4, 4), tz = rnd(1.2, 6.5);
+  const gy = groundAt(tx, tz) + gift.userData.h / 2 - 0.05;
+  const T = Math.sqrt(2 * Math.max(0.5, pipeOut.y - gy) / 9.8) * 1.15;
+  gsap.to(pipeLight, { intensity: night ? 25 : 10, duration: 0.15, yoyo: true, repeat: 1 });
+  gsap.timeline()
+    .to(gift.position, { x: tx, z: tz, duration: T, ease: 'none' }, 0)
+    .to(gift.position, { y: gy, duration: T, ease: 'power2.in' }, 0)
+    .to(gift.rotation, { x: rnd(-3, 3), z: rnd(-3, 3), duration: T, ease: 'none' }, 0)
+    .to(gift.rotation, { x: 0, z: 0, duration: 0.25, ease: 'back.out(2)' })
+    .to(gift.position, { y: gy + 0.25, duration: 0.14, ease: 'power1.out', yoyo: true, repeat: 1 }, '<')
+    .add(() => { resting.push(gift); if (resting.length > 16) { const old = resting.shift(); gsap.to(old.scale, { x: 0, y: 0, z: 0, duration: 0.4, onComplete: () => scene.remove(old) }); } });
+}
+
+/* ---------- Santa (simple stylised primitives, concept) ---------- */
+function makeSanta() {
+  const g = new THREE.Group();
+  const red = mat('#c3141f', 0.45), white = mat('#f6f3ee', 0.9), gold = mat('#d9a93a', 0.3, 0.8), skin = mat('#f1c3a1', 0.6), brown = mat('#6b4428', 0.7), dark = mat('#2a1a10', 0.6);
+  // sleigh
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.55, 2.0), red); body.position.y = 0.45;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.6, 0.25), red); back.position.set(0, 0.9, -0.88);
+  const curl = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 10, 20, Math.PI * 1.3), red); curl.position.set(0, 0.62, 1.02); curl.rotation.y = Math.PI / 2;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 2.04), gold); trim.position.y = 0.74;
+  g.add(body, back, curl, trim);
+  for (const sx of [-0.55, 0.55]) {
+    const run = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 2.4), gold); run.position.set(sx, 0.02, 0.1);
+    const tip = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 8, 16, Math.PI), gold); tip.position.set(sx, 0.24, 1.3); tip.rotation.set(0, Math.PI / 2, -Math.PI / 2);
+    g.add(run, tip);
+    for (const z of [-0.6, 0.5]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22), gold); st.position.set(sx, 0.13, z); g.add(st); }
+  }
+  // Santa
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), red); torso.scale.set(1, 1.1, 0.95); torso.position.set(0, 1.05, -0.35);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.06, 8, 24), dark); belt.rotation.x = Math.PI / 2; belt.position.set(0, 0.98, -0.35);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), skin); head.position.set(0, 1.62, -0.3);
+  const beard = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), white); beard.scale.set(1, 1.2, 0.7); beard.position.set(0, 1.47, -0.16);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.45, 18), red); hat.position.set(0, 1.92, -0.35); hat.rotation.x = -0.35;
+  const fur = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 8, 20), white); fur.rotation.x = Math.PI / 2; fur.position.set(0, 1.76, -0.3);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), white); pom.position.set(0, 2.1, -0.5);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat('#e88a7a', 0.5)); nose.position.set(0, 1.62, -0.08);
+  const bag = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), brown); bag.scale.set(1, 0.95, 1.1); bag.position.set(0.2, 1.05, -0.95);
+  g.add(torso, belt, head, beard, hat, fur, pom, nose, bag);
+  // reindeer
+  g.userData.legs = [];
+  const mkDeer = (z, x, lead) => {
+    const d = new THREE.Group(); d.position.set(x, 0.55, z);
+    const bd = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.6, 6, 12), brown); bd.rotation.x = Math.PI / 2; d.add(bd);
+    const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.45), brown); nk.position.set(0, 0.3, 0.38); nk.rotation.x = 0.6; d.add(nk);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), brown); hd.scale.set(1, 1, 1.35); hd.position.set(0, 0.52, 0.55); d.add(hd);
+    const ns = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), lead ? new THREE.MeshStandardMaterial({ color: '#ff2a1a', emissive: '#ff2a1a', emissiveIntensity: 4 }) : dark);
+    ns.position.set(0, 0.5, 0.74); d.add(ns);
+    for (const sx of [-0.08, 0.08]) {
+      const an = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.32), mat('#e9dcc0', 0.6)); an.position.set(sx, 0.75, 0.5); an.rotation.z = sx * 6; d.add(an);
+      const br = an.clone(); br.scale.set(1, 0.5, 1); br.position.set(sx * 1.8, 0.8, 0.52); br.rotation.z = sx * 12; d.add(br);
+    }
+    for (const [lx, lz] of [[-0.11, 0.25], [0.11, 0.25], [-0.11, -0.25], [0.11, -0.25]]) {
+      const lg = new THREE.Group(); lg.position.set(lx, -0.1, lz);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.42), brown); m.position.y = -0.21; lg.add(m);
+      d.add(lg); g.userData.legs.push(lg);
+    }
+    g.add(d);
+  };
+  mkDeer(2.6, -0.35, false); mkDeer(2.6, 0.35, false); mkDeer(3.9, 0, true);
+  const reinM = new THREE.LineBasicMaterial({ color: '#d9a93a' });
+  for (const x of [-0.35, 0.35]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(x * 0.6, 0.9, 0.9), new V(x, 0.6, 2.3), new V(0, 0.65, 3.6)]), reinM));
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(1.15); g.visible = false;
+  return g;
+}
+const santa = makeSanta(); scene.add(santa);
+const santaPath = new THREE.CatmullRomCurve3([new V(-34, 15, 12), new V(-14, 12, 4), new V(-3.2, 10.4, -1.6), new V(9, 12.5, -6), new V(34, 17, -10)]);
+const sfx = { hoho: new Audio('../../santa_hoho.m4a'), click: new Audio('../../click.wav') };
+let soundOn = false;
+const play = a => { if (soundOn) { a.currentTime = 0; a.play().catch(() => {}); } };
+function santaFlight() {
+  const u = { v: 0 }; santa.visible = true;
+  const place = () => { santa.position.copy(santaPath.getPoint(u.v)); santa.lookAt(santaPath.getPoint(Math.min(1, u.v + 0.01))); };
+  play(sfx.hoho);
+  gsap.timeline({ onUpdate: place, onComplete: () => { santa.visible = false; gsap.delayedCall(14, santaFlight); } })
+    .to(u, { v: 0.5, duration: 6, ease: 'sine.out' })
+    .add(() => {                                   // drop a gift into the chimney
+      const gift = makeGift(); scene.add(gift); gift.position.copy(santa.position).add(new V(0, 0.6, 0));
+      gsap.timeline()
+        .to(gift.position, { x: chimTop.x, z: chimTop.z, duration: 0.6, ease: 'none' })
+        .to(gift.position, { y: chimTop.y + 0.2, duration: 0.6, ease: 'power2.in' }, '<')
+        .to(gift.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 0.25 }, '-=0.15')
+        .to(gift.position, { y: chimTop.y - 1.4, duration: 0.3, ease: 'power1.in', onComplete: () => { gift.visible = false; } })
+        .add(() => gsap.delayedCall(1.2, () => dropFromPipe(gift)));
+    })
+    .to(u, { v: 0.5, duration: 1.3 })
+    .to(u, { v: 1, duration: 6.5, ease: 'sine.in' });
+}
+
+/* ---------- Grinch ---------- */
+let grinch = null, grinchModel = null;
+const sole = { value: 1.0 };
+if (grinchG) {
+  grinchModel = grinchG.scene;
+  const box = new THREE.Box3().setFromObject(grinchModel), size = box.getSize(new V()), c = box.getCenter(new V());
+  const s = 1 / size.y;
+  grinchModel.scale.setScalar(s);
+  grinchModel.position.set(-c.x * s, -box.min.y * s, -c.z * s);
+  grinchModel.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.geometry.computeBoundingBox();
+    const bb = o.geometry.boundingBox;
+    const m = o.material;
+    m.onBeforeCompile = sh => {         // glowing midsoles: bright texels in the bottom ~7% of the model
+      sh.uniforms.uSole = sole; sh.uniforms.uMinY = { value: bb.min.y }; sh.uniforms.uMaxY = { value: bb.max.y };
+      sh.vertexShader = 'uniform float uMinY; uniform float uMaxY; varying float vH;\n' + sh.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n vH = (position.y - uMinY) / (uMaxY - uMinY);');
+      sh.fragmentShader = 'uniform float uSole; varying float vH;\n' + sh.fragmentShader
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          float soleMask = (1.0 - smoothstep(0.055, 0.085, vH)) * smoothstep(0.45, 0.75, lum);
+          totalEmissiveRadiance += vec3(0.75, 1.0, 0.82) * soleMask * uSole;`);
+    };
+    m.needsUpdate = true;
+  });
+  grinch = new THREE.Group(); grinch.add(grinchModel);
+  const feet = new THREE.PointLight(0x8dffb8, 0, 2.2, 2); feet.position.y = 0.05; grinch.add(feet); grinch.userData.feet = feet;
+  grinch.visible = false; scene.add(grinch);
+}
+let busy = false, roofTl = null, onRoof = false, walking = false;
+function hideGrinch() { grinch.visible = false; busy = false; onRoof = false; walking = false; }
+
+function hillSteal() {
+  if (!grinch || busy || !resting.length) return;
+  busy = true;
+  const gift = resting.splice((Math.random() * resting.length) | 0, 1)[0];
+  const x = THREE.MathUtils.clamp(gift.position.x, -5, 5), ridgeZ = -1.2;
+  const top = groundAt(x, 0.6);
+  const H = 2.2; grinch.scale.setScalar(H); grinch.rotation.set(0, 0, 0);
+  grinch.position.set(x, top - H * 1.05, ridgeZ); grinch.visible = true;
+  gsap.timeline({ onComplete: () => { hideGrinch(); gsap.delayedCall(12, () => dropFromPipe(gift)); } })
+    .to(grinch.position, { y: top - H * 0.45, duration: 0.9, ease: 'back.out(1.6)' })
+    .to(grinch.rotation, { y: 0.35, duration: 0.35, yoyo: true, repeat: 1, ease: 'sine.inOut' })
+    .to(gift.position, { x, y: top + 0.35, z: ridgeZ + 0.55, duration: 0.7, ease: 'power2.inOut' })
+    .to(gift.rotation, { y: '+=2', duration: 0.7 }, '<')
+    .to(grinch.position, { y: top - H * 1.1, duration: 0.55, ease: 'back.in(1.6)' }, '+=0.25')
+    .to(gift.position, { y: top - 1.6, duration: 0.55, ease: 'back.in(1.6)' }, '<')
+    .add(() => { gift.visible = false; scene.remove(gift); });
+}
+
+function roofSneak() {
+  if (!grinch || busy || !night) return;
+  busy = true; onRoof = true;
+  const H = 1.5; grinch.scale.setScalar(H); grinch.rotation.set(0, 0.5, 0);
+  grinch.position.set(chimTop.x, chimTop.y - 1.7, chimTop.z); grinch.visible = true;
+  const roofY = groundAt(0.4, 1.2, 20, 7.0);
+  roofTl = gsap.timeline({ onComplete: hideGrinch })
+    .to(grinch.position, { y: chimTop.y - 0.75, duration: 0.9, ease: 'power2.out' })                 // peek
+    .to(grinch.rotation, { y: -0.6, duration: 0.5, ease: 'sine.inOut' })
+    .to(grinch.rotation, { y: 0.9, duration: 0.6, ease: 'sine.inOut' })
+    .to(grinch.position, { y: chimTop.y + 0.8, duration: 0.3, ease: 'power2.out' })                 // hop out
+    .to(grinch.position, { x: -2.0, z: -0.4, y: groundAt(-2.0, -0.4, 20, 7.0), duration: 0.4, ease: 'power2.in' })
+    .add(() => walking = true)
+    .to(grinch.rotation, { y: 0.55, duration: 0.3 })
+    .to(grinch.position, { x: 0.4, z: 1.2, y: roofY, duration: 3.2, ease: 'sine.inOut' })          // tiptoe to the edge
+    .add(() => walking = false)
+    .to(grinch.rotation, { y: -0.5, duration: 0.6, ease: 'sine.inOut' })
+    .to(grinch.rotation, { y: 1.1, duration: 0.8, ease: 'sine.inOut' })
+    .to(grinch.rotation, { y: 0.0, duration: 0.5 })
+    .add(() => walking = true)
+    .to(grinch.rotation, { y: Math.PI + 0.9, duration: 0.4 })
+    .to(grinch.position, { x: -2.6, z: -1.0, y: groundAt(-2.6, -1.0, 20, 7.0), duration: 2.6, ease: 'sine.inOut' })
+    .add(() => walking = false)
+    .to(grinch.position, { y: chimTop.y + 0.9, x: chimTop.x, z: chimTop.z, duration: 0.45, ease: 'power2.out' })
+    .to(grinch.position, { y: chimTop.y - 1.8, duration: 0.45, ease: 'power2.in' });
+}
+
+function escapeRoof() {                       // light switched on while he is on the roof
+  if (!onRoof || !roofTl) return;
+  roofTl.kill(); walking = true;
+  const p = grinch.position;
+  const ang = Math.atan2(chimTop.x - p.x, chimTop.z - p.z);
+  const landX = rnd(-2, 2), landZ = rnd(2.5, 5), landY = groundAt(landX, landZ);
+  gsap.timeline({ onComplete: hideGrinch })
+    .to(grinch.rotation, { y: ang, duration: 0.15 })
+    .to(grinch.position, { x: chimTop.x, z: chimTop.z, duration: 0.6, ease: 'power1.in' })
+    .add(() => walking = false)
+    .to(grinch.position, { y: chimTop.y + 1.2, duration: 0.25, ease: 'power2.out' }, '-=0.25')
+    .to(grinch.rotation, { x: Math.PI, duration: 0.25 }, '<')                                          // head-first dive
+    .to(grinch.position, { y: chimTop.y - 2.0, duration: 0.35, ease: 'power2.in' })
+    .add(() => { grinch.visible = false; grinch.rotation.set(0, 0, 0); grinch.scale.setScalar(1.8); grinch.position.copy(pipeOut); })
+    .add(() => { grinch.visible = true; gsap.to(pipeLight, { intensity: 20, duration: 0.15, yoyo: true, repeat: 1 }); }, '+=1.0')
+    .to(grinch.position, { x: landX, z: landZ, duration: 0.9, ease: 'none' })
+    .to(grinch.position, { y: landY, duration: 0.9, ease: 'power2.in' }, '<')
+    .to(grinch.rotation, { z: Math.PI * 2, duration: 0.9, ease: 'none' }, '<')
+    .to(grinch.scale, { y: 1.3, duration: 0.1, yoyo: true, repeat: 1 })                                 // squash
+    .to(grinch.rotation, { y: 0.4, duration: 0.15, yoyo: true, repeat: 3 }, '+=0.3')                     // dizzy shake
+    .add(() => walking = true)
+    .to(grinch.rotation, { z: 0, y: Math.PI, duration: 0.2 })
+    .to(grinch.position, { z: -1.2, y: groundAt(landX, 0.6) - 0.3, duration: 1.4, ease: 'power1.in' })
+    .to(grinch.position, { y: '-=2.4', duration: 0.5, ease: 'back.in(1.5)' });
+}
+
+/* ---------- day / night ---------- */
+let night = true;
+function applyMode(instant) {
+  const d = instant ? 0 : 1.2;
+  scene.background = night ? bgNight : bgDay;
+  stars.visible = night;
+  gsap.to(hemi, { intensity: night ? 0.35 : 1.3, duration: d });
+  hemi.color.set(night ? 0x8aa4ff : 0xe4eeff);
+  sun.color.set(night ? 0x9db6ff : 0xfff0dc);
+  gsap.to(sun, { intensity: night ? 0.55 : 2.6, duration: d });
+  sun.position.copy(night ? new V(-16, 28, 14) : new V(18, 30, 22));
+  scene.environmentIntensity = night ? 0.25 : 0.9;
+  glowMats.forEach(g => gsap.to(g.m, { emissiveIntensity: night ? g.n : g.d, duration: d }));
+  gsap.to(partyLight, { intensity: night ? 8 : 0, duration: d });
+  gsap.to(lobbyLight, { intensity: night ? 6 : 0, duration: d });
+  gsap.to(signLight, { intensity: night ? 4 : 0, duration: d });
+  bloom.strength = night ? 0.55 : 0.18; bloom.threshold = night ? 0.78 : 0.95; bloom.radius = night ? 0.4 : 0.3;
+  snow.material.opacity = night ? 0.95 : 0.75;
+  puffs.forEach(p => p.material.color.set(night ? 0xaab4c8 : 0xffffff));
+  sole.value = night ? 3.2 : 1.1;
+  if (grinch) grinch.userData.feet.intensity = night ? 3 : 0;
+  $('bLight').classList.toggle('on', !night);
+}
+$('bLight').onclick = () => { night = !night; play(sfx.click); applyMode(); if (!night) escapeRoof(); };
+const music = new Audio('../../music.m4a'); music.loop = true; music.volume = 0.7;
+$('bMusic').onclick = () => {
+  soundOn = !soundOn; $('bMusic').classList.toggle('on', soundOn);
+  soundOn ? music.play().catch(() => {}) : music.pause();
+};
+$('bText').onclick = () => { const h = $('sheet').classList.toggle('hide'); $('bText').classList.toggle('on', !h); };
+
+/* ---------- start ---------- */
+fitCamera(); applyMode(true);
+for (let i = 0; i < 4; i++) gsap.delayedCall(0.3 + i * 0.5, () => dropFromPipe());
+gsap.delayedCall(3, santaFlight);
+gsap.delayedCall(9, function loopHill() { hillSteal(); gsap.delayedCall(rnd(11, 16), loopHill); });
+gsap.delayedCall(6, function loopRoof() { roofSneak(); gsap.delayedCall(rnd(16, 22), loopRoof); });
+$('loader').style.opacity = 0; setTimeout(() => $('loader').remove(), 1000);
+setTimeout(() => $('title').style.opacity = 1, 400);
+setTimeout(() => { $('hint').style.opacity = 1; }, 900);
+setTimeout(() => { $('hint').style.opacity = 0; }, 4800);
+setTimeout(() => $('sheet').classList.remove('hide'), 2600);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  controls.update();
+  updateParty(t); updateSmoke(t); updateSnow(dt, t);
+  if (santa.visible) santa.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 11 + (i % 4) * 1.6) * 0.7);
+  if (grinchModel) grinchModel.position.y = walking ? Math.abs(Math.sin(t * 11)) * 0.045 : 0;
+  if (night) partyLight.color.setHSL(0.07 + Math.sin(t * 1.7) * 0.03, 0.9, 0.6);
+  composer.render();
+});
+window.__dbg = { scene, camera, controls, world, party, grinch, dropFromPipe, hillSteal, roofSneak, escapeRoof, santaFlight };
+</script>
+</body>
+</html>
