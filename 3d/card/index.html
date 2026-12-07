@@ -23,6 +23,7 @@ canvas{display:block}
 #sheet p{margin:0}
 #sheet .big{font-family:'Great Vibes',cursive;font-size:30px;color:#ffb36b;margin:6px 0 0}
 #sheet .sig{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;text-align:right}
+@media (max-width:480px){#sheet{font-size:12px;line-height:1.45;padding:12px 15px 9px}#sheet .big{font-size:24px;margin-top:2px}#ui{top:calc(env(safe-area-inset-top) + 78px)}}
 #hint{position:fixed;left:0;right:0;top:50%;text-align:center;color:#fff;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none;z-index:4;opacity:0;transition:opacity .8s}
 </style>
 <script type="importmap">
@@ -49,7 +50,6 @@ canvas{display:block}
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -76,18 +76,54 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 600);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.enablePan = false; controls.minDistance = 7; controls.maxDistance = 90;
-controls.target.set(0, -3.5, 0);
-controls.autoRotate = true; controls.autoRotateSpeed = 0.45;
-let arTimer;
-controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(arTimer); });
-controls.addEventListener('end', () => { arTimer = setTimeout(() => controls.autoRotate = true, 9000); });
-function fitCamera() {
-  const a = innerWidth / innerHeight, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const d = Math.max(16 / t, 11.5 / (t * a));
-  camera.position.copy(controls.target).addScaledVector(new V(0.5, 0.2, 0.84).normalize(), d);
+/* The camera never moves: it always looks at the card from the front.
+   The finger turns only the diorama (group `dio`) around its vertical axis, 360°. */
+const dio = new THREE.Group(); scene.add(dio);
+const TARGET = new V(0, -3.6, 0), ELEV = THREE.MathUtils.degToRad(11);
+const REST_YAW = -0.5;                       // card composition: front + right side with the door
+const spin = { yaw: REST_YAW, vel: 0, drag: false, lastX: 0, idle: 0 };
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => { spin.drag = true; spin.lastX = e.clientX; spin.lastT = performance.now(); spin.vel = 0; spin.idle = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!spin.drag) return;
+  const dx = e.clientX - spin.lastX; spin.lastX = e.clientX;
+  const k = 6.5 / Math.min(innerWidth, 700);            // one screen-width swipe ≈ a full turn
+  const now = performance.now(), dts = Math.max(0.016, (now - (spin.lastT || now)) / 1000); spin.lastT = now;
+  spin.yaw += dx * k; spin.vel = THREE.MathUtils.clamp(dx * k / dts, -6, 6);
+});
+const endDrag = () => { spin.drag = false; spin.idle = 0; };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+function updateSpin(dt) {
+  if (!spin.drag) {
+    spin.yaw += spin.vel * dt; spin.vel *= Math.pow(0.04, dt);       // inertia
+    spin.idle += dt;
+    if (spin.idle > 8 && Math.abs(spin.vel) < 0.05) {               // after 8 s idle, ease back to the card view
+      const turns = Math.round((spin.yaw - REST_YAW) / (Math.PI * 2));
+      const goal = REST_YAW + turns * Math.PI * 2;
+      spin.yaw += (goal - spin.yaw) * Math.min(1, dt * 1.2);
+    }
+  }
+  dio.rotation.y = spin.yaw;
+}
+const view = { d: 60, off: 0 };
+function layoutPads() {
+  const top = $('title').getBoundingClientRect().bottom + 6;
+  const sh = $('sheet'), bottom = sh.classList.contains('hide') ? 24 : sh.offsetHeight + 24;
+  return { top, bottom };
+}
+function applyView() {
+  camera.position.set(TARGET.x, TARGET.y + Math.sin(ELEV) * view.d, TARGET.z + Math.cos(ELEV) * view.d);
+  camera.lookAt(TARGET);
+  camera.setViewOffset(innerWidth, innerHeight, 0, view.off, innerWidth, innerHeight);
+}
+function fitCamera(animate) {
+  const { top, bottom } = layoutPads();
+  const H = innerHeight, f = Math.max(0.3, (H - top - bottom) / H);
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), a = innerWidth / H;
+  const d = Math.max(15.8 / (t * f), 10.2 / (t * a));
+  const off = (bottom - top) / 2;
+  if (animate) gsap.to(view, { d, off, duration: 0.7, ease: 'power2.inOut', onUpdate: applyView });
+  else { view.d = d; view.off = off; applyView(); }
 }
 
 function gradTex(stops) {
@@ -125,7 +161,7 @@ const partyLight = new THREE.PointLight(0xffa860, 0, 9, 1.5); partyLight.positio
 const lobbyLight = new THREE.PointLight(0xffc48a, 0, 6, 1.5); lobbyLight.position.copy(B(4.3, 0.55, 1.5));
 const signLight = new THREE.PointLight(0xff7a30, 0, 9, 2); signLight.position.copy(B(0, -3.6, 5.0));
 const pipeLight = new THREE.PointLight(0xffc070, 0, 7, 2); pipeLight.position.copy(B(0, -0.3, -7.4));
-scene.add(hemi, sun, sun.target, partyLight, lobbyLight, signLight, pipeLight);
+scene.add(hemi, sun, sun.target); dio.add(partyLight, lobbyLight, signLight, pipeLight);
 
 /* post */
 const composer = new EffectComposer(renderer);
@@ -146,7 +182,7 @@ const [worldG, grinchG] = await Promise.all([
 ]);
 
 /* ---------- world ---------- */
-const world = worldG.scene; scene.add(world);
+const world = worldG.scene; dio.add(world);
 const GLOW = {
   Window_Warm: { c: '#ffb45a', d: 0.0, n: 1.4 },
   Bulb_Warm: { c: '#ffd48a', d: 1.0, n: 3.2 },
@@ -176,7 +212,7 @@ world.traverse(o => {
 }
 const groundRay = new THREE.Raycaster();
 function groundAt(x, z, fromY = -7.5, fallback = -12) {
-  groundRay.set(new V(x, fromY, z), new V(0, -1, 0));
+  groundRay.set(dio.localToWorld(new V(x, fromY, z)), new V(0, -1, 0));
   const h = groundRay.intersectObjects(solid, false)[0];
   return h ? h.point.y : fallback;
 }
@@ -194,8 +230,9 @@ for (const [name, arms] of Object.entries(figDefs)) {
 const mannequin = world.getObjectByName('PARTY_mannequin');
 const qTmp = new THREE.Quaternion(), qW = new THREE.Quaternion(), vTmp = new V();
 function updateParty(t) {
+  const camL = dio.worldToLocal(camera.position.clone());
   for (const p of party) {
-    const dx = camera.position.x - p.p0.x, dz = camera.position.z - p.p0.z;
+    const dx = camL.x - p.p0.x, dz = camL.z - p.p0.z;
     const yaw = Math.atan2(dx, dz) - p.a0;
     qTmp.setFromAxisAngle(Y, yaw);
     p.o.quaternion.copy(qTmp).multiply(p.q0);
@@ -220,7 +257,7 @@ const puffTex = dotTex(0.45);
 const puffs = [];
 for (let i = 0; i < 22; i++) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
-  s.userData.k = i / 22; s.userData.sx = rnd(-1, 1); s.userData.sz = rnd(-1, 1); scene.add(s); puffs.push(s);
+  s.userData.k = i / 22; s.userData.sx = rnd(-1, 1); s.userData.sz = rnd(-1, 1); dio.add(s); puffs.push(s);
 }
 function updateSmoke(t) {
   for (const s of puffs) {
@@ -270,7 +307,7 @@ function makeGift() {
 const pipeOut = B(0, -0.3, -6.9);
 const resting = [];
 function dropFromPipe(gift) {
-  gift ||= makeGift(); scene.add(gift); gift.visible = true;
+  gift ||= makeGift(); dio.add(gift); gift.visible = true;
   gift.position.copy(pipeOut); gift.rotation.set(0, rnd(0, 6), 0); gift.scale.setScalar(1);
   const tx = rnd(-4, 4), tz = rnd(1.2, 6.5);
   const gy = groundAt(tx, tz) + gift.userData.h / 2 - 0.05;
@@ -282,7 +319,7 @@ function dropFromPipe(gift) {
     .to(gift.rotation, { x: rnd(-3, 3), z: rnd(-3, 3), duration: T, ease: 'none' }, 0)
     .to(gift.rotation, { x: 0, z: 0, duration: 0.25, ease: 'back.out(2)' })
     .to(gift.position, { y: gy + 0.25, duration: 0.14, ease: 'power1.out', yoyo: true, repeat: 1 }, '<')
-    .add(() => { resting.push(gift); if (resting.length > 16) { const old = resting.shift(); gsap.to(old.scale, { x: 0, y: 0, z: 0, duration: 0.4, onComplete: () => scene.remove(old) }); } });
+    .add(() => { resting.push(gift); if (resting.length > 16) { const old = resting.shift(); gsap.to(old.scale, { x: 0, y: 0, z: 0, duration: 0.4, onComplete: () => dio.remove(old) }); } });
 }
 
 /* ---------- Santa (simple stylised primitives, concept) ---------- */
@@ -339,19 +376,19 @@ function makeSanta() {
   g.scale.setScalar(1.15); g.visible = false;
   return g;
 }
-const santa = makeSanta(); scene.add(santa);
+const santa = makeSanta(); dio.add(santa);
 const santaPath = new THREE.CatmullRomCurve3([new V(-34, 15, 12), new V(-14, 12, 4), new V(-3.2, 10.4, -1.6), new V(9, 12.5, -6), new V(34, 17, -10)]);
 const sfx = { hoho: new Audio('../../santa_hoho.m4a'), click: new Audio('../../click.wav') };
 let soundOn = false;
 const play = a => { if (soundOn) { a.currentTime = 0; a.play().catch(() => {}); } };
 function santaFlight() {
   const u = { v: 0 }; santa.visible = true;
-  const place = () => { santa.position.copy(santaPath.getPoint(u.v)); santa.lookAt(santaPath.getPoint(Math.min(1, u.v + 0.01))); };
+  const place = () => { santa.position.copy(santaPath.getPoint(u.v)); santa.lookAt(dio.localToWorld(santaPath.getPoint(Math.min(1, u.v + 0.01)))); };
   play(sfx.hoho);
   gsap.timeline({ onUpdate: place, onComplete: () => { santa.visible = false; gsap.delayedCall(14, santaFlight); } })
     .to(u, { v: 0.5, duration: 6, ease: 'sine.out' })
     .add(() => {                                   // drop a gift into the chimney
-      const gift = makeGift(); scene.add(gift); gift.position.copy(santa.position).add(new V(0, 0.6, 0));
+      const gift = makeGift(); dio.add(gift); gift.position.copy(santa.position).add(new V(0, 0.6, 0));
       gsap.timeline()
         .to(gift.position, { x: chimTop.x, z: chimTop.z, duration: 0.6, ease: 'none' })
         .to(gift.position, { y: chimTop.y + 0.2, duration: 0.6, ease: 'power2.in' }, '<')
@@ -392,7 +429,7 @@ if (grinchG) {
   });
   grinch = new THREE.Group(); grinch.add(grinchModel);
   const feet = new THREE.PointLight(0x8dffb8, 0, 2.2, 2); feet.position.y = 0.05; grinch.add(feet); grinch.userData.feet = feet;
-  grinch.visible = false; scene.add(grinch);
+  grinch.visible = false; dio.add(grinch);
 }
 let busy = false, roofTl = null, onRoof = false, walking = false;
 function hideGrinch() { grinch.visible = false; busy = false; onRoof = false; walking = false; }
@@ -412,7 +449,7 @@ function hillSteal() {
     .to(gift.rotation, { y: '+=2', duration: 0.7 }, '<')
     .to(grinch.position, { y: top - H * 1.1, duration: 0.55, ease: 'back.in(1.6)' }, '+=0.25')
     .to(gift.position, { y: top - 1.6, duration: 0.55, ease: 'back.in(1.6)' }, '<')
-    .add(() => { gift.visible = false; scene.remove(gift); });
+    .add(() => { gift.visible = false; dio.remove(gift); });
 }
 
 function roofSneak() {
@@ -497,7 +534,7 @@ $('bMusic').onclick = () => {
   soundOn = !soundOn; $('bMusic').classList.toggle('on', soundOn);
   soundOn ? music.play().catch(() => {}) : music.pause();
 };
-$('bText').onclick = () => { const h = $('sheet').classList.toggle('hide'); $('bText').classList.toggle('on', !h); };
+$('bText').onclick = () => { const h = $('sheet').classList.toggle('hide'); $('bText').classList.toggle('on', !h); fitCamera(true); };
 
 /* ---------- start ---------- */
 fitCamera(); applyMode(true);
@@ -509,24 +546,24 @@ $('loader').style.opacity = 0; setTimeout(() => $('loader').remove(), 1000);
 setTimeout(() => $('title').style.opacity = 1, 400);
 setTimeout(() => { $('hint').style.opacity = 1; }, 900);
 setTimeout(() => { $('hint').style.opacity = 0; }, 4800);
-setTimeout(() => $('sheet').classList.remove('hide'), 2600);
+setTimeout(() => { $('sheet').classList.remove('hide'); fitCamera(true); }, 2600);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); fitCamera();
 });
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  controls.update();
+  updateSpin(dt);
   updateParty(t); updateSmoke(t); updateSnow(dt, t);
   if (santa.visible) santa.userData.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 11 + (i % 4) * 1.6) * 0.7);
   if (grinchModel) grinchModel.position.y = walking ? Math.abs(Math.sin(t * 11)) * 0.045 : 0;
   if (night) partyLight.color.setHSL(0.07 + Math.sin(t * 1.7) * 0.03, 0.9, 0.6);
   composer.render();
 });
-window.__dbg = { scene, camera, controls, world, party, grinch, dropFromPipe, hillSteal, roofSneak, escapeRoof, santaFlight };
+window.__dbg = { scene, camera, dio, spin, world, party, grinch, dropFromPipe, hillSteal, roofSneak, escapeRoof, santaFlight };
 </script>
 </body>
 </html>
