@@ -188,7 +188,7 @@
 
   /* ===== Венок вокруг логотипа (рисуется кодом) ===== */
   /* венок поднят: верх уходит за край экрана, центр ~62px от верха открытки */
-  .wreath{position:relative;width:min(210px,61vw);margin:calc(58px - min(105px,30.5vw)) auto 0}
+  .wreath{position:relative;width:min(262px,76vw);margin:calc(58px - min(131px,38vw)) auto 0}   /* +25 %: логотип целиком внутри кольца */
   .wreath .wr,.wreath .wlights{display:block;width:100%;height:auto;overflow:visible;transition:filter .6s}
   .wreath .wr{position:relative;z-index:1}
   .wreath .wlights{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
@@ -196,7 +196,7 @@
     background:radial-gradient(closest-side,rgba(255,190,90,.32),rgba(255,170,70,.12) 55%,transparent)}
   /* логотип внутри венка и ЗА ним: сверху иконка с рукопожатием в шапке, под ней «smartwork GROUP»; кольцо чуть перекрывает «s» и «k».
      Обе части — вырезки из того же logo.png */
-  .wreath .logo{position:absolute;left:50%;top:43.1%;z-index:0;width:65.6%;margin:0;padding:0;transform:translate(-50%,-59%);
+  .wreath .logo{position:absolute;left:50%;top:43.1%;z-index:0;width:52.5%;margin:0;padding:0;transform:translate(-50%,-67%);
     filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));transition:filter .6s}
   .wreath .logo i{display:block;margin:0 auto;background:url(logo.png) no-repeat}
   .wreath .logo .lgI{width:32.6%;aspect-ratio:370/352;background-size:375.95% auto;background-position:0 0}
@@ -292,21 +292,40 @@
   #info.open{background:var(--gold);color:#0b4a2b}
   .msg{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:33;max-width:440px;margin-left:auto;display:flex;flex-direction:column;
     height:min(640px,calc(100vh - 100px - env(safe-area-inset-bottom)));border-radius:22px;color:#fff;
-    background:rgba(14,44,29,.93);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+    background:rgba(14,44,29,.6);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
     box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14);
     transform-origin:calc(100% - 88px) calc(100% + 34px);transform:scale(.06);opacity:0;visibility:hidden;
     transition:transform .45s cubic-bezier(.5,0,.75,0),opacity .3s ease .1s,visibility 0s .45s}
   .msg.open{transform:none;opacity:1;visibility:visible;transition:transform .55s cubic-bezier(.3,1.25,.45,1),opacity .2s ease,visibility 0s}
   .msg:not(.open) *{animation-play-state:paused!important}
-  .msg .mhead{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 14px;font-size:12px;color:rgba(255,255,255,.7)}
-  .msg .mapp{width:26px;height:26px;border-radius:7px;flex:none;background:#0b4a2b url(logo.png) no-repeat 2px 50%/auto 80%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-  .msg .mfrom{font-weight:700;color:#fff;font-size:13px}
-  .msg .mtime{margin-left:auto}
+  .msg>*{position:relative;z-index:1}
+  .msg .mhead{display:flex;justify-content:flex-end;padding:23px 10px 0 14px;z-index:5}
+  /* LED-лампа во всю ширину верха: тёплый свет падает вниз и подсвечивает сообщение. Когда эмблема начинает
+     распадаться на сердца — лампа мерцает и гаснет, внутри темно; через 1 с всё затягивает иней.
+     Смена языка — свет снова включается, иней тает, и всё начинается сначала */
+  .msg .mlamp{position:absolute;top:8px;left:14px;right:14px;height:8px;border-radius:4px;pointer-events:none;
+    background:linear-gradient(#d5d9dd,#8f969c);box-shadow:0 1px 3px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.4)}
+  .msg .mlamp::before,.msg .mlamp::after{content:"";position:absolute;top:-1px;bottom:-1px;width:7px;border-radius:2px;background:linear-gradient(#aeb4ba,#62696f)}
+  .msg .mlamp::before{left:-2px} .msg .mlamp::after{right:-2px}
+  .msg .mlamp i{position:absolute;left:6px;right:6px;bottom:0;height:4px;border-radius:0 0 3px 3px;background:#fff4dc;
+    box-shadow:0 0 2px 1px #fff4dc,0 0 10px 3px rgba(255,214,140,.6),0 0 30px 9px rgba(255,196,110,.25)}
+  .msg .mlit{position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(ellipse 95% 62% at 50% 0%,rgba(255,206,130,.32),rgba(255,190,110,.11) 55%,transparent 82%),linear-gradient(rgba(255,214,150,.1),transparent 55%)}
+  .msg .mdark{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgba(1,6,4,.74);opacity:0}
+  @property --ice{syntax:'<percentage>';inherits:false;initial-value:0%}
+  .msg .mice{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;--ice:0%;background-size:100% 100%;
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    -webkit-mask-image:radial-gradient(farthest-corner at 50% 46%,transparent calc(100% - var(--ice)),#000 calc(135% - var(--ice)));
+    mask-image:radial-gradient(farthest-corner at 50% 46%,transparent calc(100% - var(--ice)),#000 calc(135% - var(--ice)));
+    transition:opacity 1.6s ease,--ice 1.6s ease}
+  .msg.iced .mice{opacity:1;--ice:135%;transition:opacity 2.6s ease,--ice 11s cubic-bezier(.3,.1,.35,1)}
+  .msg .mx,.msg .mlang{position:relative;z-index:5;transition:opacity .5s}
+  .msg.off .mx,.msg.off .mlang{opacity:.7}
   .msg .mx{width:28px;height:28px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:19px;line-height:28px;cursor:pointer;margin-left:4px}
   .msg .mbody{flex:1;min-height:0;overflow-y:auto;padding:2px 16px 8px;font-size:14.5px;line-height:1.5;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .msg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .msg .chat{padding-top:4px}
-  .msg .bub{position:relative;width:-webkit-fit-content;width:fit-content;max-width:92%;margin:0 0 10px;padding:9px 12px 10px;border-radius:4px 16px 16px 16px;
+  .msg .bub{white-space:pre-line;position:relative;width:-webkit-fit-content;width:fit-content;max-width:92%;margin:0 0 10px;padding:9px 12px 10px;border-radius:4px 16px 16px 16px;
     background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transform-origin:0 0;animation:bubIn .35s cubic-bezier(.3,1.3,.5,1) both}
   @keyframes bubIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
   .msg .bub.media{width:auto;max-width:none;padding:2px 0;background:none;box-shadow:none;border-radius:0}
@@ -320,7 +339,6 @@
   .msg canvas.code{display:block;width:100%}
   .msg canvas.flags{aspect-ratio:300/84}
   .msg canvas.hearts{aspect-ratio:300/170}
-  .msg .mtime.typing{color:var(--gold-2);font-style:italic}
   .msg .mlang{display:flex;gap:5px;padding:9px 8px 11px;border-top:1px solid rgba(255,255,255,.12)}
   .msg .mlang button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 2px;border-radius:11px;border:1px solid rgba(255,255,255,.22);
     background:rgba(255,255,255,.06);color:#fff;font:700 12px Montserrat,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -448,8 +466,12 @@
 <button id="sound" aria-label="Dźwięk">🔊</button>
 <button id="info" type="button" aria-label="Wiadomość od zespołu" aria-expanded="false" aria-controls="msg"><span class="ii">i</span><b class="badge">1</b></button>
 <div id="msg" class="msg" role="dialog" aria-hidden="true">
-  <div class="mhead"><span class="mapp"></span><span class="mfrom" data-t="from"></span><span class="mtime" data-t="now"></span><button class="mx" type="button" aria-label="Zamknij">×</button></div>
+  <div class="mlit" aria-hidden="true"></div>
+  <div class="mlamp" aria-hidden="true"><i></i></div>
+  <div class="mhead"><button class="mx" type="button" aria-label="Zamknij">×</button></div>
   <div class="mbody"><p class="sr"></p><div class="chat" aria-hidden="true"></div></div>
+  <div class="mdark" aria-hidden="true"></div>
+  <div class="mice" aria-hidden="true"></div>
   <div class="mlang">
     <button type="button" data-l="pl">PL</button>
     <button type="button" data-l="en">EN</button>
@@ -998,23 +1020,23 @@ document.getElementById('intro').addEventListener('click', openCard, {once:true}
 const infoBtn = document.getElementById('info'), msg = document.getElementById('msg');
 const I18N = {
   pl: { code:'pl', from:'Pokój nr 14', now:'teraz', typing:'pisze…', close:'Zamknij',
-    p1:'Ho-ho-ho! Tu dział marketingu. Myślę, że znajdziesz w tej kartce wszystkie przyciski… oprócz jednego. Dlatego łap podpowiedź:',
-    p3:'Mimo że w naszym pokoju jest ciemno i zimno, w naszych sercach jest jasno i ciepło. Poznaj cząstki innych kultur i pomyśl o tym, że łączy nas o wiele więcej, niż się wydaje.' },
+    p1:'Ho-ho-ho! Tu dział marketingu.\nCzy udało Ci się znaleźć na tej kartce wszystkie przyciski? A może oprócz jednego? Mimo że w naszym pokoju jest ciemno i zimno, w naszych sercach jest jasno i ciepło, dlatego chcemy Ci pomóc! Łap podpowiedź:',
+    p3:'Poznaj cząstki innych kultur i pomyśl o tym, że łączy nas o wiele więcej, niż się wydaje.' },
   en: { code:'en', from:'Room 14', now:'now', typing:'typing…', close:'Close',
-    p1:'Ho-ho-ho! Marketing here. I think you’ll find every button on this card… except one. So here’s a hint:',
-    p3:'Even though it’s dark and cold in our room, it’s bright and warm in our hearts. Discover little pieces of other cultures and think about how much more unites us than it seems.' },
+    p1:'Ho-ho-ho! Marketing here.\nDid you manage to find every button on this card? Or all but one? Even though it’s dark and cold in our room, it’s bright and warm in our hearts — so we want to help you! Here’s a hint:',
+    p3:'Discover little pieces of other cultures and think about how much more unites us than it seems.' },
   ua: { code:'uk', from:'Кабінет №14', now:'зараз', typing:'друкує…', close:'Закрити',
-    p1:'Хо-хо-хо! Це відділ маркетингу. Думаю, ти знайдеш у цій листівці всі кнопки… крім однієї. Тому тримай підказку:',
-    p3:'Хоч у нашому кабінеті темно й холодно, у наших серцях світло й тепло. Познайомся з частинками інших культур і подумай про те, що нас об’єднує набагато більше, ніж здається.' },
+    p1:'Хо-хо-хо! Це відділ маркетингу.\nЧи вдалося тобі знайти в цій листівці всі кнопки? А може, всі, крім однієї? Хоч у нашому кабінеті темно й холодно, у наших серцях світло й тепло, тож ми хочемо тобі допомогти! Тримай підказку:',
+    p3:'Познайомся з частинками інших культур і подумай про те, що нас об’єднує набагато більше, ніж здається.' },
   es: { code:'es', from:'Oficina 14', now:'ahora', typing:'escribiendo…', close:'Cerrar',
-    p1:'¡Jo, jo, jo! Aquí el departamento de marketing. Creo que encontrarás todos los botones de esta tarjeta… menos uno. Así que toma una pista:',
-    p3:'Aunque en nuestra oficina está oscuro y hace frío, en nuestros corazones hay luz y calor. Conoce pedacitos de otras culturas y piensa en que nos une mucho más de lo que parece.' },
+    p1:'¡Jo, jo, jo! Aquí el departamento de marketing.\n¿Has conseguido encontrar todos los botones de esta tarjeta? ¿O todos menos uno? Aunque en nuestra oficina está oscuro y hace frío, en nuestros corazones hay luz y calor, ¡así que queremos ayudarte! Toma una pista:',
+    p3:'Conoce pedacitos de otras culturas y piensa en que nos une mucho más de lo que parece.' },
   pt: { code:'pt-BR', from:'Sala 14', now:'agora', typing:'digitando…', close:'Fechar',
-    p1:'Ho-ho-ho! Aqui é o departamento de marketing. Acho que você vai encontrar todos os botões deste cartão… menos um. Então, toma uma dica:',
-    p3:'Mesmo que a nossa sala esteja escura e fria, nos nossos corações há luz e calor. Conheça pedacinhos de outras culturas e pense em como o que nos une é muito maior do que parece.' },
+    p1:'Ho-ho-ho! Aqui é o departamento de marketing.\nVocê conseguiu encontrar todos os botões deste cartão? Ou todos menos um? Mesmo que a nossa sala esteja escura e fria, nos nossos corações há luz e calor, por isso queremos te ajudar! Toma uma dica:',
+    p3:'Conheça pedacinhos de outras culturas e pense em como o que nos une é muito maior do que parece.' },
   hi: { code:'hi', from:'कमरा नंबर 14', now:'अभी', typing:'लिख रहे हैं…', close:'बंद करें',
-    p1:'हो-हो-हो! यह मार्केटिंग विभाग है। मुझे लगता है कि आप इस कार्ड के सारे बटन ढूँढ लेंगे… बस एक को छोड़कर। इसलिए यह रहा एक संकेत:',
-    p3:'भले ही हमारे कमरे में अँधेरा और ठंड है, हमारे दिलों में रोशनी और गर्माहट है। दूसरी संस्कृतियों की छोटी-छोटी झलकियों से मिलिए और सोचिए कि जो चीज़ें हमें जोड़ती हैं, वे जितनी लगती हैं उससे कहीं ज़्यादा हैं।' }
+    p1:'हो-हो-हो! यह मार्केटिंग विभाग है।\nक्या आप इस कार्ड के सारे बटन ढूँढ पाए? या शायद एक को छोड़कर? भले ही हमारे कमरे में अँधेरा और ठंड है, हमारे दिलों में रोशनी और गर्माहट है, इसलिए हम आपकी मदद करना चाहते हैं! यह रहा एक संकेत:',
+    p3:'दूसरी संस्कृतियों की छोटी-छोटी झलकियों से मिलिए और सोचिए कि जो चीज़ें हमें जोड़ती हैं, वे जितनी लगती हैं उससे कहीं ज़्यादा हैं।' }
 };
 let curLang = 'pl';
 function setLang(k){
@@ -1023,8 +1045,69 @@ function setLang(k){
   msg.querySelector('.mx').setAttribute('aria-label', d.close);
   msg.querySelectorAll('.mlang button').forEach(b => b.classList.toggle('on', b.dataset.l === k));
   msg.setAttribute('lang', d.code);
-  msg.querySelector('.sr').textContent = `${d.p1} ${d.p3}`;
+  msg.querySelector('.sr').textContent = `${d.p1.replace('\n', ' ')} ${d.p3}`;
 }
+
+/* LED-лампа и иней в сообщении (см. CSS .mlamp/.mlit/.mdark/.mice) */
+const Lamp = (() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bulb = msg.querySelector('.mlamp i'), lit = msg.querySelector('.mlit'), dark = msg.querySelector('.mdark'), ice = msg.querySelector('.mice');
+  let on = true, gen = 0, iceT = 0, anims = [], iw = 0, ih = 0;
+  function layout(){
+    const W = msg.offsetWidth, H = msg.offsetHeight; if (!W || (W === iw && H === ih)) return; iw = W; ih = H;
+    const k = Math.min(devicePixelRatio || 1, 2), c = document.createElement('canvas'); c.width = Math.round(W*k); c.height = Math.round(H*k);
+    const g = c.getContext('2d'); g.scale(k, k);
+    let seed = 11; const R = () => (seed = seed*16807 % 2147483647)/2147483647;
+    g.fillStyle = 'rgba(150,186,216,.12)'; g.fillRect(0, 0, W, H);
+    const eg = g.createRadialGradient(W/2, H*.46, Math.min(W, H)*.22, W/2, H*.46, Math.hypot(W, H)*.56);
+    eg.addColorStop(0, 'rgba(176,208,236,0)'); eg.addColorStop(1, 'rgba(190,218,242,.3)'); g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W*H/55; i++){ g.fillStyle = `rgba(222,237,252,${(.02 + R()*.11).toFixed(3)})`; const s = .4 + R()*1.1; g.fillRect(R()*W, R()*H, s, s); }
+    const fern = (x, y, a, len, w, d) => {
+      if (d > 4 || len < 3) return;
+      const x2 = x + Math.cos(a)*len, y2 = y + Math.sin(a)*len;
+      g.strokeStyle = `rgba(218,234,252,${(.05 + .05*(4 - d)).toFixed(3)})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+      const n = 3 + (R()*3 | 0);
+      for (let i = 1; i <= n; i++){ const u = i/(n + 1), px = x + (x2 - x)*u, py = y + (y2 - y)*u;
+        fern(px, py, a + .9 + R()*.3, len*.42, w*.7, d + 1); fern(px, py, a - .9 - R()*.3, len*.42, w*.7, d + 1); }
+    };
+    g.lineCap = 'round';
+    for (let i = 0; i < 90; i++){
+      const side = i % 4, u = R();
+      const [x, y, a] = side === 0 ? [u*W, 0, Math.PI/2] : side === 1 ? [u*W, H, -Math.PI/2] : side === 2 ? [0, u*H, 0] : [W, u*H, Math.PI];
+      fern(x, y, a + (R() - .5)*1.4, 22 + R()*58, 1.1, 0);
+    }
+    for (let i = 0; i < 7; i++){                               // a few long hairline cracks
+      let x = R()*W, y = R()*H, a = R()*Math.PI*2; g.strokeStyle = 'rgba(230,242,255,.16)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y);
+      for (let s = 0; s < 9; s++){ a += (R() - .5)*.9; x += Math.cos(a)*(10 + R()*16); y += Math.sin(a)*(10 + R()*16); g.lineTo(x, y); }
+      g.stroke();
+    }
+    const sh = g.createLinearGradient(0, 0, W, H*.8);                // a cold glint across the ice
+    sh.addColorStop(.26, 'rgba(205,228,255,0)'); sh.addColorStop(.33, 'rgba(205,228,255,.08)'); sh.addColorStop(.38, 'rgba(205,228,255,0)');
+    sh.addColorStop(.47, 'rgba(205,228,255,.05)'); sh.addColorStop(.5, 'rgba(205,228,255,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    ice.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+  const STEP = 'steps(1, end)';
+  function run(keys, offs, ms){
+    anims.forEach(a => a.cancel());
+    const fr = f => keys.map((o, i) => ({ opacity: f(o), offset: offs[i], easing: STEP }));
+    anims = [bulb.animate(fr(o => .08 + .92*o), { duration: ms, fill: 'forwards' }), lit.animate(fr(o => o), { duration: ms, fill: 'forwards' }),
+             dark.animate(fr(o => 1 - o), { duration: ms, fill: 'forwards' })];
+  }
+  return {
+    layout,
+    light(){                                   // смена языка: лампа загорается (короткое моргание при включении), иней тает
+      gen++; if (on) return; on = true; clearTimeout(iceT); msg.classList.remove('iced', 'off');
+      if (RM) run([0, 1], [0, 1], 250); else run([0, .7, .08, 1, 1], [0, .14, .3, .45, 1], 380);
+    },
+    off(){                                     // эмблема начала распадаться: мерцает и резко гаснет, через 1 с — иней
+      if (!on) return; on = false; layout(); msg.classList.add('off');
+      if (RM) run([1, 0], [0, 1], 250); else run([1, .15, .95, .05, .7, .1, .55, 0, 0], [0, .08, .16, .3, .38, .5, .58, .7, 1], 620);
+      const g = gen; iceT = setTimeout(() => { if (!on && g === gen) msg.classList.add('iced'); }, RM ? 400 : 1600);
+    }
+  };
+})();
+addEventListener('resize', () => Lamp.layout());
+msg.addEventListener('embbreak', () => Lamp.off());
 
 /* «живой код»: белые символы прямо в чате, без фона. Сцены: флаги как на здании (по ним бежит текст кода,
    появляются по очереди) и 21 маленькое сердце, которые сливаются в одно большое и бьются. */
@@ -1286,8 +1369,9 @@ const CodeArt = (() => {
       if (!s.cv.isConnected) continue;
       if (s.cv.clientWidth !== s.cssW && !setup(s)) continue;
       const r = s.cv.getBoundingClientRect(); if (r.bottom < br.top || r.top > br.bottom) continue;
-      if (RM){ if (!s.done){ s.done = true; draw(s, SCN[s.kind].still); } continue; }
-      draw(s, (now - s.t0)/1000);
+      const t = RM ? SCN[s.kind].still : (now - s.t0)/1000;
+      if (RM){ if (!s.done){ s.done = true; draw(s, t); } } else draw(s, t);
+      if (s.kind === 'hearts' && !s.broke && (RM || t >= 3.4 + 7.1)){ s.broke = true; msg.dispatchEvent(new Event('embbreak')); }
     }
   }
   return {
@@ -1300,7 +1384,7 @@ const CodeArt = (() => {
 /* чат: сначала «печатает…», затем текст появляется по буквам, будто его пишут прямо сейчас.
    Пока панель закрыта — время чата стоит; тап по тексту — показать всё сразу. */
 const Chat = (() => {
-  const body = msg.querySelector('.mbody'), box = msg.querySelector('.chat'), st = msg.querySelector('.mtime');
+  const body = msg.querySelector('.mbody'), box = msg.querySelector('.chat');
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let run = 0, started = false, skip = false, acc = 0, since = 0, isOpen = false, stick = true;
   const vnow = () => acc + (isOpen ? performance.now() - since : 0);
@@ -1331,8 +1415,7 @@ const Chat = (() => {
   function scene(kind){ const m = bubble('media'), cv = document.createElement('canvas'); cv.className = 'code ' + kind; m.append(cv);
     CodeArt.add(cv, kind); follow(); return m; }
   async function play(k){
-    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear();
-    st.textContent = d.typing; st.classList.add('typing');
+    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear(); Lamp.light();
     try {
       await wait(400, id);
       await say(d.p1, id, d.code);
@@ -1343,12 +1426,11 @@ const Chat = (() => {
       await wait(500, id);
       scene('hearts');
       setTimeout(follow, 60);
-      st.textContent = d.now; st.classList.remove('typing');
     } catch(e){}
   }
   body.addEventListener('click', () => { skip = true; });
   return {
-    open(){ if (!isOpen){ isOpen = true; since = performance.now(); } if (!started){ started = true; play(curLang); } CodeArt.run(); },
+    open(){ Lamp.layout(); if (!isOpen){ isOpen = true; since = performance.now(); } if (!started){ started = true; play(curLang); } CodeArt.run(); },
     close(){ if (isOpen){ acc += performance.now() - since; isOpen = false; } },
     lang(k){ if (started) play(k); }
   };
@@ -1366,7 +1448,7 @@ msg.querySelector('.mlang').addEventListener('click', e => { const b = e.target.
 document.addEventListener('click', e => { if (msg.classList.contains('open') && !msg.contains(e.target) && !infoBtn.contains(e.target)) toggleMsg(false); });
 setLang('pl');
 </script>
-<script src="office.js?v=12"></script>
-<script src="gifts.js?v=12"></script>
+<script src="office.js?v=21"></script>
+<script src="gifts.js?v=16"></script>
 </body>
 </html>

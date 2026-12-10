@@ -417,15 +417,17 @@
     const crest = x => Math.min(...BACKD.map(d => domeY(d, x)));
     const backG = [...hbG.children].filter(n => n.classList && n.classList.contains('gift')).slice(0, BACK.length);
     // кого можно утащить: мешок, шляпная коробка, картина; side — с какой стороны выглядывать (0 — любой), off — насколько в стороне
-    const TG = [[3, 0, 15], [6, 0, 15], [7, -1, 22]].map(([i, side, off]) => backG[i] && Object.assign(backG[i], { tSide: side, tOff: off*S })).filter(Boolean);
+    const TG = [[3, 0, 11], [6, 0, 11], [7, -1, 16]].map(([i, side, off]) => backG[i] && Object.assign(backG[i], { tSide: side, tOff: off*S })).filter(Boolean);
     if (TG.length < 3) return;
     const mk = (tag, cls) => { const e = document.createElementNS(SV, tag); if (cls) e.setAttribute('class', cls); return e; };
     const layB = mk('g', 'gtB'), layF = mk('g', 'gtF');          // за задним сугробом / перед ним (под нижним валом)
-    hbG.insertBefore(layB, hbG.firstChild);
+    const clip = mk('clipPath'); clip.id = 'gtClip'; clip.innerHTML = '<rect x="-200" y="-400" width="860" height="588"/>';
+    hbG.insertBefore(clip, hbG.firstChild);
+    hbG.insertBefore(layB, clip.nextSibling);
     hbG.insertBefore(layF, backG[backG.length - 1].nextSibling);
     const head = mk('g'), carryB = mk('g'), carryF = mk('g'), armO = mk('path'), arm = mk('path'), hF = mk('g'), hB = mk('g');
     layB.append(head, carryB); layF.append(arm, carryF, hB, hF);            // без тёмной обводки
-    [layB, layF].forEach(l => { l.style.pointerEvents = 'none'; l.setAttribute('visibility', 'hidden'); });
+    [layB, layF].forEach(l => { l.setAttribute('clip-path', 'url(#gtClip)'); l.style.pointerEvents = 'none'; l.setAttribute('visibility', 'hidden'); });
     armO.setAttribute('fill', 'none'); armO.setAttribute('stroke', '#1d3009'); armO.setAttribute('stroke-width', 2*K); armO.setAttribute('stroke-linecap', 'round');
     arm.setAttribute('fill', 'none'); arm.setAttribute('stroke', '#69a02d'); arm.setAttribute('stroke-width', 1.35*K); arm.setAttribute('stroke-linecap', 'round');
     let built = false, busy = false;
@@ -441,6 +443,7 @@
     const n2 = v => v.toFixed(2);
     const hand = (el, x, y, sx, op) => { el.setAttribute('transform', `translate(${n2(x)} ${n2(y)}) scale(${n2(sx*K)} ${K})`); el.setAttribute('opacity', n2(op)); };
 
+    const TS = 2.75/2;
     function grab(g, side0){
       busy = true;
       const bb = g.getBBox(), gx = bb.x + bb.width/2, top = bb.y, h = bb.height;
@@ -454,7 +457,7 @@
       arm.setAttribute('d', ''); armO.setAttribute('d', '');
       const t0 = performance.now();
       (function frame(now){
-        const t = (now - t0)/1000;
+        const t = (now - t0)/1000*TS;                               // вся кража укладывается в 2 с
         // голова: подтягивается (с перелётом), оглядывается, после кражи ныряет обратно
         let off = t < .2 ? 48*S : t < .85 ? 48*S*(1 - back(cl((t - .2)/.65))) : 0;
         if (t > 2.15) off = 50*S*ease(cl((t - 2.15)/.5));
@@ -466,7 +469,7 @@
         hand(hB, bx, by - 1.2*S + press*S, side, hop);
         let px = ax, py = ay - 1.2*S + press*S;
         if (t >= 1.3){
-          const u = ease(cl((t - 1.3)/.4)); px = ax + (gx - ax)*u; py = (ay - 1.2*S) + (top + 2 - (ay - 1.2*S))*u;
+          const u = ease(cl((t - 1.3)/.4)); const gxN = gx + side*Math.max(0, bb.width/2 - 7); px = ax + (gxN - ax)*u; py = (ay - 1.2*S) + (top + 3 - (ay - 1.2*S))*u;   // берёт за ближний верхний угол — рука короткая
           if (t >= 1.7 && !grabbed){ grabbed = true; g.style.opacity = '0'; g.style.pointerEvents = 'none'; carryF.appendChild(clone); }
           if (t >= 1.85){
             const v = cl((t - 1.85)/.3), e = v*v, sc = 1 - (1 - s1)*e;
@@ -481,12 +484,12 @@
         }
         hand(hF, px, py, side, hop);
         if (t < 2.15 && Math.hypot(px - ax, py - ay) > 2){
-          const d = `M${n2(sx)} ${n2(sy + 2*S)} C${n2(sx)} ${n2(sy - 10*S)} ${n2(px)} ${n2(Math.min(py, sy) - 10*S)} ${n2(px)} ${n2(py)}`;
+          const d = `M${n2(sx)} ${n2(sy + 2*S)} C${n2(sx)} ${n2(sy - 4*S)} ${n2(px)} ${n2(Math.min(py, sy) - 3*S)} ${n2(px)} ${n2(py)}`;
           arm.setAttribute('d', d); armO.setAttribute('d', d);
         } else { arm.setAttribute('d', ''); armO.setAttribute('d', ''); }
         if (t < 2.75) return requestAnimationFrame(frame);
         layB.setAttribute('visibility', 'hidden'); layF.setAttribute('visibility', 'hidden');
-        clone.remove(); busy = false;
+        clone.remove(); busy = false; nextAt = performance.now() + 8000;   // пауза 8 с после кражи
         setTimeout(() => {                                         // подарок «вернулся» на место
           g.style.transition = 'opacity .8s'; g.style.opacity = ''; g.classList.add('landing');
           setTimeout(() => { g.style.transition = ''; g.style.pointerEvents = ''; g.classList.remove('landing'); g.stolen = false; }, 900);
@@ -515,7 +518,7 @@
       let g, side;
       if (pend && free(pend.g)) ({ g, side } = pend);
       else { const pool = TG.filter(free); if (!pool.length) return; g = pool[Math.floor(Math.random()*pool.length)]; }
-      pend = null; g.stolen = true; nextAt = performance.now() + 8000;
+      pend = null; g.stolen = true; nextAt = Infinity;
       grab(g, side);
     }, 250);
   })();
