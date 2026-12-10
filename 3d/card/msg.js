@@ -30,41 +30,69 @@ function setLang(k){
   msg.querySelector('.sr').textContent = `${d.p1} ${d.p3}`;
 }
 
-/* гирлянда по периметру панели: тёплые лампочки и мягкий жёлтый свет. Через 0,5 с после того, как большое
-   сердце превратилось в эмблему SmartWork, гаснет с быстрым мерцанием, будто выключили свет; снова загорается
-   только при смене языка (и гаснет так же). */
+/* п.14: четыре длинные офисные LED-лампы, по одной на каждой стороне панели. Через 1 с после того, как большое
+   сердце превратилось в рукопожатие SmartWork, все четыре разом гаснут с коротким мерцанием, как при перебое света;
+   в панели становится темно, затем она медленно затягивается льдом (текст под ним виден, но размыто).
+   Так остаётся до смены языка: тогда лампы снова загораются, лёд сходит, и всё повторяется. */
 const Gar = (() => {
-  const el = document.createElement('div'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.className = 'mgar'; el.setAttribute('aria-hidden', 'true'); msg.prepend(el);
-  let w = 0, h = 0, on = true, anim = null, gen = 0;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.createElement('div'), lit = document.createElement('div'), dark = document.createElement('div'), ice = document.createElement('div');
+  el.className = 'mgar'; lit.className = 'mlit'; dark.className = 'mdark'; ice.className = 'mice';
+  for (const s of ['t', 'b', 'l', 'r']){ const b = document.createElement('b'), i = document.createElement('i'); b.className = i.className = s; el.append(b); lit.append(i); }
+  el.append(lit); [el, ice, dark].forEach(e => { e.setAttribute('aria-hidden', 'true'); msg.prepend(e); });
+  let on = true, gen = 0, iceT = 0, a1 = null, a2 = null, iw = 0, ih = 0;
+  // лёд: холодный голубоватый слой, толще у краёв, с ледяными «папоротниками» от рамки и мелкой крупкой
   function layout(){
-    const W = msg.offsetWidth, H = msg.offsetHeight; if (!W || (W === w && H === h)) return; w = W; h = H;
-    el.textContent = '';
-    const ins = 3, R = 22 - ins, x0 = ins, y0 = ins, x1 = W - ins, y1 = H - ins, sx = x1 - x0 - 2*R, sy = y1 - y0 - 2*R, q = Math.PI/2*R;
-    const segs = [                                    // по часовой стрелке от левого верхнего скругления
-      [sx, u => [x0 + R + u*sx, y0]], [q, u => [x1 - R + Math.sin(u*Math.PI/2)*R, y0 + R - Math.cos(u*Math.PI/2)*R]],
-      [sy, u => [x1, y0 + R + u*sy]], [q, u => [x1 - R + Math.cos(u*Math.PI/2)*R, y1 - R + Math.sin(u*Math.PI/2)*R]],
-      [sx, u => [x1 - R - u*sx, y1]], [q, u => [x0 + R - Math.sin(u*Math.PI/2)*R, y1 - R + Math.cos(u*Math.PI/2)*R]],
-      [sy, u => [x0, y1 - R - u*sy]], [q, u => [x0 + R - Math.cos(u*Math.PI/2)*R, y0 + R - Math.sin(u*Math.PI/2)*R]]];
-    const L = segs.reduce((a, s) => a + s[0], 0), n = Math.max(16, Math.round(L/27));
-    for (let i = 0; i < n; i++){
-      let d = (i + .5)/n*L, j = 0; while (d > segs[j][0] && j < 7){ d -= segs[j][0]; j++; }
-      const [x, y] = segs[j][1](Math.min(1, d/segs[j][0])), b = document.createElement('i');
-      b.style.left = x.toFixed(1) + 'px'; b.style.top = y.toFixed(1) + 'px'; b.style.animationDelay = (-Math.random()*2.6).toFixed(2) + 's';
-      el.append(b);
+    const W = msg.offsetWidth, H = msg.offsetHeight; if (!W || (W === iw && H === ih)) return; iw = W; ih = H;
+    const k = Math.min(devicePixelRatio || 1, 2), c = document.createElement('canvas'); c.width = Math.round(W*k); c.height = Math.round(H*k);
+    const g = c.getContext('2d'); g.scale(k, k);
+    let seed = 11; const R = () => (seed = seed*16807 % 2147483647)/2147483647;
+    g.fillStyle = 'rgba(150,186,216,.12)'; g.fillRect(0, 0, W, H);
+    const eg = g.createRadialGradient(W/2, H*.46, Math.min(W, H)*.22, W/2, H*.46, Math.hypot(W, H)*.56);
+    eg.addColorStop(0, 'rgba(176,208,236,0)'); eg.addColorStop(1, 'rgba(190,218,242,.3)'); g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W*H/55; i++){ g.fillStyle = `rgba(222,237,252,${(.02 + R()*.11).toFixed(3)})`; const s = .4 + R()*1.1; g.fillRect(R()*W, R()*H, s, s); }
+    const fern = (x, y, a, len, w, d) => {
+      if (d > 4 || len < 3) return;
+      const x2 = x + Math.cos(a)*len, y2 = y + Math.sin(a)*len;
+      g.strokeStyle = `rgba(218,234,252,${(.05 + .05*(4 - d)).toFixed(3)})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+      const n = 3 + (R()*3 | 0);
+      for (let i = 1; i <= n; i++){ const u = i/(n + 1), px = x + (x2 - x)*u, py = y + (y2 - y)*u;
+        fern(px, py, a + .9 + R()*.3, len*.42, w*.7, d + 1); fern(px, py, a - .9 - R()*.3, len*.42, w*.7, d + 1); }
+    };
+    g.lineCap = 'round';
+    for (let i = 0; i < 90; i++){
+      const side = i % 4, u = R();
+      const [x, y, a] = side === 0 ? [u*W, 0, Math.PI/2] : side === 1 ? [u*W, H, -Math.PI/2] : side === 2 ? [0, u*H, 0] : [W, u*H, Math.PI];
+      fern(x, y, a + (R() - .5)*1.4, 22 + R()*58, 1.1, 0);
     }
+    for (let i = 0; i < 7; i++){                               // a few long hairline cracks
+      let x = R()*W, y = R()*H, a = R()*Math.PI*2; g.strokeStyle = 'rgba(230,242,255,.16)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y);
+      for (let s = 0; s < 9; s++){ a += (R() - .5)*.9; x += Math.cos(a)*(10 + R()*16); y += Math.sin(a)*(10 + R()*16); g.lineTo(x, y); }
+      g.stroke();
+    }
+    const sh = g.createLinearGradient(0, 0, W, H*.8);                // a cold glint across the ice
+    sh.addColorStop(.26, 'rgba(205,228,255,0)'); sh.addColorStop(.33, 'rgba(205,228,255,.08)'); sh.addColorStop(.38, 'rgba(205,228,255,0)');
+    sh.addColorStop(.47, 'rgba(205,228,255,.05)'); sh.addColorStop(.5, 'rgba(205,228,255,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    ice.style.backgroundImage = `url(${c.toDataURL()})`;
   }
   const STEP = 'steps(1, end)';
-  const FLICK = [1, .25, 1, .12, .9, .35, .85, .05, .55, 0, .22, 0];
-  const OFFS = [0, .07, .13, .22, .28, .39, .45, .57, .63, .72, .84, 1];
+  const run = (keys, offs, ms) => {
+    if (a1) a1.cancel(); if (a2) a2.cancel();
+    const fr = (f) => keys.map((o, i) => ({ opacity: f(o), offset: offs[i], easing: STEP }));
+    a1 = lit.animate(fr(o => o), { duration: ms, fill: 'forwards' }); a2 = dark.animate(fr(o => 1 - o), { duration: ms, fill: 'forwards' });
+  };
   return {
     layout,
     get gen(){ return gen; },
-    light(){ gen++; if (on) return; on = true; if (anim) anim.cancel();
-      anim = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards', easing: 'ease-out' }); },
-    off(){ if (!on) return; on = false; if (anim) anim.cancel();
-      anim = RM ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
-        : el.animate(FLICK.map((o, i) => ({ opacity: o, offset: OFFS[i], easing: STEP })), { duration: 950, fill: 'forwards' }); }
+    light(){
+      gen++; if (on) return; on = true; clearTimeout(iceT); msg.classList.remove('iced', 'off');
+      if (RM) run([0, 1], [0, 1], 250); else run([0, .7, .08, 1, 1], [0, .14, .3, .45, 1], 360);   // LED start-up blink
+    },
+    off(){
+      if (!on) return; on = false; msg.classList.add('off');
+      if (RM) run([1, 0], [0, 1], 250); else run([1, .12, .95, .04, .55, 0, 0], [0, .1, .2, .42, .55, .72, 1], 430);
+      iceT = setTimeout(() => { if (!on) msg.classList.add('iced'); }, RM ? 400 : 1500);
+    }
   };
 })();
 addEventListener('resize', () => Gar.layout());
@@ -298,8 +326,8 @@ const CodeArt = (() => {
     o.setTransform(1,0,0,1,0,0); o.clearRect(0, 0, cols, rows);
     o.setTransform(cols/W, 0, 0, rows/sc.H, 0, 0);
     const st = sc.draw(o, t) || {}, q = st.q || 0;
-    if (s.kind === 'hearts' && !s.lit && st.sweep >= 0){        // эмблема собралась → через 0,5 с гирлянда гаснет
-      s.lit = true; const g = Gar.gen; setTimeout(() => { if (g === Gar.gen) Gar.off(); }, 500); }
+    if (s.kind === 'hearts' && !s.lit && st.sweep >= 0){        // рукопожатие собралось → через 1 с лампы гаснут
+      s.lit = true; const g = Gar.gen; setTimeout(() => { if (g === Gar.gen) Gar.off(); }, 1000); }
     const px = o.getImageData(0, 0, cols, rows).data;
     if (q > 0 && !s.emb) s.emb = embMask(s);
     const emb = q > 0 && s.emb, sw = st.sweep, swOn = sw > 0 && sw < 1.9;
