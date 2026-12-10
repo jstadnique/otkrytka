@@ -751,8 +751,9 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 const partyLight = new THREE.PointLight(0xffa860, 0, 9, 1.5); partyLight.position.copy(B(3.43, -3.25, 1.55));
 const lobbyLight = new THREE.PointLight(0xffc48a, 0, 6, 1.5); lobbyLight.position.copy(B(4.0, 0.55, 1.5));
 const signLight = new THREE.PointLight(0xff7a30, 0, 9, 2); signLight.position.copy(B(0, -6.35, 5.0));
+const intercomLight = new THREE.PointLight(0xdfe8ff, 0, 1.4, 2); intercomLight.position.copy(B(5.14, -0.315, 1.36));
 const pipeLight = new THREE.PointLight(0xffc070, 0, 7, 2); pipeLight.position.copy(B(0, -0.3, -7.4));
-scene.add(hemi, sun, sun.target); dio.add(partyLight, lobbyLight, signLight, pipeLight);
+scene.add(hemi, sun, sun.target); dio.add(partyLight, lobbyLight, signLight, pipeLight, intercomLight);
 
 /* post */
 /* The 3D scene is rendered on a transparent target. The last pass lays it over the background: the scene and its
@@ -800,7 +801,7 @@ const prog = { a: 0, b: 0 };
 const setBar = () => $('loader').querySelector('i').style.width = (prog.a * 0.6 + prog.b * 0.4) * 100 + '%';
 const pr = k => e => { if (e.total) { prog[k] = e.loaded / e.total; setBar(); } };
 const [worldG, grinchG] = await Promise.all([
-  loader.loadAsync('scene.glb?v=r5s4', pr('a')),      // version tag: phones must not keep an old scene after a publish
+  loader.loadAsync('scene.glb?v=r6', pr('a')),      // version tag: phones must not keep an old scene after a publish
   loader.loadAsync('grinch.glb', pr('b')).catch(() => null)
 ]);
 
@@ -814,6 +815,7 @@ const GLOW = {
   Sign_Grey: { c: '#eef3fa', d: 0.0, n: 1.2 },
   Car_Tail: { c: '#ff2416', d: 0.15, n: 1.4 },          // п.18: parked cars, the lamps glow softly at night
   Car_Head: { c: '#eaf2ff', d: 0.0, n: 0.35 },
+  Intercom_Lamp: { c: '#dfe8ff', d: 0.0, n: 0.55 },        // round 6: the intercom under the canopy glows softly at night
 };
 const glowMats = [], solid = [];
 world.traverse(o => {
@@ -1261,8 +1263,8 @@ function updateDigitGarland(t) {
 new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json', font => {
   const geos = '2027'.split('').map(ch => {
     const g = new TextGeometry(ch, { font, size: 1.3, depth: 0.3, curveSegments: 8, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.04, bevelSegments: 3 });
-    g.computeBoundingBox(); const b = g.boundingBox;
-    g.translate(-(b.min.x + b.max.x) / 2, 0, -0.15); g.userData.w = b.max.x - b.min.x; g.userData.cx = (b.min.x + b.max.x) / 2; return g;
+    g.computeBoundingBox(); const b = g.boundingBox, cx = (b.min.x + b.max.x) / 2, w = b.max.x - b.min.x;   // read before translate():
+    g.translate(-cx, 0, -0.15); g.userData.w = w; g.userData.cx = cx; return g;                          // it updates b in place, and the garland needs the glyph's own centre
   });
   const gap = 0.14, total = geos.reduce((s, g) => s + g.userData.w, 0) + gap * 3;
   let x = -total / 2;
@@ -1619,36 +1621,80 @@ function animateTeam(g, t) {
     });
   });
 }
-/* Santa's wand: a beam to the broken digit, a burst of sparks, then a spark runs along the garland and lights it */
-const wandBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.012, 1, 8, 1, true),
-  new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.4, 1.8), transparent: true, opacity: 0, depthWrite: false }));
-wandBeam.visible = false; dio.add(wandBeam);
+/* п.5: Santa's wand, mending on the fly: a thin, soft ray (pale gold, see-through) that frays into a stream of sparks
+   before it reaches the digit; then a spark runs along the garland and the bulbs light up behind it */
+const wandU = { uT: { value: 0 }, uA: { value: 0 } };
+const wandBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.016, 1, 14, 1, true), new THREE.ShaderMaterial({
+  uniforms: wandU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float uT; uniform float uA; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main() {
+      float v = vUv.y;                                              // 0 at the wand, 1 at the garland
+      float core = pow(abs(dot(vN, vV)), 2.0);                      // soft edges, no hard tube outline
+      float a = uA * core * (1.0 - smoothstep(0.5, 0.97, v)) * (0.78 + 0.22 * sin(uT * 24.0 - v * 22.0));
+      gl_FragColor = vec4(vec3(1.0, 0.88, 0.62) * a, a);
+    }` }));
+wandBeam.visible = false; wandBeam.frustumCulled = false; dio.add(wandBeam);
+const STREAM_N = 42;
+const stream = (() => {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(STREAM_N * 3), col = new Float32Array(STREAM_N * 3);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.2, map: dotTex(0.25), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.visible = false; pts.frustumCulled = false; dio.add(pts);
+  pts.userData.seed = Array.from({ length: STREAM_N }, () => ({ ph: Math.random(), j: new V().randomDirection(), sp: rnd(0.8, 1.3) }));
+  return pts;
+})();
+function updateStream(a, b, t, lvl) {
+  const P = stream.geometry.attributes.position, C = stream.geometry.attributes.color, q = new V();
+  stream.userData.seed.forEach((o, i) => {
+    const k = (o.ph + t * 1.5 * o.sp) % 1;                         // each spark drifts from the wand to the digit
+    q.lerpVectors(a, b, k).addScaledVector(o.j, 0.05 + k * k * 0.5);   // and spreads out as it goes
+    P.setXYZ(i, q.x, q.y, q.z);
+    const br = lvl * THREE.MathUtils.smoothstep(k, 0.08, 0.35) * (1 - THREE.MathUtils.smoothstep(k, 0.9, 1.0)) * 1.6;
+    C.setXYZ(i, br, br * 0.86, br * 0.55);
+  });
+  P.needsUpdate = true; C.needsUpdate = true;
+}
 function castMagic(d) {
   const G = d.userData.gar, arm = santa.userData.arm, tip = santa.userData.tip;
-  const tgt = d.position.clone().add(new V(0, 0.75, 0.3));
-  const aim = () => {
+  const tgt = d.position.clone().add(new V(0, 0.68, 0.24)), lv = { a: 0 };
+  const aim = () => {                                               // Santa keeps flying: the ray follows the wand
     const a = dio.worldToLocal(tip.getWorldPosition(new V())), dv = new V().subVectors(tgt, a), L = dv.length();
     wandBeam.position.copy(a).addScaledVector(dv, 0.5); wandBeam.scale.set(1, L, 1); wandBeam.quaternion.setFromUnitVectors(new V(0, 1, 0), dv.normalize());
+    wandU.uT.value = performance.now() / 1000; wandU.uA.value = lv.a * 0.62;
+    updateStream(a, tgt, performance.now() / 1000, lv.a);
   };
   return gsap.timeline()
-    .to(arm.rotation, { x: -2.35, duration: 0.45, ease: 'back.out(2)' })
-    .add(() => { wandBeam.visible = true; popSound(); })
-    .to(wandBeam.material, { opacity: 0.9, duration: 0.15, onUpdate: aim })
-    .to({}, { duration: 0.5, onUpdate: aim })
-    .add(() => { sparkle(tgt.clone(), 60, 1.1); G.broken = false; G.fix = 0; })
-    .to(wandBeam.material, { opacity: 0, duration: 0.3, onUpdate: aim, onComplete: () => { wandBeam.visible = false; } })
-    .to(G, { fix: 1, duration: 1.7, ease: 'none', onUpdate: () => {
-      if (Math.random() < 0.3) { const q = G.pts[Math.min(G.pts.length - 1, Math.floor(G.fix * G.pts.length))]; sparkle(q.clone().add(d.position), 6, 0.3); }
+    .to(arm.rotation, { x: -2.2, duration: 0.4, ease: 'back.out(1.6)' })
+    .add(() => { wandBeam.visible = stream.visible = true; popSound(); })
+    .to(lv, { a: 1, duration: 0.35, ease: 'sine.out', onUpdate: aim })
+    .to(lv, { a: 1, duration: 0.55, onUpdate: aim })
+    .add(() => { sparkle(tgt.clone(), 24, 0.55); G.broken = false; G.fix = 0; })
+    .to(lv, { a: 0, duration: 0.6, ease: 'sine.in', onUpdate: aim, onComplete: () => { wandBeam.visible = stream.visible = false; } })
+    .to(G, { fix: 1, duration: 1.8, ease: 'none', onUpdate: () => {         // the spark runs along the wire, lighting it
+      if (Math.random() < 0.35) { const q = G.pts[Math.min(G.pts.length - 1, Math.floor(G.fix * G.pts.length))]; sparkle(q.clone().add(d.position), 5, 0.22); }
     } }, '<')
-    .to(arm.rotation, { x: -0.7, duration: 0.5 }, '<0.4');
+    .to(arm.rotation, { x: -0.7, duration: 0.5 }, '<0.45');
 }
 const santaPath = new THREE.CatmullRomCurve3([new V(-34, 15, 12), new V(-16, 12.6, 5.2), new V(-4, 11.3, 0.8), new V(3.2, 10.4, -1.6), new V(12, 12.6, -6), new V(34, 17, -10)]);
+// with a dark digit he swoops lower, in front of «2027», mends it without stopping and still drops the gifts into the chimney
+const santaFix = new THREE.CatmullRomCurve3([new V(-34, 15, 14), new V(-15, 12.2, 8.6), new V(-4.6, 10.1, 6.3), new V(0, 9.8, 6.1), new V(3.9, 10.2, 2.9), new V(5.0, 10.7, -0.2), new V(12, 12.6, -6), new V(34, 17, -10)]);
+const fixClock = (() => {                                           // time → curve parameter: even speed, slower in front of the digits
+  const L = santaFix.getLength(), N = 400, p = new V(); let sa = null, sb = null;
+  for (let i = 0; i <= N; i++) { santaFix.getPointAt(i / N, p); if (p.x > -2.9 && p.x < 2.4) { if (sa === null) sa = i / N * L; sb = i / N * L; } }
+  const w = s => THREE.MathUtils.smoothstep(s, sa - 6, sa) * (1 - THREE.MathUtils.smoothstep(s, sb, sb + 6));
+  const tt = [0]; for (let i = 1; i <= N; i++) tt.push(tt[i - 1] + 1 / (1 - 0.62 * w((i - 0.5) / N * L)));
+  return { T: 13, at: time => { const x = time / 13 * tt[N]; let lo = 0, hi = N;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tt[m] <= x) lo = m; else hi = m; }
+    return Math.min(1, (lo + (x - tt[lo]) / Math.max(1e-6, tt[hi] - tt[lo])) / N); } };
+})();
 let soundOn = false;
 let santaNext = null;
 function santaFlight(called) {
   if (santa.visible) return;
   if (santaNext) { santaNext.kill(); santaNext = null; }
-  const u = { v: 0 }, hv = { k: 0 }, hover = new V(), cur = new V(), ahead = new V();
+  const u = { v: 0 }, cur = new V(), ahead = new V();
   let thrown = 0, lastThrow = 0;
   santa.visible = true;
   const throwGift = i => {                        // tossed from the sleigh straight into the chimney, on the fly
@@ -1664,32 +1710,26 @@ function santaFlight(called) {
         .add(() => gsap.delayedCall(1.0 + i * 0.4, () => dropFromPipe(gift)));
     } });
   };
+  const todo = digits.filter(d => d.userData.gar?.broken);              // mended in passing, never hovering
+  const fix = todo.length > 0;                                          // the route is chosen once, at take-off
   const place = () => {
-    santaPath.getPoint(u.v, cur); santaPath.getPoint(Math.min(1, u.v + 0.01), ahead);
-    santa.position.copy(cur).lerp(hover, hv.k);
-    santa.lookAt(dio.localToWorld(ahead.lerp(hover, hv.k).add(new V(hv.k, 0, 0))));
+    if (fix) { const k = fixClock.at(u.v); santaFix.getPointAt(k, cur); santaFix.getPointAt(Math.min(1, k + 0.01), ahead); }
+    else { santaPath.getPoint(u.v, cur); santaPath.getPoint(Math.min(1, u.v + 0.01), ahead); }
+    santa.position.copy(cur);
+    santa.lookAt(dio.localToWorld(ahead.clone()));
     const now = performance.now() / 1000;
-    if (thrown < 4 && hv.k < 0.3 && Math.hypot(cur.x - chimTop.x, cur.z - chimTop.z) < 4.2 && now - lastThrow > 0.22) { lastThrow = now; throwGift(thrown++); }
+    if (thrown < 4 && Math.hypot(cur.x - chimTop.x, cur.z - chimTop.z) < 4.2 && now - lastThrow > 0.22) { lastThrow = now; throwGift(thrown++); }
+    for (let j = todo.length - 1; j >= 0; j--) {                        // the ray starts a little before he is level with the digit
+      const d = todo[j]; if (cur.x > d.position.x - 1.3) { todo.splice(j, 1); if (d.userData.gar.broken) castMagic(d); }
+    }
   };
-  const broken = digits.filter(d => d.userData.gar?.broken);
-  const tl = gsap.timeline({ onUpdate: place, onComplete: () => { santa.visible = false; santaNext = gsap.delayedCall(10.5, santaFlight); } });   // pause 14 s → 10.5 s
-  if (!broken.length) tl.to(u, { v: 1, duration: 11.5, ease: 'none' });      // never stops: the gifts go in on the fly
-  else {                                                                       // stops only to mend the garland
-    const spot = d => d.position.clone().add(new V(-1.0, 2.4, 1.3));
-    hover.copy(spot(broken[0]));
-    tl.to(u, { v: 0.5, duration: 6, ease: 'power1.out' })
-      .to(hv, { k: 1, duration: 1.3, ease: 'sine.inOut' });
-    broken.forEach((d, j) => {
-      if (j) { const q = spot(d); tl.to(hover, { x: q.x, y: q.y, z: q.z, duration: 0.9, ease: 'sine.inOut' }); }
-      tl.add(() => castMagic(d)).to({}, { duration: 2.9 });
-    });
-    tl.to(hv, { k: 0, duration: 1.1, ease: 'sine.inOut' })
-      .to(u, { v: 1, duration: 6, ease: 'power1.in' });
-  }
+  gsap.timeline({ onUpdate: place, onComplete: () => { santa.visible = false; santaNext = gsap.delayedCall(10.5, santaFlight); } })   // pause 14 s → 10.5 s
+    .to(u, { v: fix ? fixClock.T : 1, duration: fix ? fixClock.T : 11.5, ease: 'none' });
 }
 
 /* ---------- Grinch ---------- */
 let grinch = null, grinchModel = null, grinchY0 = 0;
+const gMeshes = [];                               // the model's own meshes (not the X-ray ones)
 const sole = { value: 1.0 };
 if (grinchG) {
   grinchModel = grinchG.scene;
@@ -1699,7 +1739,7 @@ if (grinchG) {
   grinchModel.position.set(-c.x * s, -box.min.y * s, -c.z * s);
   grinchModel.traverse(o => {
     if (!o.isMesh) return;
-    o.castShadow = true;
+    o.castShadow = true; gMeshes.push(o);
     o.geometry.computeBoundingBox();
     const bb = o.geometry.boundingBox;
     const m = o.material;
@@ -1746,11 +1786,16 @@ if (grinchG) {
   }
   skel.visible = false; ghost.visible = false; grinch.add(skel);
   grinch.userData.xray = on => { bodyM.visible = !on; ghost.visible = on; skel.visible = on; };
-  const feet = new THREE.PointLight(0x8dffb8, 0, 2.2, 2); feet.position.y = 0.05; grinch.add(feet); grinch.userData.feet = feet;
+  const feet = new THREE.PointLight(0x8dffb8, 0, 0.9, 2); feet.position.y = 0.05; grinch.add(feet); grinch.userData.feet = feet;
   grinch.visible = false; dio.add(grinch);
 }
-let busy = false, roofTl = null, onRoof = false, walking = false;
-function hideGrinch() { clearShock(); grinch.visible = false; busy = false; onRoof = false; walking = false; }
+let busy = false, roofTl = null, onRoof = false, walking = false, walkF = 11, walkA = 0.045, walkSway = 0;
+const setWalk = (f = 0, a = 0.045, sway = 0) => { walking = f > 0; walkF = f || 11; walkA = a; walkSway = sway; };   // bob speed, bob height, side sway
+function hideGrinch() {
+  clearShock(); grinch.visible = false; busy = false; onRoof = false; setWalk(0); gPhase = ''; trailOn = false;
+  dizzy.visible = false; cutters.visible = false; cutters.userData.follow = null; grinch.scale.setScalar(grinch.scale.y);
+  gMeshes.forEach(m => { gsap.killTweensOf(m.material.color); if (m.userData.c0) m.material.color.copy(m.userData.c0); });
+}
 
 /* ---------- Grinch behind the gift hill (2D: by day he hauls himself up behind the back snowdrift — only head,
    neck and hands show — looks around, reaches out, grabs a gift from the back row and drags it behind the drift;
@@ -1856,7 +1901,6 @@ function hillSteal() {
     .to(grinch.rotation, { y: yaw0 + 0.45, duration: 0.25, ease: 'sine.inOut' }, 0.95)
     .to(grinch.rotation, { y: yaw0 + side * 0.6, duration: 0.3, ease: 'sine.inOut' }, 1.3)          // eyes on the gift
     .to(st, { reach: 1, duration: 0.45, ease: 'power2.inOut' }, 1.35)                          // reaches out
-    .add(() => popSound(), 1.8)
     .to(st, { lift: 1, duration: 0.5, ease: 'power2.inOut' }, 1.9)                             // pulls it to himself
     .to(grinch.rotation, { y: yaw0, duration: 0.3 }, 2.2)
     .add(() => { st.duck = true; }, 2.5)
@@ -1879,9 +1923,11 @@ function sparkle(pos, n = 46, r = 0.9, col = '#ffe08a') {
     g.attributes.position.needsUpdate = true; m.opacity = 1 - o.k;
   }, onComplete: () => { dio.remove(pts); g.dispose(); m.dispose(); } });
 }
-/* lights off → the Grinch pulls himself up over the front edge of the roof, tiptoes to «2027» and tugs at one digit's
-   garland: the current hits him (X-ray: skeleton, flicker), that digit's lights die, and he bolts down the chimney */
-let wireT = null, shockTw = null;
+/* п.4: lights off → the Grinch squeezes out of the chimney (right half of the roof), walks round the right end of
+   «2027» and tiptoes along its front to the first «2», gets out wire cutters and tries to snip its garland: the current
+   hits him (X-ray: skeleton, flicker, sparks), that «2» goes dark, and he totters back to the chimney, dazed and smoking.
+   Light on while he is up there → he bolts for the chimney, smeared by afterimages, and drops out of the pipe below */
+let wireT = null, shockTw = null, gPhase = '';                   // gPhase: 'chimney' inside / half out of it, 'roof' on the roof
 const wireMesh = new THREE.Mesh(new THREE.BufferGeometry(), garWire); wireMesh.visible = false; dio.add(wireMesh);
 const arcM = new THREE.LineBasicMaterial({ color: new THREE.Color(2.5, 3.2, 4) });
 const arcs = [0, 1].map(() => { const l = new THREE.Line(new THREE.BufferGeometry(), arcM); l.visible = false; l.frustumCulled = false; dio.add(l); return l; });
@@ -1901,7 +1947,77 @@ function setArcs(a, on) {
 function clearShock() {
   if (shockTw) { shockTw.kill(); shockTw = null; }
   wireT = null; wireMesh.visible = false; arcs.forEach(l => l.visible = false);
+  digits.forEach(d => { if (d.userData.gar) d.userData.gar.flash = 0; });
+  cutters.userData.steel.emissiveIntensity = 0;
   if (grinch) { grinch.userData.xray(false); grinch.rotation.z = 0; }
+}
+/* the flue: a dark opening in the snow on the chimney */
+const FLUE_Y = 8.56;
+{ const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({ color: '#140d09' }));
+  fl.rotation.x = -Math.PI / 2; fl.position.set(chimTop.x, FLUE_Y, chimTop.z); dio.add(fl); }
+/* wire cutters: red grips, steel jaws; +x points at the wire, the jaws open in the local x-y plane */
+const cutters = (() => {
+  const g = new THREE.Group(), red = new THREE.MeshStandardMaterial({ color: '#d42a2a', roughness: 0.45 }),
+        steel = new THREE.MeshStandardMaterial({ color: '#c3c8cf', metalness: 0.85, roughness: 0.3, emissive: '#9fd8ff', emissiveIntensity: 0 });
+  const halves = [1, -1].map(sg => {
+    const h = new THREE.Group();
+    const grip = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.2, 4, 8), red); grip.rotation.z = Math.PI / 2 - sg * 0.12; grip.position.set(-0.15, -sg * 0.03, 0);
+    const jaw = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.14, 6), steel); jaw.rotation.z = -Math.PI / 2; jaw.scale.z = 0.5; jaw.position.set(0.07, sg * 0.012, 0);
+    h.add(grip, jaw); g.add(h); return h;
+  });
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.06, 8), steel); pin.rotation.x = Math.PI / 2; g.add(pin);
+  g.userData.open = a => { halves[0].rotation.z = a; halves[1].rotation.z = -a; };
+  g.userData.steel = steel;
+  g.traverse(o => o.isMesh && (o.castShadow = true));
+  g.visible = false; dio.add(g); return g;
+})();
+/* dizzy stars circling his head */
+const dizzy = new THREE.Group();
+{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  x.translate(32, 32); x.fillStyle = '#ffe25a'; x.shadowColor = '#fff6c0'; x.shadowBlur = 8; x.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 11 : 26, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  x.closePath(); x.fill();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  for (let i = 0; i < 3; i++) { const st = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthWrite: false })); st.scale.setScalar(0.12); dizzy.add(st); }
+  dizzy.position.y = 1.08; dizzy.visible = false; if (grinch) grinch.add(dizzy); }
+function headSmoke() {                             // a few grey wisps from his singed head
+  for (let i = 0; i < 5; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: '#55595f', transparent: true, opacity: 0, depthWrite: false }));
+    const p = dio.worldToLocal(grinch.localToWorld(new V(rnd(-0.08, 0.08), 0.98, 0)));
+    sp.position.copy(p); sp.scale.setScalar(0.2); dio.add(sp);
+    gsap.timeline({ delay: i * 0.25, onComplete: () => { dio.remove(sp); sp.material.dispose(); } })
+      .to(sp.material, { opacity: 0.75, duration: 0.2 })
+      .to(sp.position, { y: p.y + 0.9, x: p.x + rnd(-0.25, 0.25), duration: 1.7, ease: 'sine.out' }, 0)
+      .to(sp.scale, { x: 0.62, y: 0.62, duration: 1.7 }, 0)
+      .to(sp.material, { opacity: 0, duration: 1.0 }, 0.7);
+  }
+}
+function scorch() {                                // sooty for a moment, then his green comes back
+  gMeshes.forEach(m => { const c = m.userData.c0 ||= m.material.color.clone(); m.material.color.copy(c).multiplyScalar(0.3);
+    gsap.to(m.material.color, { r: c.r, g: c.g, b: c.b, duration: 4.5, delay: 0.8 }); });
+}
+/* afterimages while he bolts: see-through copies of his pose that fade in a third of a second */
+const ghosts = [];
+let trailOn = false, lastGhost = 0;
+function dropGhost(t) {
+  if (!grinch?.visible || grinch.parent !== dio || t - lastGhost < 0.035) return;
+  lastGhost = t;
+  let g = ghosts.find(o => !o.visible);
+  if (!g) {
+    if (ghosts.length >= 14) return;
+    g = new THREE.Group(); g.matrixAutoUpdate = false;
+    gMeshes.forEach(src => { const m = new THREE.Mesh(src.geometry, new THREE.MeshBasicMaterial({ map: src.material.map || null,
+      color: src.material.map ? '#e2efdc' : src.material.color.clone(), transparent: true, depthWrite: false })); m.matrixAutoUpdate = false; m.userData.src = src; g.add(m); });
+    dio.add(g); ghosts.push(g);
+  }
+  grinch.updateWorldMatrix(true, true);
+  const inv = dio.matrixWorld.clone().invert();
+  g.children.forEach(m => m.matrix.copy(inv).multiply(m.userData.src.matrixWorld));
+  g.userData.t0 = t; g.visible = true;
+}
+function updateGhosts(t) {
+  ghosts.forEach(g => { if (!g.visible) return; const k = (t - g.userData.t0) / 0.32;
+    if (k >= 1) { g.visible = false; return; } g.children.forEach(m => m.material.opacity = 0.5 * (1 - k) * (1 - k)); });
 }
 function zapSound(dur = 1.4) {
   try {
@@ -1917,17 +2033,19 @@ function zapSound(dur = 1.4) {
     [o, o2, lfo, n].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
   } catch (e) {}
 }
-function shockFx(G, grab) {
-  zapSound(1.4); sparkle(grab.clone(), 40, 0.7, '#bfe6ff');
+function shockFx(G, grab) {                       // returns a timeline: it is nested in the roof scene, so it stops with it
   const o = { k: 0 }; let next = 0;
-  shockTw = gsap.to(o, { k: 1, duration: 1.4, ease: 'none', onUpdate: () => {
+  return shockTw = gsap.timeline().add(() => { zapSound(1.4); sparkle(grab.clone(), 40, 0.7, '#bfe6ff'); next = 0; })
+    .to(o, { k: 1, duration: 1.4, ease: 'none', onUpdate: () => {
     const tt = o.k * 1.4; if (tt < next) return;
     next = tt + rnd(0.05, 0.11);
     const on = !grinch.userData.xon; grinch.userData.xon = on; grinch.userData.xray(on);
     setArcs(grab, Math.random() < 0.8); G.flash = on ? 1.2 : 0.2; grinch.rotation.z = rnd(-0.07, 0.07);
+    cutters.userData.steel.emissiveIntensity = on ? 3 : 0.4;
     if (Math.random() < 0.35) sparkle(grab.clone(), 12, 0.5, '#bfe6ff');
   }, onComplete: () => {
     shockTw = null; grinch.userData.xon = false; grinch.userData.xray(false); setArcs(grab, false); grinch.rotation.z = 0;
+    cutters.userData.steel.emissiveIntensity = 0;
     G.broken = true; G.flash = 0; sparkle(grab.clone(), 30, 0.8, '#ffb15a');          // the bulbs pop and go dark
   } });
 }
@@ -1935,60 +2053,116 @@ let shockCall = null;
 function grinchShock() {
   if (!grinch || !night || !digits.length) return;
   if (busy) { shockCall = gsap.delayedCall(3, grinchShock); return; }
-  const live = digits.filter(d => d.userData.gar && !d.userData.gar.broken); if (!live.length) return;
-  const d = live[(Math.random() * live.length) | 0], G = d.userData.gar;
+  const d = digits.find(x => x.userData.gar && !x.userData.gar.broken); if (!d) return;   // the first «2»; if it is dark already, the next live digit
+  const G = d.userData.gar;
   busy = true; onRoof = true; dio.add(grinch); clearShock();
-  const H = 1.6, ry = (x, z) => groundAt(x, z, 20, 7.0), sd = Math.random() < 0.5 ? -1 : 1;
-  const EDGE = 5.3, FRONT = 4.72;
-  const sx = THREE.MathUtils.clamp(d.position.x + sd * rnd(1.8, 2.8), -4.2, 4.2);   // climbs up a little to one side
-  const tx = d.position.x + sd * 0.32, tz = Y27.z + 0.8;
-  const grab = new V(d.position.x + sd * 0.08, Y27.y + 0.72, Y27.z + 0.24);
-  grinch.scale.setScalar(H); grinch.rotation.set(0, Math.PI, 0);
-  grinch.position.set(sx, roofTop - H * 1.05, EDGE); grinch.visible = true;
-  const hop = ry(sx, FRONT), walkA = nearAng(Math.atan2(tx - sx, tz - FRONT), Math.PI), faceA = nearAng(Math.atan2(grab.x - tx, grab.z - tz), walkA);
-  const RX = chimTop.x - 0.6, RZ = chimTop.z + 2.4;                                     // runs off towards the chimney (right half)
-  const runA = nearAng(Math.atan2(RX - tx, RZ - tz), faceA);
-  const flash = () => { G.flash = 0.7; gsap.to(G, { flash: 0, duration: 0.3 }); };
+  const H = 1.4, ry = (x, z) => groundAt(x, z, 20, 6.56), CX = chimTop.x, CZ = chimTop.z;
+  const bl = G.pts.reduce((a, q) => Math.hypot(q.x + 0.42, q.y - 0.95) < Math.hypot(a.x + 0.42, a.y - 0.95) ? q : a);   // top left, where the curl starts
+  const grab = bl.clone().add(d.position);
+  const SX = grab.x - 0.52, SZ = grab.z + 0.3;                          // he stands to its left, side-on to us
+  const FZ = 4.72, RX = Math.max(3.05, digits[digits.length - 1].position.x + 1.3);   // the strip in front of «2027», round its right end
+  const LX = RX, LZ = CZ + 1.15;                                       // where he lands, in front of the chimney
+  grinch.scale.set(H * 0.62, H, H * 0.62); grinch.rotation.set(0, 0, 0);          // squeezed into the flue, facing us
+  grinch.position.set(CX, FLUE_Y - H * 1.05, CZ); grinch.visible = true; gPhase = 'chimney';
   roofTl = gsap.timeline({ onComplete: hideGrinch })
-    .to(grinch.position, { y: roofTop - H * 0.55, duration: 1.0, ease: 'power2.out' })          // head over the edge
-    .to(grinch.rotation, { y: Math.PI - 0.5, duration: 0.45, ease: 'sine.inOut' })               // looks around
-    .to(grinch.rotation, { y: Math.PI + 0.5, duration: 0.6, ease: 'sine.inOut' })
-    .to(grinch.position, { y: hop + 0.5, z: (EDGE + FRONT) / 2, duration: 0.3, ease: 'power2.out' })
-    .to(grinch.position, { y: hop, z: FRONT, duration: 0.25, ease: 'power2.in' })
-    .to(grinch.rotation, { y: walkA, duration: 0.25 })
-    .add(() => walking = true)
-    .to(grinch.position, { x: tx, z: tz, y: ry(tx, tz), duration: Math.max(1.2, Math.abs(tx - sx) / 0.9), ease: 'sine.inOut' })   // tiptoes
-    .add(() => walking = false)
-    .to(grinch.rotation, { y: faceA, duration: 0.3 })
-    .add(() => { wireT = grab; wireMesh.visible = true; })
-    .to(grinch.rotation, { x: -0.3, duration: 0.35, ease: 'power2.out' }).add(flash)            // tugs at the garland
-    .to(grinch.rotation, { x: -0.08, duration: 0.25, ease: 'power1.in' })
-    .to(grinch.rotation, { x: -0.36, duration: 0.3, ease: 'power2.out' }).add(flash)
-    .add(() => shockFx(G, grab), '+=0.05')
-    .to({}, { duration: 1.5 })
-    .add(() => { wireT = null; wireMesh.visible = false; })
-    .to(grinch.rotation, { x: 0.15, duration: 0.25 })                                            // hunched, dazed
-    .to(grinch.rotation, { x: 0, y: runA, duration: 0.2 }, '+=0.35')
-    .add(() => walking = true)
-    .to(grinch.position, { x: RX, z: RZ, y: ry(RX, RZ), duration: Math.max(0.5, Math.hypot(tx - RX, tz - RZ) / 4), ease: 'power1.in' })
-    .add(() => escapeRoof());                                                                    // and down the chimney
+    .to(grinch.position, { y: FLUE_Y - H * 0.5, duration: 1.0, ease: 'power2.out' })           // head and shoulders out of the flue
+    .to(grinch.rotation, { y: -0.6, duration: 0.4, ease: 'sine.inOut' })                         // looks around
+    .to(grinch.rotation, { y: 0.6, duration: 0.55, ease: 'sine.inOut' })
+    .to(grinch.rotation, { y: 0, duration: 0.3 })
+    .to(grinch.position, { y: FLUE_Y + 0.02, duration: 0.45, ease: 'power2.out' })               // hauls himself out
+    .to(grinch.scale, { x: H, z: H, duration: 0.3, ease: 'back.out(2)' }, '<0.25')
+    .add(() => { gPhase = 'roof'; })
+    .to(grinch.position, { x: LX, z: LZ, duration: 0.5, ease: 'none' })                          // hops down onto the roof
+    .to(grinch.position, { keyframes: [{ y: FLUE_Y + 0.35, duration: 0.2, ease: 'power2.out' }, { y: ry(LX, LZ), duration: 0.3, ease: 'power2.in' }] }, '<')
+    .to(grinch.scale, { y: H * 0.82, duration: 0.08, yoyo: true, repeat: 1 });
+  let at = { x: LX, z: LZ }, ya = 0;
+  const leg = (x, z, v, f, a, sway, lean) => {
+    const yaw = nearAng(Math.atan2(x - at.x, z - at.z), ya), dur = Math.hypot(x - at.x, z - at.z) / v;
+    roofTl.to(grinch.rotation, { y: yaw, x: lean, duration: 0.3, ease: 'sine.inOut' })
+      .add(() => setWalk(f, a, sway), '<0.1')
+      .to(grinch.position, { x, z, y: ry(x, z), duration: dur, ease: 'none' }, '<0.1');
+    at = { x, z }; ya = yaw;
+  };
+  leg(RX, FZ, 2.1, 11, 0.04, 0.02, 0.06);                             // round the right end of the digits
+  leg(0.0, FZ, 1.2, 6, 0.03, 0.09, 0.22);                            // tiptoes along «2027», hunched
+  roofTl.add(() => setWalk(0))
+    .to(grinch.rotation, { y: nearAng(0, ya) - 0.25, x: 0.05, duration: 0.3, ease: 'sine.inOut' })   // a glance at us: shh
+    .to(grinch.rotation, { y: ya, x: 0.22, duration: 0.3, ease: 'sine.inOut' }, '+=0.55');
+  leg(SX + 0.05, FZ, 1.2, 6, 0.03, 0.09, 0.22);
+  leg(SX, SZ, 0.9, 6, 0.03, 0.09, 0.12);
+  const faceA = nearAng(Math.atan2(grab.x - SX, grab.z - SZ), ya), cut = { reach: 0, open: 0 };
+  const M4 = new THREE.Matrix4();
+  const hold = () => {                                               // the cutters stay in his hand, jaws towards the wire
+    const h = dio.worldToLocal(grinch.localToWorld(new V(0.12, 0.62, 0.28))), dir = new V().subVectors(grab, h), L = dir.length(); dir.normalize();
+    cutters.position.copy(h).addScaledVector(dir, Math.max(0, (L - 0.14) * cut.reach));
+    const Z = new V(0, 1, 0).cross(dir).normalize(), Y = Z.clone().cross(dir);
+    cutters.quaternion.setFromRotationMatrix(M4.makeBasis(dir, Y, Z)); cutters.userData.open(cut.open);
+  };
+  roofTl.add(() => setWalk(0))
+    .to(grinch.rotation, { y: faceA, x: 0, duration: 0.35 })
+    .add(() => { cutters.visible = true; cutters.scale.setScalar(0.01); cutters.userData.follow = hold; })
+    .to(cutters.scale, { x: 1, y: 1, z: 1, duration: 0.3, ease: 'back.out(2)' })                 // out come the cutters
+    .to(grinch.rotation, { y: faceA - 0.8, duration: 0.3, ease: 'sine.inOut' }, '+=0.2')         // a sly look at us
+    .to(grinch.rotation, { y: faceA, duration: 0.3, ease: 'sine.inOut' }, '+=0.4')
+    .to(cut, { reach: 1, open: 0.5, duration: 0.5, ease: 'power2.inOut' })
+    .to(cut, { open: 0.06, duration: 0.12, ease: 'power3.in' })                                   // snip…
+    .to(cut, { open: 0.5, duration: 0.22 })
+    .to(cut, { open: 0, duration: 0.1, ease: 'power3.in' })                                       // snip! and the current hits him
+    .add(shockFx(G, grab))
+    .to({}, { duration: 0.1 })
+    .add(() => {                                                     // the cutters fly out of his hand
+      cutters.userData.follow = null;
+      const p = cutters.position.clone(), q = { k: 0 }, ex = SX - 0.75, ez = SZ + 0.35, end = new V(ex, ry(ex, ez) + 0.04, ez);
+      gsap.to(q, { k: 1, duration: 0.8, ease: 'none', onUpdate: () => { cutters.position.lerpVectors(p, end, q.k); cutters.position.y += Math.sin(q.k * Math.PI) * 0.9; cutters.rotation.z += 0.3; } });
+      gsap.to(cutters.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 0.4, delay: 2.4, onComplete: () => { cutters.visible = false; } });
+      scorch(); headSmoke(); dizzy.visible = true;
+    })
+    .to(grinch.rotation, { x: 0.28, duration: 0.3, ease: 'power2.out' }, '+=0.1')               // hunched and dazed
+    .to(grinch.rotation, { z: 0.15, duration: 0.45, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+  // totters back to the chimney the way he came (in front of the digits, where we can see him): slow, swaying, never a jerk
+  const back = [[SX + 0.12, FZ - 0.04], [-1.0, FZ + 0.04], [0.6, FZ - 0.06], [RX, FZ], [LX, LZ]];
+  back.forEach(([x, z], i) => {
+    leg(x, z, 1.25, 4.5, 0.05, 0.16, 0.28);
+    if (i === 2) roofTl.add(() => setWalk(0)).to(grinch.rotation, { z: -0.16, duration: 0.45, yoyo: true, repeat: 1, ease: 'sine.inOut' });   // has to stop for a moment
+  });
+  roofTl.add(() => setWalk(0))
+    .to(grinch.rotation, { y: nearAng(Math.PI, ya), x: 0.1, duration: 0.35, ease: 'sine.inOut' })      // faces the chimney
+    .to(grinch.position, { keyframes: [{ y: FLUE_Y + 0.5, duration: 0.32, ease: 'power2.out' }, { y: FLUE_Y + 0.02, duration: 0.26, ease: 'power2.in' }] })
+    .to(grinch.position, { x: CX, z: CZ, duration: 0.58, ease: 'sine.inOut' }, '<')
+    .add(() => { gPhase = 'chimney'; })
+    .to(grinch.rotation, { z: 0.18, duration: 0.35, yoyo: true, repeat: 1, ease: 'sine.inOut' })      // wobbles on the rim
+    .to(grinch.scale, { x: H * 0.62, z: H * 0.62, duration: 0.25 })
+    .to(grinch.position, { y: FLUE_Y - H * 1.1, duration: 1.2, ease: 'power1.in' });                  // and sinks down the flue
 }
 
-function escapeRoof() {                       // light switched on while he is on the roof
+function escapeRoof() {                       // light switched on while he is up there: he bolts
   if (!onRoof || !roofTl) return;
-  roofTl.kill(); clearShock(); walking = true;
-  const p = grinch.position;
-  const ang = Math.atan2(chimTop.x - p.x, chimTop.z - p.z);
+  roofTl.kill(); roofTl = null; clearShock();
+  cutters.userData.follow = null; gsap.killTweensOf(cutters.position); cutters.visible = false;
+  const H = 1.4, p = grinch.position, CX = chimTop.x, CZ = chimTop.z;
   const landX = rnd(-2, 2), landZ = rnd(2.5, 5), landY = lowGroundAt(landX, landZ);
-  gsap.timeline({ onComplete: () => { hideGrinch(); gsap.delayedCall(2, hillSteal); } })
-    .to(grinch.rotation, { y: ang, duration: 0.15 })
-    .to(grinch.position, { x: chimTop.x, z: chimTop.z, duration: Math.max(0.6, Math.hypot(chimTop.x - p.x, chimTop.z - p.z) / 6), ease: 'power1.in' })
-    .add(() => walking = false)
-    .to(grinch.position, { y: chimTop.y + 1.2, duration: 0.25, ease: 'power2.out' }, '-=0.25')
-    .to(grinch.rotation, { x: Math.PI, duration: 0.25 }, '<')                                          // head-first dive
-    .to(grinch.position, { y: chimTop.y - 2.0, duration: 0.35, ease: 'power2.in' })
-    .add(() => {                                   // out of the pipe onto the lower island (its own frame)
-      grinch.visible = false; grinch.rotation.set(0, 0, 0); grinch.scale.setScalar(1.8);
+  const tl = gsap.timeline({ onComplete: () => { hideGrinch(); gsap.delayedCall(2, hillSteal); } });
+  if (gPhase === 'chimney') {                 // still in the flue: straight back down
+    tl.add(() => { trailOn = true; })
+      .to(grinch.scale, { x: H * 0.62, z: H * 0.62, duration: 0.08 })
+      .to(grinch.position, { x: CX, z: CZ, y: FLUE_Y - H * 1.3, duration: 0.28, ease: 'power2.in' });
+  } else {                                    // a startled jump, a dash to the chimney (over «2027» if he is in front of it), head first in
+    const ang = nearAng(Math.atan2(CX - p.x, CZ - p.z), grinch.rotation.y), dist = Math.hypot(CX - p.x, CZ - p.z);
+    const over = p.z > 3.4 && Math.abs(p.x) < 3.2 ? 1.7 : 0.7, x0 = p.x, y0 = p.y, z0 = p.z, run = { k: 0 };
+    tl.add(() => { trailOn = true; setWalk(16, 0.06, 0); grinch.scale.setScalar(H); })
+      .to(grinch.scale, { y: H * 1.25, duration: 0.08, yoyo: true, repeat: 1 })
+      .to(grinch.rotation, { y: ang, x: 0.35, z: 0, duration: 0.12 }, 0)
+      .to(run, { k: 1, duration: Math.max(0.45, dist / 10), ease: 'power1.in', onUpdate: () => {
+        const k = run.k; grinch.position.set(x0 + (CX - x0) * k, y0 + (FLUE_Y + 0.6 - y0) * k + Math.sin(k * Math.PI) * over, z0 + (CZ - z0) * k);
+        if (Math.random() < 0.3) sparkle(grinch.position.clone(), 5, 0.3, '#ffffff');              // kicked-up snow
+      } }, 0.12)
+      .add(() => setWalk(0))
+      .to(grinch.rotation, { x: Math.PI, duration: 0.18 }, '-=0.18')                                // head first
+      .to(grinch.scale, { x: H * 0.6, z: H * 0.6, duration: 0.12 })
+      .to(grinch.position, { y: FLUE_Y - H * 1.6, duration: 0.3, ease: 'power2.in' }, '<');
+  }
+  tl.add(() => {                                   // out of the pipe onto the lower island (its own frame)
+      trailOn = false; gPhase = ''; grinch.visible = false; grinch.rotation.set(0, 0, 0); grinch.scale.setScalar(1.8); dizzy.visible = false;
       low.add(grinch); rig.updateMatrixWorld(true); grinch.position.copy(low.worldToLocal(dio.localToWorld(pipeOut.clone())));
     })
     .add(() => { grinch.visible = true; gsap.to(pipeLight, { intensity: 20, duration: 0.15, yoyo: true, repeat: 1 }); }, '+=1.0')
@@ -1997,7 +2171,7 @@ function escapeRoof() {                       // light switched on while he is o
     .to(grinch.rotation, { z: Math.PI * 2, duration: 0.9, ease: 'none' }, '<')
     .to(grinch.scale, { y: 1.3, duration: 0.1, yoyo: true, repeat: 1 })                                 // squash
     .to(grinch.rotation, { y: 0.4, duration: 0.15, yoyo: true, repeat: 3 }, '+=0.3')                     // dizzy shake
-    .add(() => walking = true)
+    .add(() => setWalk(11))
     .to(grinch.rotation, { z: 0, y: Math.PI, duration: 0.2 })
     .to(grinch.position, { z: -1.2, y: lowGroundAt(landX, 0.6) - 0.3, duration: 1.4, ease: 'power1.in' })
     .to(grinch.position, { y: '-=2.4', duration: 0.5, ease: 'back.in(1.5)' });
@@ -2368,6 +2542,7 @@ function applyMode(instant) {
   gsap.to(partyLight, { intensity: night ? 4.2 : 0.8, duration: d });
   gsap.to(lobbyLight, { intensity: night ? 6 : 0, duration: d });
   gsap.to(signLight, { intensity: night ? 2.5 : 0, duration: d });
+  gsap.to(intercomLight, { intensity: night ? 0.15 : 0, duration: d });
   gsap.to(hudKey, { intensity: night ? 0.45 : 2.0, duration: d }); gsap.to(hudFill, { intensity: night ? 0.14 : 0.75, duration: d });
   hudScene.environmentIntensity = night ? 0.14 : 0.75;
   // the switch goes dark at night; only its little locator light glows
@@ -2380,9 +2555,9 @@ function applyMode(instant) {
   bloom.strength = night ? 0.55 : 0.08; bloom.threshold = night ? 0.78 : 0.95; bloom.radius = night ? 0.4 : 0.3;
   snow.material.opacity = night ? 0.95 : 0.75;
   puffs.forEach(p => p.material.color.set(night ? 0xaab4c8 : 0xffffff));
-  sole.value = night ? 3.2 : 1.1;
+  sole.value = night ? 0.3 : 0.3;                 // п.4.7: only a faint glow on his trainers in the dark
   gsap.to(goldMat, { emissiveIntensity: night ? 0.1 : 0, duration: d });          // the garland lights the digits now
-  if (grinch) grinch.userData.feet.intensity = night ? 3 : 0;
+  if (grinch) grinch.userData.feet.intensity = night ? 0.22 : 0;
   document.body.classList.toggle('dark', night);
   setSwitch(instant);
   markFlags();
@@ -2803,7 +2978,12 @@ function frame() {
   if (santa.visible) santa.userData.banU.uT.value = t;
   if (flyTeam.visible) { flyTeam.userData.banU.uT.value = t; animateTeam(flyTeam, t); }
   if (santa.visible) animateTeam(santa, t);
-  if (grinchModel) grinchModel.position.y = grinchY0 + (walking ? Math.abs(Math.sin(t * 11)) * 0.045 : 0);
+  if (grinchModel) { grinchModel.position.y = grinchY0 + (walking ? Math.abs(Math.sin(t * walkF)) * walkA : 0); grinchModel.rotation.z = walking ? Math.sin(t * walkF * 0.5) * walkSway : 0; }
+  if (dizzy.visible) dizzy.children.forEach((st, i) => { const a = t * 4.2 + i * 2.094; st.position.set(Math.cos(a) * 0.24, Math.sin(a * 2) * 0.03, Math.sin(a) * 0.24); });
+  if (cutters.visible && cutters.userData.follow) cutters.userData.follow();
+  if (grinch) grinch.userData.feet.intensity = night && gPhase !== 'chimney' ? 0.22 : 0;   // (intensity, not visible: no shader rebuilds)
+  { const gt = gsap.globalTimeline.time();          // afterimages run on GSAP's clock, like the moves that make them
+    if (trailOn) dropGhost(gt); if (ghosts.length) updateGhosts(gt); }
   if (wireT) setWire(wireT);
   if (night) partyLight.color.setHSL(0.07 + Math.sin(t * 1.7) * 0.03, 0.9, 0.6);
   bulbMats.forEach((m, i) => m.emissiveIntensity = (night ? 3.2 : 0.9) * (0.55 + 0.45 * Math.sin(t * 2.6 + i * 1.3)));
@@ -2819,7 +2999,7 @@ function frame() {
   renderer.autoClear = true;
 }
 renderer.setAnimationLoop(frame);
-window.__dbg = { FW, FU, frost, composer, renderer, hudScene, hudCam, flyTeam, santaThrough, startCard, hillSteal, crestAt, scene, camera, rig, dio, low, lowPivot, beam, beamLvl, pileSpot, hemi, sun, bloom, winU, spin, spinLow, digits, grinchShock, castMagic, view, syncView, measureStage, flags, setTrack, pick, onTap, snowDump, openGift, resting, world, partyG, boy, guestA, guestB, manq, baller, tree, grinch, dropFromPipe, hillSteal, escapeRoof, santaFlight, applyMode, toggleLight, baubles, branches, wreath };
+window.__dbg = { grState: () => ({ roofTl, gPhase, busy, onRoof, cutters, dizzy }), fixClock, santaFix, FW, FU, frost, composer, renderer, hudScene, hudCam, flyTeam, santaThrough, startCard, hillSteal, crestAt, scene, camera, rig, dio, low, lowPivot, beam, beamLvl, pileSpot, hemi, sun, bloom, winU, spin, spinLow, digits, grinchShock, castMagic, view, syncView, measureStage, flags, setTrack, pick, onTap, snowDump, openGift, resting, world, partyG, boy, guestA, guestB, manq, baller, tree, grinch, dropFromPipe, hillSteal, escapeRoof, santaFlight, applyMode, toggleLight, baubles, branches, wreath };
 </script>
 </body>
 </html>
