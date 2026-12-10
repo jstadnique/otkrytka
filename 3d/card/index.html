@@ -219,7 +219,7 @@ window.__doorGo = function () {             // the camera is through the doorway
   </div>
 </div>
 <div class="ntoast" id="ntoast"></div>
-<script src="msg.js?v=3"></script>
+<script src="msg.js?v=r5s4"></script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -800,7 +800,7 @@ const prog = { a: 0, b: 0 };
 const setBar = () => $('loader').querySelector('i').style.width = (prog.a * 0.6 + prog.b * 0.4) * 100 + '%';
 const pr = k => e => { if (e.total) { prog[k] = e.loaded / e.total; setBar(); } };
 const [worldG, grinchG] = await Promise.all([
-  loader.loadAsync('scene.glb', pr('a')),
+  loader.loadAsync('scene.glb?v=r5s4', pr('a')),      // version tag: phones must not keep an old scene after a publish
   loader.loadAsync('grinch.glb', pr('b')).catch(() => null)
 ]);
 
