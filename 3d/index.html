@@ -10,8 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;background:#1a0507;overflow:hidden;font-family:Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  /* the doorway is see-through: embedded, the card itself shows behind it; alone, the card's green */
+  html.embed,html.embed body{background:transparent}
+  html:not(.embed) body{background:linear-gradient(180deg,#04200f 0%,#093620 16%,#115c37 40%,#12603a 50%,#0c4a2b 66%,#062a17 86%,#03190d 100%)}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
-  .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 56% at 50% 46%,transparent 52%,rgba(10,0,3,.55) 78%,rgba(6,0,2,.97) 100%),linear-gradient(180deg,rgba(6,0,2,.85),transparent 16%,transparent 84%,rgba(6,0,2,.8))}
+  .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 62% at 50% 46%,transparent 55%,rgba(10,0,3,.45) 80%,rgba(6,0,2,.9) 100%),linear-gradient(180deg,rgba(6,0,2,.75),transparent 14%,transparent 90%,rgba(6,0,2,.5))}
   .grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     animation:grain .5s steps(4) infinite}
@@ -31,7 +34,7 @@
   .iring.sw{width:34px;height:34px;margin:-17px 0 0 -17px;border-color:rgba(255,224,138,.7);animation-duration:2.4s;animation-delay:.8s}
   @keyframes iring{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
   .hide{opacity:0!important;animation:none!important}
-  #flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#fff8e6 0%,#ffdca0 60%,#f0b468 100%);z-index:5}
+  #flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 30%,#13703f 0%,#0b4a2b 75%);z-index:5}
   #end{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#5a1a10;opacity:0;pointer-events:none;transition:opacity .8s}
   #end.on{opacity:1;pointer-events:auto}
   #end h1{margin:0;font:italic 700 clamp(38px,11vw,64px)/1.05 'Playfair Display',Georgia,serif;color:#8a1420}
@@ -41,6 +44,7 @@
   #end button{background:rgba(138,20,32,.1);color:#8a1420}
   #end a{background:#8a1420;color:#fff6e0;box-shadow:0 6px 18px rgba(138,20,32,.3)}
 </style>
+<script>if (location.search.includes('embed')) document.documentElement.classList.add('embed');</script>
 <script src="../gsap.min.js"></script>
 <script type="importmap">
 {"imports":{
@@ -73,6 +77,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SavePass } from 'three/addons/postprocessing/SavePass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -84,28 +90,38 @@ lbar.style.width = '25%';
 
 /* ---------- renderer / scene ---------- */
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x000000, 0);           // nothing is drawn behind the doorway: the card shows through it
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const BG = new THREE.Color(0x160508);
-scene.background = BG;
-scene.fog = new THREE.Fog(0x160508, 7, 16);
+scene.background = null;
+scene.fog = new THREE.Fog(0x120406, 7, 16);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = envTex;
-scene.environmentIntensity = 0.18;
+scene.environmentIntensity = 0.1;
 
 const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 40);
+/* Bloom writes alpha 1 everywhere, so the alpha of the plain render is saved and put back at the end:
+   the doorway stays transparent and the bulbs' glow is added on top of whatever is behind it. */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.55, 0.92);
+const alphaSave = new SavePass(); composer.addPass(alphaSave);
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.5, 0.9);
 composer.addPass(bloom);
+const alphaPass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, tAlpha: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse, tAlpha; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb, texture2D(tAlpha, vUv).a); }',
+});
+alphaPass.uniforms.tAlpha.value = alphaSave.renderTarget.texture;   // set after: ShaderPass clones its uniforms
+composer.addPass(alphaPass);
 composer.addPass(new OutputPass());
 
 const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
@@ -134,7 +150,7 @@ function drawBricks(g, W, H, bump) {
       const [a, b, c] = seeds[k % seeds.length];
       const x = i * bw + off, y = r * bh;
       if (bump) { g.fillStyle = `rgb(${190 + a * 50|0},${190 + a * 50|0},${190 + a * 50|0})`; }
-      else g.fillStyle = `hsl(${350 + a * 9},${52 + b * 16}%,${23 + c * 10}%)`;
+      else g.fillStyle = `hsl(${350 + a * 9},${48 + b * 14}%,${18 + c * 8}%)`;
       g.beginPath(); g.roundRect(x + m, y + m, bw - 2 * m, bh - 2 * m, 6); g.fill();
       for (let s = 0; s < 46; s++) {
         g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.10)' : 'rgba(255,220,200,.06)';
@@ -161,21 +177,6 @@ const snowBump = canvasTex(512, 512, (g, W, H) => {
   g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 2600; i++) { const v = 100 + Math.random() * 120 | 0; g.fillStyle = `rgba(${v},${v},${v},.35)`; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, 2 + Math.random() * 10, 0, TAU); g.fill(); }
 }, false, [4, 4]);
-// interior bokeh
-const bokehMap = canvasTex(1024, 1024, (g, W, H) => {
-  const gr = g.createRadialGradient(W * .5, H * .45, 10, W * .5, H * .5, W * .75);
-  gr.addColorStop(0, '#ffd89a'); gr.addColorStop(.5, '#d67a35'); gr.addColorStop(1, '#5a1c0c');
-  g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 90; i++) {
-    const x = Math.random() * W, y = Math.random() * H * .8, r = 10 + Math.random() * 46;
-    const b = g.createRadialGradient(x, y, 0, x, y, r);
-    const col = Math.random() < .7 ? '255,210,130' : '255,140,90';
-    b.addColorStop(0, `rgba(${col},.55)`); b.addColorStop(.75, `rgba(${col},.35)`); b.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = b; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-  }
-});
-
 /* ---------- materials ---------- */
 const M = {
   brick: new THREE.MeshStandardMaterial({ map: brickMap, bumpMap: brickBump, bumpScale: 3, roughness: .9 }),
@@ -247,24 +248,50 @@ const AC = Y0 + OH;        // arch centre y
   ridge.position.set(0, AC + .01, .05); ridge.scale.set(1, 1, 1.4); scene.add(ridge);
 }
 
-/* ---------- interior behind the door ---------- */
-const interior = new THREE.Group(); scene.add(interior);
-const inLight = new THREE.PointLight(0xffb060, 0, 7, 1.6); inLight.position.set(0, 1.8, -1.4); interior.add(inLight);
+/* ---------- behind the door: nothing but the card ----------
+   A dark backing hides the thin gaps round the closed door and fades as it opens;
+   the card's soft green-gold light then spills onto the step and the mat. */
+const inLight = new THREE.PointLight(0xd9f0b8, 0, 4, 1.6); inLight.position.set(0, 1.3, -.6); scene.add(inLight);
+const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ color: 0x050102, transparent: true, depthWrite: false }));
+backing.position.set(0, 1.25, -.24); scene.add(backing);
+
+/* ---------- door mat «Zapraszamy» (coir, dark red letters) ---------- */
+try { await Promise.race([document.fonts.load('800 80px Montserrat'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
 {
-  const room = new THREE.Mesh(new THREE.BoxGeometry(3, 3.2, 3.2), new THREE.MeshStandardMaterial({ color: 0x6a2a14, roughness: .9, side: THREE.BackSide, emissive: 0x3a1206, emissiveIntensity: .6 }));
-  room.position.set(0, 1.6, -1.92); interior.add(room);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.1), new THREE.MeshBasicMaterial({ map: bokehMap, toneMapped: true, color: 0xffffff }));
-  back.material.color.setScalar(1.5);
-  back.position.set(0, 1.55, -3.48); interior.add(back);
-  // little lit tree
-  const tg = new THREE.Group(); tg.position.set(.55, 0, -2.1); interior.add(tg);
-  const tm = new THREE.MeshStandardMaterial({ color: 0x0f3d20, roughness: .8 });
-  [[.55, .7, .55], [.45, .6, 1.0], [.32, .5, 1.4]].forEach(([r, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), tm); c.position.y = y; tg.add(c); });
-  const lights = new THREE.InstancedMesh(new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 60);
-  const mm = new THREE.Matrix4(), cc = new THREE.Color();
-  for (let i = 0; i < 60; i++) { const t = i / 60, y = .35 + t * 1.3, r = (1 - t) * .5 + .05, a = i * 2.4;
-    mm.makeTranslation(Math.cos(a) * r, y, Math.sin(a) * r); lights.setMatrixAt(i, mm); lights.setColorAt(i, cc.setRGB(4, 2.6, 1.1)); }
-  tg.add(lights);
+  const fibres = (g, W, H, n, cols, a) => {
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * W, y = Math.random() * H, l = rnd(4, 13), an = rnd(0, TAU);
+      g.strokeStyle = cols[(Math.random() * cols.length) | 0]; g.globalAlpha = rnd(a * .5, a); g.lineWidth = rnd(1, 2.4);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l); g.stroke();
+    }
+    g.globalAlpha = 1;
+  };
+  const word = (g, W, H, fill) => {
+    g.fillStyle = fill; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 104px Montserrat, Arial, sans-serif';
+    if ('letterSpacing' in g) g.letterSpacing = '5px';
+    g.fillText('ZAPRASZAMY', W / 2, H / 2 + 4);
+  };
+  const W = 1024, H = 520;
+  const mapT = canvasTex(W, H, (g) => {
+    g.fillStyle = '#9c7038'; g.fillRect(0, 0, W, H);
+    fibres(g, W, H, 26000, ['#a77a42', '#6e4a22', '#93683a', '#b88d52', '#5b3b1a'], .8);
+    g.strokeStyle = '#6a1a14'; g.lineWidth = 22; g.strokeRect(34, 34, W - 68, H - 68);   // dark-red border
+    word(g, W, H, '#241008');
+    fibres(g, W, H, 5000, ['#a77a42', '#6e4a22', '#93683a'], .22);                      // fibres over the letters
+  });
+  const bumpT = canvasTex(W, H, (g) => {
+    g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, W, H);
+    fibres(g, W, H, 22000, ['#fff', '#444', '#bbb'], .7);
+    g.strokeStyle = '#555'; g.lineWidth = 22; g.strokeRect(34, 34, W - 68, H - 68);
+    word(g, W, H, '#5a5a5a');
+  }, false);
+  const top = new THREE.MeshStandardMaterial({ map: mapT, bumpMap: bumpT, bumpScale: 2.2, roughness: 1 });
+  const side = new THREE.MeshStandardMaterial({ color: 0x5c3d1c, roughness: 1 });
+  const mat = shadowy(new THREE.Mesh(new THREE.BoxGeometry(1.08, .022, .52), [side, side, top, side, side, side]), false, true);
+  mat.position.set(0, .011, .76); mat.rotation.y = -.025; scene.add(mat);
+  const lump = new THREE.SphereGeometry(1, 16, 10);                                     // a little snow blown onto its corners
+  for (const [x, z, s] of [[-.5, .54, .07], [.52, 1.0, .08], [-.47, 1.0, .05]]) { const m = new THREE.Mesh(lump, M.snow); m.position.set(x, .012, z); m.scale.set(s, s * .28, s * .8); scene.add(m); }
 }
 // warm glow line under the closed door
 const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(.98, .012), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.9, .9) }));
@@ -318,7 +345,7 @@ let bulbs;
     const t = (i + .5) / NB, p = curve.getPointAt(t), o = pts[Math.round(t * (pts.length - 1))].out;
     p.addScaledVector(o, .045); p.z += .03;
     mm.makeTranslation(p.x, p.y, p.z); bulbs.setMatrixAt(i, mm);
-    bulbData.push({ ph: Math.random() * TAU, sp: rnd(.6, 1.6), warm: Math.random() < .75 });
+    bulbData.push({ ph: Math.random() * TAU, sp: rnd(.6, 1.6), warm: true });
     bulbs.setColorAt(i, new THREE.Color(1, 1, 1));
   }
   scene.add(bulbs);
@@ -425,6 +452,18 @@ const WR = .255, WT = .07;
   const gb = new THREE.SphereGeometry(.02, 16, 12);
   for (let c = 0; c < 6; c++) { const a = c / 6 * TAU + .55; const b = shadowy(new THREE.Mesh(gb, M.gold)); b.position.set(Math.cos(a) * (WR + .02), Math.sin(a) * (WR + .02), .06); wreath.add(b); }
 }
+// tiny warm bulbs woven into the wreath: they only glow softly
+const wbData = [];
+const wBulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.0085, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 20);
+{
+  const mm = new THREE.Matrix4();
+  for (let i = 0; i < 20; i++) {
+    const a = i / 20 * TAU + rnd(-.08, .08), rr = WR + rnd(-.045, .045);
+    mm.makeTranslation(Math.cos(a) * rr, Math.sin(a) * rr, .075 + rnd(0, .02)); wBulbs.setMatrixAt(i, mm);
+    wBulbs.setColorAt(i, new THREE.Color(1, 1, 1)); wbData.push({ ph: Math.random() * TAU, sp: rnd(.5, 1.1) });
+  }
+  wreath.add(wBulbs);
+}
 // velvet bow + ribbon
 {
   const bow = new THREE.Group(); bow.position.set(0, WR + .03, .1); wreath.add(bow);
@@ -444,22 +483,24 @@ const WR = .255, WT = .07;
   rib.scale.y = top - bot; rib.position.set(0, (top + bot) / 2, -.02 + .006); wreath.add(rib);
   rib.position.z = -.02;
 }
-// "7A" in gold
-const shineLight = new THREE.PointLight(0xfff2d0, 0, .9, 2); shineLight.position.set(-.4, 0, .22); wreath.add(shineLight);
-const wreathGlow = new THREE.PointLight(0xffb060, 0, 1.2, 2); wreathGlow.position.set(0, -.05, .5); wreath.add(wreathGlow);
+// "7A" in gold (no moving highlight: the wreath's own bulbs light it softly)
+const wreathGlow = new THREE.PointLight(0xffb060, 0, .9, 2); wreathGlow.position.set(0, -.02, .32); wreath.add(wreathGlow);
 try {
   const font = await new FontLoader().loadAsync('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/droid/droid_serif_bold.typeface.json');
   lbar.style.width = '85%';
   const tg = new TextGeometry('7A', { font, size: .15, depth: .032, curveSegments: 10, bevelEnabled: true, bevelThickness: .008, bevelSize: .005, bevelSegments: 4 });
   tg.computeBoundingBox(); const bb = tg.boundingBox;
   tg.translate(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, 0);
-  const t = shadowy(new THREE.Mesh(tg, M.gold)); t.position.z = .02; t.rotation.z = .0; wreath.add(t);
+  const numMat = M.gold.clone(); numMat.roughness = .42; numMat.clearcoat = .2; numMat.color.set(0xd9a640); numMat.envMapIntensity = .3;   // satin gold, no glare
+  const t = shadowy(new THREE.Mesh(tg, numMat)); t.position.z = .02; t.rotation.z = .0; wreath.add(t);
 } catch (e) { console.warn('font', e); }
 
 /* ---------- lights ---------- */
-const hemi = new THREE.HemisphereLight(0x4a5a8a, 0x3a160a, .38); scene.add(hemi);
-const KEY_I = 95;
-const key = new THREE.SpotLight(0xffd2a0, KEY_I, 12, .42, .9, 2);
+const hemi = new THREE.HemisphereLight(0x34446e, 0x2a1008, .16); scene.add(hemi);
+const KEY_I = 20;                                  // evening: a dim porch light, the bulbs do the rest
+// the garland lights the brickwork round the arch a little (three soft lights follow the running wave)
+const gLights = [[-.78, 1.25], [0, 2.55], [.78, 1.25]].map(([x, y]) => { const l = new THREE.PointLight(0xffb45a, 0, 1.5, 2); l.position.set(x, y, .3); scene.add(l); return l; });
+const key = new THREE.SpotLight(0xffc890, KEY_I, 12, .34, 1, 2);
 key.position.set(1.3, 3.9, 3.4); key.target.position.set(0, 1.25, 0); scene.add(key, key.target);
 key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 1.5; key.shadow.camera.far = 9;
 key.shadow.bias = -.0004; key.shadow.normalBias = .015; key.shadow.radius = 4;
@@ -488,16 +529,34 @@ const snowU = { uTime: { value: 0 }, uPx: { value: 500 } };
 }
 
 /* ---------- layout / camera ---------- */
-let dist = 6, introK = 1;
+/* The whole door, the garland and the mat must fit on any screen, above the hint line at the bottom.
+   Pitch fixed (looking a little down); for each distance the height is found that centres the content,
+   then the smallest distance at which everything fits is found. */
+let dist = 6, camY = 1.5, lookY = 1.3, introK = 1;
 const look = new THREE.Vector3(0, 1.45, -.1);
+const PITCH = THREE.MathUtils.degToRad(7);
+const FIT_PTS = [[-.97, 2.62, .1], [.97, 2.62, .1], [-.97, .02, .1], [.97, .02, .1], [-.56, 0, 1.04], [.56, 0, 1.04], [0, 0, 1.06]].map(p => new THREE.Vector3(...p));
+const pv = new THREE.Vector3();
+function restCam(d, y) { camera.position.set(0, y, d); camera.lookAt(0, y - Math.tan(PITCH) * (d + .1), -.1); camera.updateMatrixWorld(true); }
+function span(d, y) {
+  restCam(d, y); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  for (const p of FIT_PTS) { pv.copy(p).project(camera); x0 = Math.min(x0, pv.x); x1 = Math.max(x1, pv.x); y0 = Math.min(y0, pv.y); y1 = Math.max(y1, pv.y); }
+  return { x0, x1, y0, y1 };
+}
 function fit() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h);
   bloom.resolution.set(w / 2, h / 2);
-  camera.aspect = w / h;
+  camera.aspect = w / h; camera.fov = 36; camera.updateProjectionMatrix();
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-  dist = Math.max(2.6 / 2 / tf, 1.52 / 2 / (tf * camera.aspect));
-  camera.updateProjectionMatrix();
+  const yTop = 1 - 2 * 18 / h, yBot = -1 + 2 * 66 / h, xM = 1 - 2 * 10 / w, yMid = (yTop + yBot) / 2;   // 66 px for the hint line
+  const centreY = d => { let lo = -2, hi = 6; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2, s = span(d, m); ((s.y0 + s.y1) / 2 > yMid) ? (lo = m) : (hi = m); } return (lo + hi) / 2; };
+  let lo = 1.5, hi = 30;
+  for (let i = 0; i < 26; i++) {
+    const d = (lo + hi) / 2, y = centreY(d), s = span(d, y);
+    (s.x0 >= -xM && s.x1 <= xM && s.y0 >= yBot && s.y1 <= yTop) ? (hi = d) : (lo = d);
+  }
+  dist = hi; camY = centreY(dist); lookY = camY - Math.tan(PITCH) * (dist + .1);
   snowU.uPx.value = h * DPR / (2 * tf);
 }
 addEventListener('resize', fit); fit();
@@ -535,18 +594,28 @@ function openDoor() {
   if (EMBED) { try { parent.__doorTap && parent.__doorTap(); } catch (e) {} }
   hand.classList.add('hide'); ring.classList.add('hide'); swring.classList.add('hide'); tap.classList.add('hide');
   if (!EMBED) try { music.volume = 0; music.play(); gsap.to(music, { volume: .8, duration: 3 }); } catch (e) {}
-  if (EMBED) gsap.delayedCall(1.75, () => { try { parent.__doorGo && parent.__doorGo(); } catch (e) {} });   // fly into the doorway, the card takes over
+  // the card behind starts assembling as soon as the door opens; when the camera is through, the door page goes
   const tl = gsap.timeline({ onComplete: () => { if (EMBED) return; try { sessionStorage.setItem('swMusicT', music.currentTime); } catch (e) {} location.href = 'card/?from=door'; } });
   tl.to(knob.rotation, { z: -.9, duration: .22, ease: 'power2.out' })
     .to(knob.rotation, { z: 0, duration: .3, ease: 'power2.in' }, .35)
-    .to(S, { open: 1, duration: 1.7, ease: 'power2.inOut' }, .3)
-    .to(S, { fly: 1, duration: 2.3, ease: 'power3.in' }, .95)
-    .to('#flash', { opacity: 1, duration: .7, ease: 'power1.in' }, 2.6);
+    .to(S, { open: 1, duration: 1.6, ease: 'power2.inOut' }, .3)
+    .to(S, { fly: 1, duration: 2.2, ease: 'power2.in' }, .8)
+    .to('.vig,.grain', { opacity: 0, duration: 1.2, ease: 'power1.in' }, 1.5);
+  if (!EMBED) tl.to('#flash', { opacity: 1, duration: .5, ease: 'power1.in' }, 2.5);
+}
+let went = false;
+function doorProgress(cz) {                       // 0 at rest … 1 when the camera passes the doorway
+  const p = THREE.MathUtils.clamp(1 - (cz - .35) / (dist - .35), 0, 1);
+  if (EMBED) {
+    try { parent.__doorFly && parent.__doorFly(p); } catch (e) {}
+    if (p >= 1 && !went) { went = true; try { parent.__doorGo && parent.__doorGo(); } catch (e) {} }
+  }
 }
 $('again').addEventListener('click', () => {
   $('end').classList.remove('on');
   gsap.to(music, { volume: 0, duration: .6, onComplete: () => music.pause() });
-  S.open = 0; S.fly = 0; opened = false; introK = 1;
+  S.open = 0; S.fly = 0; opened = false; introK = 1; went = false;
+  gsap.set('.vig,.grain', { opacity: '' });
   gsap.to('#flash', { opacity: 0, duration: 1, delay: .1 });
   startIntro();
   [hand, ring, tap].forEach(el => el.classList.remove('hide'));
@@ -563,41 +632,49 @@ function frame(_ts, fixed) {
   // camera
   const ease = introK * introK;
   const cz = dist * (1 + .35 * ease) - S.fly * (dist + 1.4);
-  camera.position.set(Math.sin(t * .27) * .06 + ptr.x * .16 * (1 - S.fly), 1.38 + ease * .9 + Math.cos(t * .21) * .035 - ptr.y * .08 + S.fly * .05, cz);
-  look.set(ptr.x * .03, 1.45 - ease * .1 - S.fly * .1, -.1 - S.fly * 2);
+  camera.position.set(Math.sin(t * .27) * .05 + ptr.x * .14 * (1 - S.fly), camY + ease * .9 + Math.cos(t * .21) * .03 - ptr.y * .07 - S.fly * (camY - 1.3), cz);
+  look.set(ptr.x * .03, lookY - ease * .1 + S.fly * (1.3 - lookY), -.1 - S.fly * 2);
   camera.lookAt(look);
   camera.fov = 36 - S.fly * 6; camera.updateProjectionMatrix();
+  if (opened) doorProgress(cz);
 
   // door + knock idle
   const knock = opened ? 0 : (() => { const p = (t % 5) / 5; if (p < .76) return 0; const q = (p - .76) / .24; return Math.sin(q * Math.PI * 3) * (1 - q) * .07; })();
   pivot.rotation.y = S.open * 1.75 + knock;
-  inLight.intensity = S.open * 6 + S.fly * 6;
+  inLight.intensity = S.open * 2.2;
+  backing.material.opacity = 1 - THREE.MathUtils.smoothstep(S.open, .02, .3); backing.visible = backing.material.opacity > .01;
   underGlow.visible = S.open < .05;
 
   // lighting: evening ↔ night
-  key.intensity = THREE.MathUtils.lerp(KEY_I, 14, N);
+  key.intensity = THREE.MathUtils.lerp(KEY_I, 6, N);
   key.color.copy(cKey).lerp(cMoonKey, N);
-  hemi.intensity = THREE.MathUtils.lerp(.38, .16, N);
-  moon.intensity = THREE.MathUtils.lerp(.25, .6, N);
-  scene.environmentIntensity = THREE.MathUtils.lerp(.18, .08, N);
-  bloom.strength = THREE.MathUtils.lerp(.55, .72, N);
-  M.gold.envMapIntensity = THREE.MathUtils.lerp(1.1, .4, N); M.brass.envMapIntensity = THREE.MathUtils.lerp(.9, .35, N); if (emblemMat) emblemMat.envMapIntensity = M.gold.envMapIntensity;
-  wreathGlow.intensity = N * .22;
+  hemi.intensity = THREE.MathUtils.lerp(.16, .09, N);
+  moon.intensity = THREE.MathUtils.lerp(.12, .3, N);
+  scene.environmentIntensity = THREE.MathUtils.lerp(.1, .06, N);
+  bloom.strength = THREE.MathUtils.lerp(.5, .65, N);
+  M.gold.envMapIntensity = THREE.MathUtils.lerp(.55, .3, N); M.brass.envMapIntensity = THREE.MathUtils.lerp(.7, .3, N); if (emblemMat) emblemMat.envMapIntensity = M.gold.envMapIntensity;
   led.material.color.setRGB(3 - N * 2.6, 1.6 - N * .4, .5 + N * 2);
 
-  // bulbs twinkle
-  for (let i = 0; i < bulbData.length; i++) {
-    const b = bulbData[i], k = (.75 + .25 * Math.sin(t * b.sp * 2 + b.ph)) * (2.2 + N * 1.1);
-    b.warm ? cWarm.setRGB(k, k * .72, k * .36) : cWarm.setRGB(k * .95, k * .9, k * .8);
-    bulbs.setColorAt(i, cWarm);
+  // garland round the arch: a soft wave runs along it, bulb after bulb
+  const g3 = [0, 0, 0], NBk = bulbData.length;
+  for (let i = 0; i < NBk; i++) {
+    const w = .5 + .5 * Math.sin(i * .62 - t * 2.4), k = (.32 + .68 * w * w) * (2.3 + N * .9);
+    cWarm.setRGB(k, k * .74, k * .4); bulbs.setColorAt(i, cWarm);
+    g3[i < NBk * .33 ? 0 : i < NBk * .67 ? 1 : 2] += k;
   }
   bulbs.instanceColor.needsUpdate = true;
-  // lanterns flicker
-  for (const L of lanterns) { const f = .85 + .1 * Math.sin(t * 13 + L.ph) + .05 * Math.sin(t * 29 + L.ph * 2);
-    L.light.intensity = f * (1.1 + N * 1.6); L.flame.scale.set(1, 1.9 * f, 1); }
-  // gold shine sweep across "7A"
-  const sp = (t % 3.4) / 3.4, sw01 = Math.min(1, sp / .5);
-  shineLight.position.x = -.35 + sw01 * .7; shineLight.intensity = sp < .5 ? Math.sin(sw01 * Math.PI) * 1.6 : 0;
+  gLights.forEach((l, j) => (l.intensity = g3[j] / (NBk / 3) * (.22 + N * .1)));
+  // the wreath's own tiny bulbs: a gentle, slow shimmer
+  let wsum = 0;
+  for (let i = 0; i < wbData.length; i++) {
+    const b = wbData[i], k = (.6 + .4 * Math.sin(t * b.sp * 1.6 + b.ph)) * (1.5 + N * .5); wsum += k;
+    cWarm.setRGB(k, k * .78, k * .45); wBulbs.setColorAt(i, cWarm);
+  }
+  wBulbs.instanceColor.needsUpdate = true;
+  wreathGlow.intensity = wsum / wbData.length * .12;
+  // lanterns: a calm candle flicker
+  for (const L of lanterns) { const f = .88 + .08 * Math.sin(t * 11 + L.ph) + .04 * Math.sin(t * 23 + L.ph * 2);
+    L.light.intensity = f * (.7 + N * .9); L.flame.scale.set(1, 1.9 * f, 1); }
 
   // hints follow the knob / switch
   if (!opened) {

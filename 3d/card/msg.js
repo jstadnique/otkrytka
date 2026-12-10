@@ -2,23 +2,23 @@
 const infoBtn = document.getElementById('info'), msg = document.getElementById('msg');
 const I18N = {
   pl: { code:'pl', from:'Pokój nr 14', now:'teraz', typing:'pisze…', close:'Zamknij',
-    p1:'Ho-ho-ho! Tu dział marketingu. Myślę, że znajdziesz w tej kartce wszystkie przyciski… oprócz jednego. Dlatego łap podpowiedź:',
-    p3:'Mimo że w naszym pokoju jest ciemno i zimno, w naszych sercach jest jasno i ciepło. Poznaj cząstki innych kultur i pomyśl o tym, że łączy nas o wiele więcej, niż się wydaje.' },
+    p1:'Ho-ho-ho! Tu dział marketingu. Czy udało Ci się znaleźć na tej kartce wszystkie przyciski? A może oprócz jednego? Mimo że w naszym pokoju jest ciemno i zimno, w naszych sercach jest jasno i ciepło, dlatego chcemy Ci pomóc! Łap podpowiedź:',
+    p3:'Poznaj cząstki innych kultur i pomyśl o tym, że łączy nas o wiele więcej, niż się wydaje.' },
   en: { code:'en', from:'Room 14', now:'now', typing:'typing…', close:'Close',
-    p1:'Ho-ho-ho! Marketing here. I think you’ll find every button on this card… except one. So here’s a hint:',
-    p3:'Even though it’s dark and cold in our room, it’s bright and warm in our hearts. Discover little pieces of other cultures and think about how much more unites us than it seems.' },
+    p1:'Ho-ho-ho! Marketing here. Did you manage to find every button on this card? Or all but one? Even though it’s dark and cold in our room, it’s bright and warm in our hearts — so we want to help you! Here’s a hint:',
+    p3:'Discover little pieces of other cultures and think about how much more unites us than it seems.' },
   ua: { code:'uk', from:'Кабінет №14', now:'зараз', typing:'друкує…', close:'Закрити',
-    p1:'Хо-хо-хо! Це відділ маркетингу. Думаю, ти знайдеш у цій листівці всі кнопки… крім однієї. Тому тримай підказку:',
-    p3:'Хоч у нашому кабінеті темно й холодно, у наших серцях світло й тепло. Познайомся з частинками інших культур і подумай про те, що нас об’єднує набагато більше, ніж здається.' },
+    p1:'Хо-хо-хо! Це відділ маркетингу. Чи вдалося тобі знайти в цій листівці всі кнопки? А може, всі, крім однієї? Хоч у нашому кабінеті темно й холодно, у наших серцях світло й тепло, тож ми хочемо тобі допомогти! Тримай підказку:',
+    p3:'Познайомся з частинками інших культур і подумай про те, що нас об’єднує набагато більше, ніж здається.' },
   es: { code:'es', from:'Oficina 14', now:'ahora', typing:'escribiendo…', close:'Cerrar',
-    p1:'¡Jo, jo, jo! Aquí el departamento de marketing. Creo que encontrarás todos los botones de esta tarjeta… menos uno. Así que toma una pista:',
-    p3:'Aunque en nuestra oficina está oscuro y hace frío, en nuestros corazones hay luz y calor. Conoce pedacitos de otras culturas y piensa en que nos une mucho más de lo que parece.' },
+    p1:'¡Jo, jo, jo! Aquí el departamento de marketing. ¿Has conseguido encontrar todos los botones de esta tarjeta? ¿O todos menos uno? Aunque en nuestra oficina está oscuro y hace frío, en nuestros corazones hay luz y calor, ¡así que queremos ayudarte! Toma una pista:',
+    p3:'Conoce pedacitos de otras culturas y piensa en que nos une mucho más de lo que parece.' },
   pt: { code:'pt-BR', from:'Sala 14', now:'agora', typing:'digitando…', close:'Fechar',
-    p1:'Ho-ho-ho! Aqui é o departamento de marketing. Acho que você vai encontrar todos os botões deste cartão… menos um. Então, toma uma dica:',
-    p3:'Mesmo que a nossa sala esteja escura e fria, nos nossos corações há luz e calor. Conheça pedacinhos de outras culturas e pense em como o que nos une é muito maior do que parece.' },
+    p1:'Ho-ho-ho! Aqui é o departamento de marketing. Você conseguiu encontrar todos os botões deste cartão? Ou todos menos um? Mesmo que a nossa sala esteja escura e fria, nos nossos corações há luz e calor, por isso queremos te ajudar! Toma uma dica:',
+    p3:'Conheça pedacinhos de outras culturas e pense em como o que nos une é muito maior do que parece.' },
   hi: { code:'hi', from:'कमरा नंबर 14', now:'अभी', typing:'लिख रहे हैं…', close:'बंद करें',
-    p1:'हो-हो-हो! यह मार्केटिंग विभाग है। मुझे लगता है कि आप इस कार्ड के सारे बटन ढूँढ लेंगे… बस एक को छोड़कर। इसलिए यह रहा एक संकेत:',
-    p3:'भले ही हमारे कमरे में अँधेरा और ठंड है, हमारे दिलों में रोशनी और गर्माहट है। दूसरी संस्कृतियों की छोटी-छोटी झलकियों से मिलिए और सोचिए कि जो चीज़ें हमें जोड़ती हैं, वे जितनी लगती हैं उससे कहीं ज़्यादा हैं।' }
+    p1:'हो-हो-हो! यह मार्केटिंग विभाग है। क्या आप इस कार्ड के सारे बटन ढूँढ पाए? या शायद एक को छोड़कर? भले ही हमारे कमरे में अँधेरा और ठंड है, हमारे दिलों में रोशनी और गर्माहट है, इसलिए हम आपकी मदद करना चाहते हैं! यह रहा एक संकेत:',
+    p3:'दूसरी संस्कृतियों की छोटी-छोटी झलकियों से मिलिए और सोचिए कि जो चीज़ें हमें जोड़ती हैं, वे जितनी लगती हैं उससे कहीं ज़्यादा हैं।' }
 };
 let curLang = 'pl';
 function setLang(k){
@@ -29,6 +29,45 @@ function setLang(k){
   msg.setAttribute('lang', d.code);
   msg.querySelector('.sr').textContent = `${d.p1} ${d.p3}`;
 }
+
+/* гирлянда по периметру панели: тёплые лампочки и мягкий жёлтый свет. Через 0,5 с после того, как большое
+   сердце превратилось в эмблему SmartWork, гаснет с быстрым мерцанием, будто выключили свет; снова загорается
+   только при смене языка (и гаснет так же). */
+const Gar = (() => {
+  const el = document.createElement('div'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.className = 'mgar'; el.setAttribute('aria-hidden', 'true'); msg.prepend(el);
+  let w = 0, h = 0, on = true, anim = null, gen = 0;
+  function layout(){
+    const W = msg.offsetWidth, H = msg.offsetHeight; if (!W || (W === w && H === h)) return; w = W; h = H;
+    el.textContent = '';
+    const ins = 3, R = 22 - ins, x0 = ins, y0 = ins, x1 = W - ins, y1 = H - ins, sx = x1 - x0 - 2*R, sy = y1 - y0 - 2*R, q = Math.PI/2*R;
+    const segs = [                                    // по часовой стрелке от левого верхнего скругления
+      [sx, u => [x0 + R + u*sx, y0]], [q, u => [x1 - R + Math.sin(u*Math.PI/2)*R, y0 + R - Math.cos(u*Math.PI/2)*R]],
+      [sy, u => [x1, y0 + R + u*sy]], [q, u => [x1 - R + Math.cos(u*Math.PI/2)*R, y1 - R + Math.sin(u*Math.PI/2)*R]],
+      [sx, u => [x1 - R - u*sx, y1]], [q, u => [x0 + R - Math.sin(u*Math.PI/2)*R, y1 - R + Math.cos(u*Math.PI/2)*R]],
+      [sy, u => [x0, y1 - R - u*sy]], [q, u => [x0 + R - Math.cos(u*Math.PI/2)*R, y0 + R - Math.sin(u*Math.PI/2)*R]]];
+    const L = segs.reduce((a, s) => a + s[0], 0), n = Math.max(16, Math.round(L/27));
+    for (let i = 0; i < n; i++){
+      let d = (i + .5)/n*L, j = 0; while (d > segs[j][0] && j < 7){ d -= segs[j][0]; j++; }
+      const [x, y] = segs[j][1](Math.min(1, d/segs[j][0])), b = document.createElement('i');
+      b.style.left = x.toFixed(1) + 'px'; b.style.top = y.toFixed(1) + 'px'; b.style.animationDelay = (-Math.random()*2.6).toFixed(2) + 's';
+      el.append(b);
+    }
+  }
+  const STEP = 'steps(1, end)';
+  const FLICK = [1, .25, 1, .12, .9, .35, .85, .05, .55, 0, .22, 0];
+  const OFFS = [0, .07, .13, .22, .28, .39, .45, .57, .63, .72, .84, 1];
+  return {
+    layout,
+    get gen(){ return gen; },
+    light(){ gen++; if (on) return; on = true; if (anim) anim.cancel();
+      anim = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards', easing: 'ease-out' }); },
+    off(){ if (!on) return; on = false; if (anim) anim.cancel();
+      anim = RM ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' })
+        : el.animate(FLICK.map((o, i) => ({ opacity: o, offset: OFFS[i], easing: STEP })), { duration: 950, fill: 'forwards' }); }
+  };
+})();
+addEventListener('resize', () => Gar.layout());
 
 /* «живой код»: белые символы прямо в чате, без фона. Сцены: флаги как на здании (по ним бежит текст кода,
    появляются по очереди) и 21 маленькое сердце, которые сливаются в одно большое и бьются. */
@@ -259,6 +298,8 @@ const CodeArt = (() => {
     o.setTransform(1,0,0,1,0,0); o.clearRect(0, 0, cols, rows);
     o.setTransform(cols/W, 0, 0, rows/sc.H, 0, 0);
     const st = sc.draw(o, t) || {}, q = st.q || 0;
+    if (s.kind === 'hearts' && !s.lit && st.sweep >= 0){        // эмблема собралась → через 0,5 с гирлянда гаснет
+      s.lit = true; const g = Gar.gen; setTimeout(() => { if (g === Gar.gen) Gar.off(); }, 500); }
     const px = o.getImageData(0, 0, cols, rows).data;
     if (q > 0 && !s.emb) s.emb = embMask(s);
     const emb = q > 0 && s.emb, sw = st.sweep, swOn = sw > 0 && sw < 1.9;
@@ -335,7 +376,7 @@ const Chat = (() => {
   function scene(kind){ const m = bubble('media'), cv = document.createElement('canvas'); cv.className = 'code ' + kind; m.append(cv);
     CodeArt.add(cv, kind); follow(); return m; }
   async function play(k){
-    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear();
+    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear(); Gar.light();
     st.textContent = d.typing; st.classList.add('typing');
     try {
       await wait(400, id);
@@ -362,7 +403,7 @@ function toggleMsg(open){
   if (open === undefined) open = !msg.classList.contains('open');
   msg.classList.toggle('open', open); infoBtn.classList.toggle('open', open); infoBtn.classList.add('seen');
   infoBtn.setAttribute('aria-expanded', open); msg.setAttribute('aria-hidden', !open);
-  if (open) Chat.open(); else Chat.close();
+  if (open){ Gar.layout(); Chat.open(); } else Chat.close();
 }
 infoBtn.addEventListener('click', e => { e.stopPropagation(); toggleMsg(); });
 msg.querySelector('.mx').addEventListener('click', () => toggleMsg(false));
