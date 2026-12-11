@@ -1237,7 +1237,7 @@ const CodeArt = (() => {
   }
 
   const SCN = {
-    flags: { H:84, fs:6, still:4,
+    flags: { H:84, fs:6, still:4/1.25, spd:1.25,
       cells(s, t, put){
         const { cols, rows } = s, n = FLAGS.length, slot = cols/n, fw = Math.round(slot*.68), fh = Math.max(4, Math.round(rows*.36)), top = 2;
         const ar = fw*s.cw/(fh*s.fs), sh = Math.floor(t*9);
@@ -1269,10 +1269,10 @@ const CodeArt = (() => {
     /* сначала эмблема SmartWork (рукопожатие) → в неё «стреляют» сердечками: по одной появляются дырки-сердца,
        выбитое сердце вылетает в случайное место поля → эмблема распалась на маленькие сердца → они по очереди
        слетаются в одно большое → оно бьётся → «оживает»: символы стайкой перетекают обратно в эмблему (круг) */
-    hearts: { H:170, fs:6, still:1, offAt: 1.5 + (12.4 - 5.25) + 1.6 + .5,   // свет гаснет через 0,5 с после того, как собралось большое сердце
+    hearts: { H:170, fs:6, still:1, offAt: 1.5 + ((12.4 - 5.25) + 1.6)/2 + .5,   // свет гаснет через 0,5 с после того, как собралось большое сердце
       draw(g, t){
-        const cx = 150, cy = 86, P = 12.4, HOLD = 1.5, C0 = 5.25;
-        const te = Math.max(0, t - HOLD) + C0, c = te % P, n = Math.floor(te/P);   // c — фаза круга; начинаем с готовой эмблемы
+        const cx = 150, cy = 86, P = 12.4, HOLD = 1.5, C0 = 5.25, X = 2;   // X — круг в 2 раза быстрее
+        const te = Math.max(0, t - HOLD)*X + C0, c = te % P, n = Math.floor(te/P);   // c — фаза круга; начинаем с готовой эмблемы
         const lin = (x, a, b) => Math.min(1, Math.max(0, (x - a)/(b - a)));
         const pop = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7*(x - 1)**3 + 1.7*(x - 1)**2;    // «выпрыгивает» с перелётом
         const out3 = x => 1 - (1 - x)**3;
@@ -1392,7 +1392,8 @@ const CodeArt = (() => {
       if (s.cv.clientWidth !== s.cssW && !setup(s)) continue;
       const r = s.cv.getBoundingClientRect(); if (r.bottom < br.top || r.top > br.bottom) continue;
       const t = RM ? SCN[s.kind].still : (now - s.t0)/1000;
-      if (RM){ if (!s.done){ s.done = true; draw(s, t); } } else draw(s, t);
+      const ts = t*(SCN[s.kind].spd || 1);
+      if (RM){ if (!s.done){ s.done = true; draw(s, ts); } } else draw(s, ts);
       if (s.kind === 'hearts' && !s.broke && (RM || t >= SCN.hearts.offAt)){ s.broke = true; msg.dispatchEvent(new Event('embbreak')); }
     }
   }
@@ -1410,7 +1411,8 @@ const Chat = (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let run = 0, started = false, skip = false, acc = 0, since = 0, isOpen = false, stick = true;
   const vnow = () => acc + (isOpen ? performance.now() - since : 0);
-  const wait = (ms, id) => new Promise((res, rej) => { const end = vnow() + ms;
+  const SPD = 1.25;                                   // темп чата: всё на 25% быстрее
+  const wait = (ms, id) => new Promise((res, rej) => { const end = vnow() + ms/SPD;
     (function chk(){ if (id !== run) return rej(0); if (skip || vnow() >= end) return res(); setTimeout(chk, 15); })(); });
   const follow = () => { if (stick) body.scrollTop = body.scrollHeight; };
   body.addEventListener('scroll', () => { stick = body.scrollHeight - body.scrollTop - body.clientHeight < 30; }, { passive: true });
@@ -1470,7 +1472,7 @@ msg.querySelector('.mlang').addEventListener('click', e => { const b = e.target.
 document.addEventListener('click', e => { if (msg.classList.contains('open') && !msg.contains(e.target) && !infoBtn.contains(e.target)) toggleMsg(false); });
 setLang('pl');
 </script>
-<script src="office.js?v=24"></script>
+<script src="office.js?v=25"></script>
 <script src="gifts.js?v=17"></script>
 </body>
 </html>

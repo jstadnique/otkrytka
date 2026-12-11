@@ -1024,7 +1024,7 @@
     function zapSound(){
       if (typeof actx !== 'function' || typeof noiseBuf !== 'function') return;
       try {
-        const c = actx(), t0 = c.currentTime + .02, out = c.createGain(); out.gain.value = .45; out.connect(c.destination);
+        const c = actx(), t0 = c.currentTime + .02, out = c.createGain(); out.gain.value = .225; out.connect(c.destination);   // −50%
         const n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();     // сухой треск
         n.buffer = noiseBuf(c, 1.6); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = .8;
         g.gain.setValueAtTime(0, t0);
