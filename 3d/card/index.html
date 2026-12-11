@@ -1346,7 +1346,7 @@ function updateSmoke(t) {
 
 /* snow */
 const snow = (() => {
-  const n = 1600, p = new Float32Array(n * 3), sp = new Float32Array(n);
+  const n = 1920, p = new Float32Array(n * 3), sp = new Float32Array(n);          // +20% (was 1600)
   for (let i = 0; i < n; i++) { p.set([rnd(-26, 26), rnd(-24, 22), rnd(-26, 26)], i * 3); sp[i] = rnd(0.6, 1.6); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.25, map: dotTex(0.35), transparent: true, depthWrite: false, opacity: 0.92 }));
@@ -1360,6 +1360,42 @@ function updateSnow(dt, t) {
     a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 0.8 + i) * dt * 0.25);
   }
   a.needsUpdate = true;
+  updateNearSnow(dt, t);
+}
+/* depth: big flakes between the viewer and the diorama, the nearest ones large and out of focus (soft bokeh discs).
+   They live in camera space (children of the camera), so they stay in front whatever the spin or scroll. */
+const bokehTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(0.45, 'rgba(255,255,255,.75)'); gr.addColorStop(0.72, 'rgba(255,255,255,.32)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const nearSnow = [
+  { n: 22, d0: 1.6, d1: 4.2, size: 0.26, op: [0.36, 0.3], map: bokehTex },        // closest: big, blurred
+  { n: 70, d0: 4.2, d1: 13, size: 0.13, op: [0.62, 0.8], map: dotTex(0.5) },      // middle: large, a little soft
+].map(L => {
+  const p = new Float32Array(L.n * 3), u = [];
+  for (let i = 0; i < L.n; i++) u.push({ x: rnd(-1.15, 1.15), y: rnd(-1.15, 1.15), d: rnd(L.d0, L.d1), v: rnd(0.55, 1.1), ph: rnd(0, 6.3) });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: L.size, map: L.map, transparent: true, depthWrite: false, opacity: L.op[0] }));
+  pts.frustumCulled = false; pts.renderOrder = 5; camera.add(pts);
+  return { ...L, pts, u };
+});
+function updateNearSnow(dt, t) {
+  const th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  for (const L of nearSnow) {
+    const a = L.pts.geometry.attributes.position;
+    L.u.forEach((f, i) => {
+      const h = f.d * th, w = h * camera.aspect;
+      f.y -= f.v * 1.4 * dt / h;                                   // same fall speed as the far snow, so near ones cross faster
+      f.x += Math.sin(t * 0.7 + f.ph) * 0.3 * dt / w;
+      if (f.y < -1.15) { f.y = 1.15; f.x = rnd(-1.15, 1.15); f.d = rnd(L.d0, L.d1); }
+      if (f.x > 1.2) f.x = -1.2; else if (f.x < -1.2) f.x = 1.2;
+      a.setXYZ(i, f.x * w, f.y * h, -f.d);
+    });
+    a.needsUpdate = true;
+  }
 }
 
 /* ---------- gifts ---------- */
@@ -1398,7 +1434,7 @@ function dropFromPipe(gift) {
   if (gy === null) { tx = rnd(-4.5, 4.5); tz = rnd(3.6, 7.5); gy = lowGroundAt(tx, tz); }
   gy += gift.userData.h / 2 - 0.05;
   const T = Math.sqrt(2 * Math.max(0.5, p0.y - gy) / 9.8) * 1.15;
-  gsap.to(pipeLight, { intensity: night ? 25 : 10, duration: 0.15, yoyo: true, repeat: 1 });
+  if (night) gsap.to(pipeLight, { intensity: 14, duration: 0.15, yoyo: true, repeat: 1 });     // by day the pipe gives no light
   gsap.timeline()
     .to(gift.position, { x: tx, z: tz, duration: T, ease: 'none' }, 0)
     .to(gift.position, { y: gy, duration: T, ease: 'power2.in' }, 0)
@@ -1412,8 +1448,8 @@ function dropFromPipe(gift) {
    Lives in `rig` (does not turn with either island): the apex follows the pipe mouth, the axis points at the hill's centre. */
 const PIPE_MOUTH = new V(0, -6.75, 0.3), UP = new V(0, 1, 0), DOWN = new V(0, -1, 0);
 const BEAM_RT = 0.72, BEAM_RB = 6.3;                    // п.1: wide enough to take in the whole pile
-const beamLvl = { v: 0.3, spot: 17 };
-const beamU = { uI: { value: 0.3 }, uC: { value: new THREE.Color('#ffd49a') }, uT: { value: 0 } };
+const beamLvl = { v: 0, spot: 0 };
+const beamU = { uI: { value: 0 }, uC: { value: new THREE.Color('#ffe2b8') }, uT: { value: 0 } };
 // colour adds, and alpha grows with it, so the final pass lays the glow over the painted background too
 const addBlend = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
   blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor };
@@ -1429,31 +1465,35 @@ const beam = new THREE.Mesh(
       }`,
     fragmentShader: `uniform float uI, uT; uniform vec3 uC; varying float vT; varying vec3 vN; varying vec3 vV; varying vec2 vP;
       void main() {
-        float rim = pow(abs(dot(normalize(vN), normalize(vV))), 1.8);                  // soft edges, denser middle
-        float along = smoothstep(0.0, 0.22, vT) * (1.0 - smoothstep(0.5, 1.0, vT));    // fades out at the pipe and on the snow
+        float rim = pow(abs(dot(normalize(vN), normalize(vV))), 2.6);                  // a soft haze: no visible edge, no hard core
+        float along = smoothstep(0.0, 0.3, vT) * (1.0 - smoothstep(0.3, 0.85, vT));    // fades out at the pipe and above the gifts
         float a = atan(vP.y, vP.x);
-        float rays = 0.78 + 0.22 * sin(a * 7.0 + uT * 0.5) * sin(a * 3.0 - uT * 0.35); // faint drifting streaks
+        float rays = 0.9 + 0.1 * sin(a * 7.0 + uT * 0.5) * sin(a * 3.0 - uT * 0.35);   // barely visible drifting streaks
         vec3 c = uC * (rim * along * rays * uI);
         gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
       }`
   }));
 beam.renderOrder = 3; beam.frustumCulled = false; rig.add(beam);
-const pileSpot = new THREE.SpotLight(0xffd29a, 0, 18, 0.72, 1, 1.1);
+const pileSpot = new THREE.SpotLight(0xffe0b4, 0, 18, 0.8, 1, 1.1);   // wide, fully soft edge
 rig.add(pileSpot, pileSpot.target);
 // golden dust slowly sinking in the light
-const MOTE_N = 34, moteP = new Float32Array(MOTE_N * 3), moteB = new Float32Array(MOTE_N);
+const MOTE_N = 150, moteP = new Float32Array(MOTE_N * 3), moteB = new Float32Array(MOTE_N), moteZ = new Float32Array(MOTE_N), moteK = new Float32Array(MOTE_N);
 const moteG = new THREE.BufferGeometry();
 moteG.setAttribute('position', new THREE.BufferAttribute(moteP, 3)); moteG.setAttribute('aB', new THREE.BufferAttribute(moteB, 1));
-const moteU = { uC: { value: new THREE.Color('#ffe2a6') }, uScale: { value: 800 }, uS: { value: 0.12 } };
+moteG.setAttribute('aZ', new THREE.BufferAttribute(moteZ, 1)); moteG.setAttribute('aK', new THREE.BufferAttribute(moteK, 1));
+for (let i = 0; i < MOTE_N; i++) { moteZ[i] = rnd(0.35, 1.25); moteK[i] = Math.random(); }
+const moteU = { uC: { value: new THREE.Color('#ffe2a6') }, uC2: { value: new THREE.Color('#dff6ff') }, uScale: { value: 800 }, uS: { value: 0.17 } };
 const motes = new THREE.Points(moteG, new THREE.ShaderMaterial({
   uniforms: moteU, transparent: true, depthWrite: false,
-  vertexShader: `attribute float aB; uniform float uScale, uS; varying float vB;
-    void main() { vB = aB; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = uS * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform vec3 uC; varying float vB;
-    void main() { float r = length(gl_PointCoord - 0.5) * 2.0, a = smoothstep(1.0, 0.0, r); gl_FragColor = vec4(uC * 1.6, a * a * vB); }`
+  vertexShader: `attribute float aB, aZ, aK; uniform float uScale, uS; varying float vB, vK;
+    void main() { vB = aB; vK = aK; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = uS * aZ * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 uC, uC2; varying float vB, vK;
+    void main() { float r = length(gl_PointCoord - 0.5) * 2.0, a = smoothstep(1.0, 0.0, r);
+      vec3 c = mix(uC, uC2, step(0.72, vK));                                        // mostly gold, some pale silver
+      gl_FragColor = vec4(c * 1.5, (a * a * 0.8 + 0.6 * smoothstep(0.35, 0.0, r)) * vB); }`
 }));
-motes.frustumCulled = false; motes.renderOrder = 4; beam.add(motes);
-const moteS = Array.from({ length: MOTE_N }, () => ({ t: Math.random(), a: rnd(0, 6.3), r: Math.sqrt(Math.random()) * 0.85, v: rnd(0.03, 0.07), w: rnd(-0.25, 0.25), f: rnd(0, 6) }));
+motes.frustumCulled = false; motes.renderOrder = 4; motes.material.blending = THREE.AdditiveBlending; beam.add(motes);
+const moteS = Array.from({ length: MOTE_N }, () => ({ t: Math.random(), a: rnd(0, 6.3), r: Math.sqrt(Math.random()) * 0.9, v: rnd(0.018, 0.05), w: rnd(-0.3, 0.3), f: rnd(0, 6), tw: rnd(2, 6) }));
 const beamTgt = new V(), beamDir = new V();
 function updateBeam(dt, t) {
   beam.position.copy(PIPE_MOUTH).applyAxisAngle(UP, spin.yaw);                 // the pipe turns with the upper island
@@ -1464,13 +1504,14 @@ function updateBeam(dt, t) {
   const br = 0.9 + 0.1 * Math.sin(t * 1.5);                                      // slow breathing
   beamU.uT.value = t; beamU.uI.value = beamLvl.v * br; pileSpot.intensity = beamLvl.spot * br;
   moteU.uScale.value = renderer.domElement.height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const lv = Math.min(1, beamLvl.v * 1.4);
+  const lv = Math.min(1, beamLvl.v * 5);
   moteS.forEach((m, i) => {
-    m.t += m.v * dt; if (m.t > 1) { m.t = 0.05; m.a = rnd(0, 6.3); }
+    m.t += m.v * dt; if (m.t > 0.98) { m.t = 0.05; m.a = rnd(0, 6.3); }
     m.a += m.w * dt;
     const R = (BEAM_RT + (BEAM_RB - BEAM_RT) * m.t) * m.r;
     moteP[i * 3] = Math.cos(m.a) * R; moteP[i * 3 + 1] = -m.t; moteP[i * 3 + 2] = Math.sin(m.a) * R;
-    moteB[i] = THREE.MathUtils.smoothstep(m.t, 0.05, 0.25) * (1 - THREE.MathUtils.smoothstep(m.t, 0.55, 0.85)) * (0.55 + 0.45 * Math.sin(t * 3 + m.f)) * lv;
+    const tw = 0.5 + 0.5 * Math.sin(t * m.tw + m.f);                             // twinkle, now and then a bright glint
+    moteB[i] = THREE.MathUtils.smoothstep(m.t, 0.05, 0.2) * (1 - THREE.MathUtils.smoothstep(m.t, 0.8, 0.98)) * (0.25 + 0.75 * tw * tw) * lv;
   });
   moteG.attributes.position.needsUpdate = true; moteG.attributes.aB.needsUpdate = true;
 }
@@ -2025,9 +2066,9 @@ function zapSound(dur = 1.4) {
     const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.value = 95; o2.type = 'square'; o2.frequency.value = 50.5;
     f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
-    g.gain.setValueAtTime(0.22, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 23; lg.gain.value = 0.12; lfo.connect(lg).connect(g.gain);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.066, t + 0.03);      // 70% quieter (was 0.22)
+    g.gain.setValueAtTime(0.066, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 23; lg.gain.value = 0.036; lfo.connect(lg).connect(g.gain);
     const n = c.createBufferSource(), ng = c.createGain(); n.buffer = noiseBuf(c, dur); ng.gain.value = 0.5; n.connect(ng).connect(f);
     o.connect(f); o2.connect(f); f.connect(g).connect(c.destination);
     [o, o2, lfo, n].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
@@ -2165,7 +2206,7 @@ function escapeRoof() {                       // light switched on while he is u
       trailOn = false; gPhase = ''; grinch.visible = false; grinch.rotation.set(0, 0, 0); grinch.scale.setScalar(1.8); dizzy.visible = false;
       low.add(grinch); rig.updateMatrixWorld(true); grinch.position.copy(low.worldToLocal(dio.localToWorld(pipeOut.clone())));
     })
-    .add(() => { grinch.visible = true; gsap.to(pipeLight, { intensity: 20, duration: 0.15, yoyo: true, repeat: 1 }); }, '+=1.0')
+    .add(() => { grinch.visible = true; if (night) gsap.to(pipeLight, { intensity: 14, duration: 0.15, yoyo: true, repeat: 1 }); }, '+=1.0')
     .to(grinch.position, { x: landX, z: landZ, duration: 0.9, ease: 'none' })
     .to(grinch.position, { y: landY, duration: 0.9, ease: 'power2.in' }, '<')
     .to(grinch.rotation, { z: Math.PI * 2, duration: 0.9, ease: 'none' }, '<')
@@ -2537,7 +2578,7 @@ function applyMode(instant) {
   gsap.to(sun, { intensity: night ? 0.07 : 1.3, duration: d });
   sun.position.copy(night ? new V(-16, 28, 14) : new V(20, 18, 22));
   scene.environmentIntensity = night ? 0.022 : 0.36;
-  gsap.to(beamLvl, { v: night ? 0.75 : 0.3, spot: night ? 30 : 17, duration: d });
+  gsap.to(beamLvl, { v: night ? 0.22 : 0, spot: night ? 12 : 0, duration: d });   // day: no light from the pipe; evening: soft magic glow
   glowMats.forEach(g => gsap.to(g.m, { emissiveIntensity: night ? g.n : g.d, duration: d }));
   gsap.to(partyLight, { intensity: night ? 4.2 : 0.8, duration: d });
   gsap.to(lobbyLight, { intensity: night ? 6 : 0, duration: d });
@@ -2554,6 +2595,7 @@ function applyMode(instant) {
   renderer.toneMappingExposure = night ? 1.0 : 0.9;
   bloom.strength = night ? 0.55 : 0.08; bloom.threshold = night ? 0.78 : 0.95; bloom.radius = night ? 0.4 : 0.3;
   snow.material.opacity = night ? 0.95 : 0.75;
+  nearSnow.forEach(L => { L.pts.material.opacity = night ? L.op[1] : L.op[0]; });
   puffs.forEach(p => p.material.color.set(night ? 0xaab4c8 : 0xffffff));
   sole.value = night ? 0.3 : 0.3;                 // п.4.7: only a faint glow on his trainers in the dark
   gsap.to(goldMat, { emissiveIntensity: night ? 0.1 : 0, duration: d });          // the garland lights the digits now
