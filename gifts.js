@@ -496,7 +496,7 @@
         }, 12000);
       })(t0);
     }
-    // раз в 8 с; если Гринч только что упал сюда из трубы (office.js) — выглядывает через 2 с там, куда упал
+    // пауза 8 с между кражами; если на крыше включили свет (office.js) — Гринч сразу выглядывает здесь
     const free = g => !g.stolen && !g.classList.contains('open');
     let nextAt = performance.now() + 8000, pend = null;
     window.grinchHill = {
@@ -508,7 +508,7 @@
         pend = { g, side }; nextAt = performance.now() + 6000;
         return { x: m.e + hx*m.a, y: m.f + (crest(hx) + 34)*m.d, s: m.a*K };
       },
-      landed(){ nextAt = performance.now() + 2000; }
+      landed(){ nextAt = performance.now() + 700; }
     };
     setInterval(() => {
       if (busy || performance.now() < nextAt || document.hidden || document.body.classList.contains('dark')) return;

@@ -919,35 +919,11 @@
       });
     }, 120);
   }
-  /* Гринч нырнул в трубу (включили свет) — через мгновение вылетает из-под здания по той же дуге, что и подарки,
-     только уходит НАЗАД: за горку подарков (слой .dropl лежит под горкой). Оттуда потом выглядывает и ворует (gifts.js) */
-  const GRINCH_FALL = GRINCH.replace(' filter="url(#oInk)"', '').replace(/<g class="grShoeGlow">[\s\S]*?<\/g><\/g>/, '')
-    .replace('<g class="grArmB">', '<g class="grArmB" transform="rotate(160 1 -14.6)">').replace('<g class="grArmF">', '<g class="grArmF" transform="rotate(172 -.6 -14.8)">')
-    .replace('<g class="grLegB">', '<g class="grLegB" transform="rotate(-24 .9 -8.2)">').replace('<g class="grLegF">', '<g class="grLegF" transform="rotate(22 -1.4 -8.2)">');
-  function grinchFall(){
-    const gh = window.grinchHill, content = host.closest('.content'), layer = content && content.querySelector('.dropl');
-    if (!gh || !layer || document.hidden) return;
-    const aim = gh.aim(); if (!aim) return;
-    const m = svgEl.getScreenCTM(), lr = layer.getBoundingClientRect(); if (!m) return;
-    const sx = m.e + CX*m.a, sy = m.f + 168*m.d, BOX = 32, s1 = aim.s*.85, k0 = Math.min(1, m.a*1.5/s1), W = BOX*s1;
-    const el = document.createElement('div');
-    el.className = 'dropg';
-    el.style.cssText = `width:${W.toFixed(1)}px;height:${W.toFixed(1)}px;left:${(sx - lr.left - W/2).toFixed(1)}px;top:${(sy - lr.top - W/2).toFixed(1)}px`;
-    el.innerHTML = `<svg viewBox="-16 -28 32 32" width="100%" height="100%">${GRINCH_FALL}</svg>`;
-    layer.appendChild(el);
-    const dx = aim.x - sx, dy = aim.y - sy, spin = (dx < 0 ? -1 : 1)*(320 + Math.random()*120);
-    el.animate([
-      { transform:`translate(0,0) scale(${(k0*.6).toFixed(3)}) rotate(0deg)`, opacity:0 },
-      { transform:`translate(${(dx*.04).toFixed(1)}px,${(dy*.06).toFixed(1)}px) scale(${k0.toFixed(3)}) rotate(${(spin*.12).toFixed(0)}deg)`, opacity:1, offset:.16 },
-      { transform:`translate(${(dx*.45).toFixed(1)}px,${(dy*.4).toFixed(1)}px) scale(1) rotate(${(spin*.55).toFixed(0)}deg)`, opacity:1, offset:.58 },
-      { transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(.9) rotate(${spin.toFixed(0)}deg)`, opacity:1 }
-    ], { duration: 2100, easing: 'cubic-bezier(.4,0,.85,.6)', fill: 'forwards' }).onfinish = () => { el.remove(); gh.landed(); };
-  }
-  /* ---------- Гринч: только в темноте. Через 0,5 с после выключения света вылезает из трубы, на цыпочках идёт к цифре
+  /* ---------- Гринч: только в темноте. Через 0,5 с после выключения света выглядывает из-за трубы, на цыпочках идёт к цифре
      (7, потом 2, 0, 2), тянется к гирлянде над ней и дёргает её — через секунду его бьёт током: рентген со скелетом мерцает,
      молнии, треск. Гирлянда цифры гаснет. Подгоревший и дымящийся, Гринч убегает в трубу и через ~3,5 с возвращается
      к следующей цифре. Санта не пугает его — Гринч грозит ему кулаком; пролетая над погасшей цифрой, Санта чинит
-     гирлянду волшебными искрами (и днём тоже). Включили свет — «!», бежит к трубе и ныряет в неё. ---------- */
+     гирлянду волшебными искрами (и днём тоже). Включили свет — «!», бежит к трубе и ныряет в неё, а через миг выглядывает из-за кучи подарков внизу. ---------- */
   function runGrinch(){
     const lay = svgEl.querySelector('.grLayer'), gr = lay && lay.querySelector('.grinch'), fly = svgEl.querySelector('.sleigh-fly'), fxL = svgEl.querySelector('.dfx');
     if (!gr || !fly || !fxL) return;
@@ -1064,6 +1040,8 @@
     }
 
     /* ----- Гринч ----- */
+    // включили свет: Гринч просто появляется из-за кучи подарков внизу (gifts.js) и ворует
+    const appearAtHill = () => setTimeout(() => { const gh = window.grinchHill; if (gh && !isDark() && gh.aim()) gh.landed(); }, 500);
     const G = { st: 'off', t: 0, x: CX, face: 1, wait: 0, goal: 0, tgt: null, walkT: 0, dx: CX, dy: HIDE, sx: CX, sy: HIDE, burnt: false };
     const go = st => { G.st = st; G.t = 0; G.sx = G.dx; G.sy = G.dy; };
     const CALM = new Set(['pick', 'walk', 'dance', 'pace', 'fist']);
@@ -1080,11 +1058,11 @@
         G.wait += dt; if (G.wait < .5) return;
         G.x = CX; go('emerge');
       }
-      if (!dk && !RUNAWAY.has(G.st)){ if (G.st === 'emerge' && G.t < 1.0) go('dive'); else go('flee'); }
+      if (!dk && !RUNAWAY.has(G.st)){ if (G.st === 'emerge' && G.t < 1.3){ G.wait = 0; go('off'); appearAtHill(); } else go('flee'); }   // ещё за трубой — просто прячется
       else if (dk && CALM.has(G.st) && G.st !== 'fist' && s && s.n !== G.shook && near(s, G.x + 40)){ G.shook = s.n; go('fist'); }   // не прячется — грозит Санте кулаком
       G.t += dt; const t = G.t;
       switch (G.st){
-        case 'emerge': if (t >= 1.6){ G.x = CX + 14; go('pick'); } break;
+        case 'emerge': if (t >= 1.75){ G.x = CX + 14; go('pick'); } break;
         case 'pick': { const d = target(); if (d){ G.tgt = d; G.goal = d.R + 6; go('walk'); } else go('dance'); break; }   // встаёт справа от цифры
         case 'walk': if (!G.tgt || G.tgt.st !== 'up') go('pick'); else if (stepTo(26, dt)) go('reach'); break;
         case 'reach': G.face = 1; G.tgt.hx = G.x - 12; if (t >= .35) go('tug'); break;   // приседает, тянется и хватает верхнюю нитку гирлянды над цифрой
@@ -1098,7 +1076,7 @@
         case 'flee': if (t >= .4){ G.goal = CX + 9; go('run'); } break;
         case 'run': if (stepTo(G.burnt ? 80 : 110, dt)) go('climb'); break;
         case 'climb': if (t >= .3){ G.x = CX; go('dive'); } break;
-        case 'dive': if (t >= .45){ G.wait = G.burnt && isDark() ? -3 : 0; G.burnt = false; if (!isDark()) setTimeout(grinchFall, 1100); go('off'); } break;
+        case 'dive': if (t >= .45){ G.wait = G.burnt && isDark() ? -3 : 0; G.burnt = false; if (!isDark()) appearAtHill(); go('off'); } break;
       }
       D.forEach(d => { if (G.st !== 'tug' || d !== G.tgt) d.tug = 0; });
     }
@@ -1108,9 +1086,12 @@
       const j = () => Math.random() - .5;
       switch (G.st){
         case 'emerge':
-          if (t < .8){ P.x = CX; P.y = TOP + 36*(1 - ease(t/.8)); P.af = 165; P.ab = 158; P.lf = 10*Math.sin(t*22); P.lb = -P.lf; P.inC = 1; }
-          else if (t < 1.15){ P.x = CX; P.y = TOP; P.face = t < .98 ? 1 : -1; P.af = 45 + 12*Math.sin(t*26); P.ab = 35; P.inC = 1; }   // оглядывается
-          else { const u = Math.min(1, (t - 1.15)/.45); P.x = CX + 14*u; P.y = TOP + (ROOF - TOP)*u*u - 7*Math.sin(Math.PI*u); P.face = -1; P.af = 130; P.ab = 110; P.lf = 22; P.lb = -16; P.inC = u < .45; }
+          // сидит на корточках за трубой → высовывается справа, оглядывается → выпрямляется и выходит
+          P.inC = 1; P.face = -1;
+          if (t < .35){ Object.assign(P, { x: CX + 1, sq: .42, af: 40, ab: 30 }); }
+          else if (t < 1.3){ const u = ease(Math.min(1, (t - .35)/.4)); Object.assign(P, { x: CX + 1 + 6*u, sq: .42 + .06*u, lean: 16*u, af: 40 + 50*u, ab: 30 + 40*u,
+              face: t > .8 && t < 1.05 ? 1 : -1, bob: -.3*Math.abs(Math.sin(t*14)) }); }                     // выглянул, оглядывается
+          else { const u = ease(Math.min(1, (t - 1.3)/.45)); Object.assign(P, { x: CX + 7 + 7*u, sq: .48 + .52*u, lean: 16*(1 - u) + 9*u, af: 90 - 18*u, ab: 70 - 12*u, lf: 18*Math.sin(u*Math.PI), lb: -14*Math.sin(u*Math.PI) }); }
           break;
         case 'walk': case 'pace': {                // крадётся на цыпочках: сгорбился, руки с длинными пальцами впереди
           const [w, c] = cyc(.54, 26); Object.assign(P, { af: 72 + 10*w, ab: 58 - 10*w, bob: -1.3*c, sq: .93, lean: 9 });
