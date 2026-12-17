@@ -68,9 +68,8 @@
     add(`<rect x="${x}" y="${y}" width="${Math.max(1,w*0.28)}" height="${h}" fill="#fff" opacity=".18"/>`);
   }
 
-  /* «2027» из окон верхних этажей. Окна как на фото: у каждой створки узкая фрамуга сверху и высокое стекло под ней,
-     так что на два этажа выходит 4 ряда света (фрамуги и стёкла). Сначала горят все, потом лишние гаснут по одному —
-     остаётся «202» во всю ширину левой части и «7» в правой. */
+  /* окна верхних этажей. Как на фото: у каждой створки узкая фрамуга сверху и высокое стекло под ней.
+     Свет случайный: ~70% горят; раз в 5 с одно окно гаснет или где-то загорается другое (runLights) */
   const CELLS = [];
   let digGlow = '';
   const FR = '#27303a';                 // тёмные рамы
@@ -160,16 +159,12 @@
   ledge(216.6, 253.6, 61.6); ledge(257.6, 274.4, 61.6);   // над окнами правой части (верх: окно+вставка+окно | окно)
   ledge(216.6, 233.4, 86.1); ledge(237.1, 274.4, 86.1);   // низ: окно | окно+вставка+окно
 
-  /* когда погаснет последнее лишнее окошко, цифры 2027 мягко засветятся ярче */
-  const DGLOW = `<g class="dglow" fill="#ffb347" filter="url(#oGlowC)">${digGlow}</g>`;
-  add(DGLOW); night.push(DGLOW);
   css.push(`
+  .office .cell.off0{opacity:0}
   .office .cell.off{animation:cellOff 1.4s ease-out forwards}
   @keyframes cellOff{0%{opacity:1}12%{opacity:.2}24%{opacity:.95}40%{opacity:.12}55%{opacity:.55}100%{opacity:0}}
   .office .cell.on{animation:cellOn 1s ease-out}
-  @keyframes cellOn{0%{opacity:0}18%{opacity:.75}32%{opacity:.15}55%{opacity:1}70%{opacity:.55}100%{opacity:1}}
-  .office .dglow{opacity:0;transition:opacity 1.5s ease}
-  .office svg.clock .dglow{opacity:.75}`);
+  @keyframes cellOn{0%{opacity:0}18%{opacity:.75}32%{opacity:.15}55%{opacity:1}70%{opacity:.55}100%{opacity:1}}`);
 
   /* ---------- первый этаж (серый на всю ширину) ---------- */
   add(`<rect x="22" y="110" width="258" height="54" fill="url(#oGround)"/>`);
@@ -600,8 +595,21 @@
       <path d="M-6.2 -18.9 Q-3.6 -17.9 -.1 -18.5 Q.6 -18.7 .9 -19.5 Q.7 -18.1 -.3 -17.5 Q-3.3 -15.9 -6.2 -18.9Z" fill="#2b130b"/>
       <path d="M-5.8 -18.75 Q-3.5 -17.85 -.4 -18.4 L-.5 -17.9 Q-3.4 -17.3 -5.6 -18.3Z" fill="#f2eed2"/>
       <path d="M-4.7 -18.4 v.5 M-3.5 -18.15 v.55 M-2.3 -18.1 v.5 M-1.2 -18.2 v.45" stroke="#2b130b" stroke-width=".14"/>
-      <path d="M.7 -19.5 q.6 -.3 .7 -1" stroke="#2c4a0f" stroke-width=".35" stroke-linecap="round" fill="none"/>`;
-  window.GRINCH_PARTS = { head: GR_HEAD, hand: grHand(0, 0, '#69a02d'), handB: grHand(0, 0, '#5a8a26'),
+      <path d="M.7 -19.5 q.6 -.3 .7 -1" stroke="#2c4a0f" stroke-width=".35" stroke-linecap="round" fill="none"/>
+      <path d="M-2.9 -24.5 q.25 -.95 1 -1.2 M-1.9 -24.65 q.5 -.75 1.25 -.65 M-3.8 -24.2 q.05 -.8 .55 -1.15" stroke="#4a7a1e" stroke-width=".3" stroke-linecap="round" fill="none"/>
+      <path d="M-5.8 -20.35 q.7 .38 1.45 0 M-3.25 -20.65 q.65 .36 1.35 0" stroke="#3f6a18" stroke-width=".2" stroke-linecap="round" fill="none" opacity=".85"/>
+      <path d="M-5.3 -23.55 q1.2 -.38 2.4 0 M-4.6 -24.05 q.9 -.3 1.8 0" stroke="#4a7a1e" stroke-width=".17" stroke-linecap="round" fill="none" opacity=".7"/>
+      <path d="M-.25 -19.25 q.55 .7 .25 1.65" stroke="#2c4a0f" stroke-width=".22" stroke-linecap="round" fill="none" opacity=".8"/>
+      <ellipse cx="-3.1" cy="-22.9" rx="2.2" ry=".7" fill="#d8f0a6" opacity=".18"/>`;
+  const GR_TORSO = `
+      <path d="${furry(grBodyF, 30, () => .7, -.5, -12)}" fill="url(#grFur)"/>
+      <ellipse cx="-1.9" cy="-10.6" rx="2.2" ry="2.5" fill="#d6ef98" opacity=".33"/>
+      <ellipse cx="2.1" cy="-11.2" rx="1.5" ry="3.9" fill="#1f3a08" opacity=".28"/>
+      <ellipse cx="-1.5" cy="-15.7" rx="2.7" ry=".95" fill="#1f3a08" opacity=".35"/>
+      <path d="M-3.3 -13.3 q-.45 1 -.2 2.1 M-2.6 -9.9 q-.35 .8 0 1.6 M1.3 -12.8 q.35 1 0 2.1 M.5 -9.4 q.35 .75 .1 1.5 M-.5 -14.6 q-.25 .7 .1 1.3 M-1.3 -8.6 q-.2 .5 0 1" stroke="#2f5410" stroke-width=".24" stroke-linecap="round" fill="none" opacity=".7"/>
+      <path d="M-1.4 -12.4 q-.3 .8 -.1 1.5 M-3.7 -10.6 q-.25 .6 0 1.15 M-.2 -11 q-.2 .6 .05 1.1" stroke="#c4e68a" stroke-width=".2" stroke-linecap="round" fill="none" opacity=".55"/>
+`;
+  window.GRINCH_PARTS = { head: GR_HEAD, body: GR_TORSO, hand: grHand(0, 0, '#69a02d'), handB: grHand(0, 0, '#5a8a26'),
     neck: '<path d="M-3.4 -16.9 C-3.5 -13.2 -3.8 -10 -4.2 -5 L.7 -5 C.3 -10 0 -13.2 -.3 -16.9Z" fill="url(#grFur)"/>' };
   /* рентген: кости рисуются белым, фильтр #grXr превращает всё в синий полупрозрачный снимок, а кости — в светящиеся */
   const BN = '#f4fbff', bone = (d, w) => `<path d="${d}" stroke="${BN}" stroke-width="${w || .5}" stroke-linecap="round" fill="none"/>`;
@@ -621,16 +629,15 @@
     </g>`;
   const GRINCH = `<g class="grFlip"><g class="grBody">
     <g class="grInk" filter="url(#oInk)">
-      <g class="grLegB"><path d="M.9 -8.6 L1.3 -1.8" stroke="#3d6816" stroke-width="1.5" stroke-linecap="round"/>${SHOE(3, '#8e1b22', '#5c0f14')}${XLEG(.9, 1.3, 3)}</g>
+      <g class="grLegB"><path d="M.9 -8.6 L1.1 -5.2" stroke="#3d6816" stroke-width="1.65" stroke-linecap="round"/><g class="grShinB"><path d="M1.1 -5.2 L1.3 -1.8" stroke="#3d6816" stroke-width="1.4" stroke-linecap="round"/>${SHOE(3, '#8e1b22', '#5c0f14')}</g>${XLEG(.9, 1.3, 3)}</g>
       <g class="grArmB"><path d="M1 -14.6 C1.5 -12.4 1.4 -10.3 1 -8.3" stroke="#44711a" stroke-width="1.3" stroke-linecap="round" fill="none"/>${grHand(1, -8.3, '#44711a')}${XARM('M1 -14.6 C1.5 -12.4 1.4 -10.3 1 -8.3', 1, -8.3)}</g>
-      <g class="grLegF"><path d="M-1.4 -8.6 L-1.7 -1.8" stroke="#5a8a26" stroke-width="1.6" stroke-linecap="round"/>${SHOE(0, '#c3242e', '#7a1015')}<path d="M-2.9 -2.5 l.4 -1 .4 .8 .5 -1 .4 .9 .5 -.8 .2 1.1Z" fill="#5a8a26"/>${XLEG(-1.4, -1.7, 0)}</g>
-      <path d="${furry(grBodyF, 30, () => .7, -.5, -12)}" fill="url(#grFur)"/>
-      <ellipse cx="-1.9" cy="-10.6" rx="2.2" ry="2.5" fill="#d6ef98" opacity=".33"/>
+      <g class="grLegF"><path d="M-1.4 -8.6 L-1.55 -5.2" stroke="#5a8a26" stroke-width="1.75" stroke-linecap="round"/><path d="M-.9 -8 Q-.6 -6.8 -1 -5.8" stroke="#8fbf4a" stroke-width=".3" stroke-linecap="round" fill="none" opacity=".6"/><g class="grShinF"><path d="M-1.55 -5.2 L-1.7 -1.8" stroke="#5a8a26" stroke-width="1.5" stroke-linecap="round"/><path d="M-1.1 -4.8 Q-1 -3.6 -1.25 -2.7" stroke="#3d6816" stroke-width=".28" stroke-linecap="round" fill="none" opacity=".7"/>${SHOE(0, '#c3242e', '#7a1015')}<path d="M-2.9 -2.5 l.4 -1 .4 .8 .5 -1 .4 .9 .5 -.8 .2 1.1Z" fill="#5a8a26"/></g>${XLEG(-1.4, -1.7, 0)}</g>
+      ${GR_TORSO}
       ${GR_HEAD}
       ${XTORSO}
       <g class="grArmF"><path d="${ARM_F}" stroke="#1d3009" stroke-width="2" stroke-linecap="round" fill="none"/><path d="${ARM_F}" stroke="#69a02d" stroke-width="1.35" stroke-linecap="round" fill="none"/>${grHand(-1.9, -8.3, '#69a02d', '#1d3009')}${XARM(ARM_F, -1.9, -8.3)}</g>
     </g>
-    <g class="grShoeGlow"><g class="gsB">${SHOE_GLOW(3)}</g><g class="gsF">${SHOE_GLOW(0)}</g></g>
+    <g class="grShoeGlow"><g class="gsB"><g class="gsBk">${SHOE_GLOW(3)}</g></g><g class="gsF"><g class="gsFk">${SHOE_GLOW(0)}</g></g></g>
   </g></g>`;
 
   /* дымоход поверх подарков — они исчезают внутри */
@@ -718,6 +725,7 @@
       <rect x="14" y="-30" width="5" height="5" rx=".5" fill="#ff8a2a" transform="rotate(-14 16.5 -27.5)"/><rect x="16" y="-30" width=".9" height="5" fill="#fff" transform="rotate(-14 16.5 -27.5)"/>
       <rect x="19" y="-31" width="4.5" height="5.5" rx=".5" fill="#2e9a52"/><rect x="20.8" y="-31" width=".9" height="5.5" fill="#f6c94c"/>
       <circle cx="24.5" cy="-27" r="2.2" fill="#d62828"/>
+      <g transform="translate(8 -7) scale(.8) translate(-8 7)"><!-- сам Санта на 20% меньше, сани и мешок прежние -->
       <!-- тело -->
       <path d="M1.5 -7 Q-0.5 -15.5 3.8 -19.6 Q8 -22.6 12.2 -19.6 Q15.6 -15.5 14.4 -7Z" fill="url(#oCoat)"/>
       <rect x="7.3" y="-19.5" width="1.5" height="11" fill="#fff"/>
@@ -743,6 +751,7 @@
       <circle cx="19.6" cy="-25" r="1.8" fill="#fff"/>
       <!-- рука, подбрасывающая подарки -->
       <g class="throw"><path d="M11 -17.5 Q13.8 -19.5 14.8 -22.6" stroke="url(#oCoat)" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="15" cy="-23.4" r="1.4" fill="#1f7a3a"/></g>
+      </g>
       <!-- сани -->
       <path d="M-6 -9 Q-7 2 4 2 L24 2 Q30 2 30 -8 L30 -15 Q30 -18 27 -18 L25 -18 Q23 -8 15 -7 L-2 -7 Q-4 -9 -6 -9Z" fill="url(#oSleigh)"/>
       <path d="M-6 -9 Q-12 -11 -11 -15.5 Q-9.5 -18.5 -6.8 -15.6" stroke="#f6c94c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
@@ -761,7 +770,7 @@
     const noses = [0,24,48].map(x => `<circle cx="${x-14.4}" cy="-8.6" r="3.6" fill="url(#oNose)"/><circle cx="${x-14.4}" cy="-8.6" r="1.25" fill="#ff4747"/>`).join('');
     return `<g class="sleigh-bob">
       <g class="nb">
-        <path d="M77 -12 Q62 -5 48 -2.4 L24 -2.4 L0 -2.4" stroke="#f6c94c" stroke-width=".8" fill="none"/>
+        <path d="M79.5 -11.9 Q62 -5 48 -2.4 L24 -2.4 L0 -2.4" stroke="#f6c94c" stroke-width=".8" fill="none"/>
         ${deer(0,0)}${deer(24,1)}${deer(48,2)}
         <path d="M108 -8 Q115 -4 122 -11" stroke="#f6c94c" stroke-width=".7" fill="none"/>
         <path d="M108 -8 Q115 1 122 8" stroke="#f6c94c" stroke-width=".7" fill="none"/>
@@ -848,37 +857,20 @@
       [2, 1, 0].map(i => part('td', '-18 -19 34 33', 136, 132, deer(0, i))).join('');
   }
 
-  /* «2027» по кругу: за 20 с лишние окошки гаснут по одному в разных местах, цифры держатся
-     и мягко светятся, затем свет так же по одному включается обратно — и всё сначала */
+  /* свет в окнах: ~70% горят, остальные тёмные; раз в 5 с одно окно плавно гаснет или где-то загорается другое */
   const svgEl = host.querySelector('svg'), sceneEl = host.closest('.scene');
-  let ls = 2027; const lr = () => { ls = (ls*9301+49297)%233280; return ls/233280; };
-  const SPARE = CELLS.filter(c => !c.dig);
-  function makeOrder(){
-    const pool = SPARE.map(c => [lr(), c]).sort((p,q) => p[0]-q[0]).map(p => p[1]);
-    const order = [];
-    while (pool.length){
-      // следующее окошко — подальше от двух предыдущих
-      const far = c => order.slice(-2).every(o => Math.hypot(o.x-c.x, (o.y-c.y)*2) > 45);
-      let i = pool.findIndex(far); if (i < 0) i = 0;
-      order.push(pool.splice(i,1)[0]);
-    }
-    return order;
-  }
-  const T_OFF = 20, T_HOLD = 5, T_ON = 10, T_LIT = 3, T_START = 2.5;
-  const wait = sec => new Promise(r => setTimeout(r, sec*1000));
-  const setCell = (c, off) => svgEl.querySelectorAll('.c'+c.k).forEach(e => { e.classList.toggle('off', off); e.classList.toggle('on', !off); });
-  async function phase(off, T){
-    const order = makeOrder(), step = T / order.length;
-    for (const c of order){ setCell(c, off); await wait(step*(0.75 + lr()*0.5)); }
-  }
-  async function runLights(){
-    await wait(T_START);
-    for (;;){
-      await phase(true, T_OFF);
-      svgEl.classList.add('clock'); await wait(T_HOLD); svgEl.classList.remove('clock');
-      await phase(false, T_ON);
-      await wait(T_LIT);
-    }
+  const setCell = (c, off) => svgEl.querySelectorAll('.c'+c.k).forEach(e => { e.classList.remove('off0'); e.classList.toggle('off', off); e.classList.toggle('on', !off); });
+  function runLights(){
+    const mix = CELLS.map(c => [Math.random(), c]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    mix.slice(0, Math.round(CELLS.length*.3)).forEach(c => { c.off = true; svgEl.querySelectorAll('.c'+c.k).forEach(e => e.classList.add('off0')); });
+    const pick = a => a[Math.floor(Math.random()*a.length)];
+    setInterval(() => {
+      if (document.hidden) return;
+      const lit = CELLS.filter(c => !c.off), dark = CELLS.filter(c => c.off);
+      const goOff = lit.length/CELLS.length > .7 ? true : lit.length/CELLS.length < .7 ? false : Math.random() < .5;
+      const c = pick(goOff ? lit : dark); if (!c) return;
+      c.off = goOff; setCell(c, goOff);
+    }, 5000);
   }
   /* подарки, упавшие в трубу, «проходят» через здание: через мгновение выпадают из-под него
      уже крупными, летят вниз за текстом и приземляются к подаркам на снежной горке */
@@ -928,7 +920,8 @@
     const lay = svgEl.querySelector('.grLayer'), gr = lay && lay.querySelector('.grinch'), fly = svgEl.querySelector('.sleigh-fly'), fxL = svgEl.querySelector('.dfx');
     if (!gr || !fly || !fxL) return;
     const q = c => gr.querySelector(c), gPos = q('.grPos'), gFlip = q('.grFlip'), gBody = q('.grBody'), bang = q('.grBang'),
-          gLB = q('.grLegB'), gLF = q('.grLegF'), gAB = q('.grArmB'), gAF = q('.grArmF'), gsB = q('.gsB'), gsF = q('.gsF');
+          gLB = q('.grLegB'), gLF = q('.grLegF'), gAB = q('.grArmB'), gAF = q('.grArmF'), gsB = q('.gsB'), gsF = q('.gsF'),
+          gKB = q('.grShinB'), gKF = q('.grShinF'), gsBk = q('.gsBk'), gsFk = q('.gsFk');
     const ROOF = 21, GS = 1.5, TOP = CTOP + .5, HIDE = ROOF + 45, SV = 'http://www.w3.org/2000/svg';
     const ease = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
     const back = u => 1 + 2.70158*Math.pow(u - 1, 3) + 1.70158*Math.pow(u - 1, 2);
@@ -1081,24 +1074,26 @@
       D.forEach(d => { if (G.st !== 'tug' || d !== G.tgt) d.tug = 0; });
     }
     function pose(){
-      const t = G.t, P = { x: G.x, y: ROOF, face: G.face, sq: 1, bob: 0, lean: 0, lf: 0, lb: 0, af: 25, ab: 15, inC: 0, bang: 0 };
-      const cyc = (per, a) => { const p = G.walkT*2*Math.PI/per, w = Math.sin(p); P.lf = a*w; P.lb = -a*w; return [w, Math.abs(Math.cos(p))]; };
+      const t = G.t, P = { x: G.x, y: ROOF, face: G.face, sq: 1, bob: 0, lean: 0, lf: 0, lb: 0, kf: 0, kb: 0, af: 25, ab: 15, inC: 0, bang: 0 };
+      // шаг: нога идёт вперёд — колено сгибается (голень отстаёт), подпрыгивание по гладкой кривой, без изломов
+      const cyc = (per, a) => { const p = G.walkT*2*Math.PI/per, w = Math.sin(p), c = Math.cos(p);
+        P.lf = a*w; P.lb = -a*w; P.kf = -1.3*a*Math.max(0, c); P.kb = -1.3*a*Math.max(0, -c); return [w, c*c]; };
       const j = () => Math.random() - .5;
       switch (G.st){
         case 'emerge':
           // сидит на корточках за трубой → высовывается справа, оглядывается → выпрямляется и выходит
           P.inC = 1; P.face = -1;
-          if (t < .35){ Object.assign(P, { x: CX + 1, sq: .42, af: 40, ab: 30 }); }
+          if (t < .35){ Object.assign(P, { x: CX + 1, sq: .42, af: 40, ab: 30, bob: .15*Math.sin(t*9) }); }
           else if (t < 1.3){ const u = ease(Math.min(1, (t - .35)/.4)); Object.assign(P, { x: CX + 1 + 6*u, sq: .42 + .06*u, lean: 16*u, af: 40 + 50*u, ab: 30 + 40*u,
-              face: t > .8 && t < 1.05 ? 1 : -1, bob: -.3*Math.abs(Math.sin(t*14)) }); }                     // выглянул, оглядывается
-          else { const u = ease(Math.min(1, (t - 1.3)/.45)); Object.assign(P, { x: CX + 7 + 7*u, sq: .48 + .52*u, lean: 16*(1 - u) + 9*u, af: 90 - 18*u, ab: 70 - 12*u, lf: 18*Math.sin(u*Math.PI), lb: -14*Math.sin(u*Math.PI) }); }
+              face: t > .8 && t < 1.05 ? 1 : -1, bob: -.25*Math.sin(t*7)**2 }); }                     // выглянул, оглядывается
+          else { const u = ease(Math.min(1, (t - 1.3)/.45)), sn = Math.sin(u*Math.PI); Object.assign(P, { x: CX + 7 + 7*u, sq: .48 + .52*u, lean: 16*(1 - u) + 9*u, af: 90 - 18*u, ab: 70 - 12*u, lf: 18*sn, lb: -14*sn, kf: -10*sn, kb: -22*sn }); }
           break;
         case 'walk': case 'pace': {                // крадётся на цыпочках: сгорбился, руки с длинными пальцами впереди
           const [w, c] = cyc(.54, 26); Object.assign(P, { af: 72 + 10*w, ab: 58 - 10*w, bob: -1.3*c, sq: .93, lean: 9 });
           if (G.st === 'pace'){ const r = Math.sin(t*20); P.af = 55 + 14*r; P.ab = 45 - 14*r; }
           break; }
-        case 'reach': { const u = ease(Math.min(1, t/.35)); Object.assign(P, { af: 25 + 35*u, ab: 15 + 40*u, lean: 30*u, sq: 1 - .2*u, lf: -12*u, lb: 10*u }); break; }
-        case 'tug': { const k = G.tgt ? G.tgt.tug : 0; Object.assign(P, { af: 60 + 55*k, ab: 55 + 55*k, lean: 30 - 26*k, sq: .8 + .18*k, lf: -12 + 4*k, lb: 10 - 16*k, y: ROOF - .6*k }); break; }
+        case 'reach': { const u = ease(Math.min(1, t/.35)); Object.assign(P, { af: 25 + 35*u, ab: 15 + 40*u, lean: 30*u, sq: 1 - .2*u, lf: -12*u, lb: 10*u, kf: 14*u, kb: -10*u }); break; }
+        case 'tug': { const k = G.tgt ? G.tgt.tug : 0; Object.assign(P, { af: 60 + 55*k, ab: 55 + 55*k, lean: 30 - 26*k, sq: .8 + .18*k, lf: -12 + 4*k, lb: 10 - 16*k, kf: 14 - 10*k, kb: -10 + 6*k, y: ROOF - .6*k }); break; }
         case 'zap': Object.assign(P, { x: G.x + j()*1.4, y: ROOF - .8 + j()*1.4, af: 64 + j()*16, ab: 58 + j()*16, lf: -8 + j()*30, lb: 8 + j()*30, sq: .86 + j()*.07, lean: 24 + j()*8,   // трясёт, руки не отпускают гирлянду
             xr: XR.some(([a, b]) => t >= a && t < b), zap: 1 }); break;
         case 'fried': { const u = Math.min(1, t/.3); Object.assign(P, { af: 168 - 60*u, ab: 160 - 60*u, sq: .95, lean: 5, bob: .5*Math.sin(t*45)*(1 - t/.75) }); break; }
@@ -1127,6 +1122,10 @@
     }
 
     let last = performance.now(), shown = false, inC = false, bangOn = false, xrOn = false, frOn = false;
+    /* плавность: при смене состояния поза 0,2 с перетекает из прежней в новую, разворот — «переворот» за ~0,17 с */
+    const PK = ['x', 'y', 'sq', 'bob', 'lean', 'lf', 'lb', 'kf', 'kb', 'af', 'ab'];
+    let R = null, snap = null, blendT = 1, lastSt = '', flipV = -1;
+    const easeO = u => 1 - (1 - u)*(1 - u)*(1 - u);
     const zapEl = q('.grZap');
     (function frame(now){
       requestAnimationFrame(frame);
@@ -1136,14 +1135,24 @@
       D.forEach(d => { stepDigit(d, dt, s); drawDigit(d); });
       stepParts(dt);
       if (G.st === 'off'){ if (shown){ gr.setAttribute('visibility', 'hidden'); shown = false; gr.classList.remove('xray', 'fried'); xrOn = frOn = false; zapEl.setAttribute('opacity', 0); } return; }
-      if (!shown){ gr.setAttribute('visibility', 'visible'); shown = true; }
-      const P = pose(); G.dx = P.x; G.dy = P.y;
+      const P = pose();
+      if (!shown){ gr.setAttribute('visibility', 'visible'); shown = true; R = null; }
+      if (!R){ R = {}; PK.forEach(k => R[k] = P[k]); flipV = P.face; lastSt = G.st; blendT = 1; }
+      if (G.st !== lastSt){ lastSt = G.st; snap = { ...R }; blendT = 0; }
+      blendT = Math.min(1, blendT + dt/.2);
+      const bw = easeO(blendT);
+      PK.forEach(k => R[k] = blendT < 1 ? snap[k] + (P[k] - snap[k])*bw : P[k]);
+      flipV += Math.max(-dt*12, Math.min(dt*12, P.face - flipV));
+      const fv = Math.abs(flipV) < .12 ? Math.sign(flipV || P.face)*.12 : flipV;
+      Object.assign(P, R); G.dx = P.x; G.dy = P.y;
       if (G.st === 'run'){ trailT += dt; if (trailT >= .04){ trailT = 0; trail(P); } }
       tr(gPos, `translate(${f2(P.x)} ${f2(P.y)})`);
-      tr(gFlip, `scale(${P.face*GS} ${GS})`);
+      tr(gFlip, `scale(${f2(fv*GS)} ${GS})`);
       tr(gBody, `translate(0 ${f2(P.bob)}) rotate(${f2(-P.lean)}) scale(1 ${P.sq.toFixed(3)})`);
       const lb = `rotate(${P.lb.toFixed(1)} .9 -8.2)`, lf = `rotate(${P.lf.toFixed(1)} -1.4 -8.2)`;
       tr(gLB, lb); tr(gsB, lb); tr(gLF, lf); tr(gsF, lf);           // ореол башмаков идёт вместе с ногами
+      const kb = `rotate(${P.kb.toFixed(1)} 1.1 -5.2)`, kf = `rotate(${P.kf.toFixed(1)} -1.55 -5.2)`;
+      tr(gKB, kb); tr(gsBk, kb); tr(gKF, kf); tr(gsFk, kf);
       tr(gAB, `rotate(${P.ab.toFixed(1)} 1 -14.6)`); tr(gAF, `rotate(${P.af.toFixed(1)} -.6 -14.8)`);
       if (!!P.inC !== inC){ inC = !!P.inC; lay.classList.toggle('inChim', inC); }
       if (!!P.bang !== bangOn){ bangOn = !!P.bang; bang.setAttribute('opacity', bangOn ? 1 : 0); }
