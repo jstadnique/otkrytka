@@ -38,24 +38,30 @@ function setLang(k){
 const Lamp = (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mk = (cls) => { const e = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); return e; };
-  const lit = mk('mlit'), lamp = mk('mlamp'), dark = mk('mdark'), ice = mk('mice'), bulb = document.createElement('i');
+  const lit = mk('mlit'), lamp = mk('mlamp'), dark = mk('mdark'), bulb = document.createElement('i');
+  /* правки 18.12: лёд — обычный canvas (без CSS-маски, @property и backdrop-filter: на телефонах слой с маской
+     пропадал сам, а нехватка видеопамяти роняла WebGL-сцену). Лёд не тает; стёрто > 77 % — снова зарастает. */
+  const ice = document.createElement('canvas'); ice.className = 'mice'; ice.setAttribute('aria-hidden', 'true');
+  const ig = ice.getContext('2d'), tex = document.createElement('canvas'), mk2 = document.createElement('canvas'), mg2 = mk2.getContext('2d');
+  let gIce = 0, rgK = 0, aRaf = 0;
   lamp.append(bulb); msg.prepend(lit, lamp);
   msg.insertBefore(ice, msg.querySelector('.mlang')); msg.insertBefore(dark, ice);
   let on = false, gen = 0, iceT = 0, litT = 0, anims = [], iw = 0, ih = 0;
   // лёд: холодный голубоватый слой, толще у краёв, с ледяными «папоротниками» от рамки и мелкой крупкой
   function layout(){
     const W = msg.offsetWidth, H = msg.offsetHeight; if (!W || (W === iw && H === ih)) return; iw = W; ih = H;
-    const k = Math.min(devicePixelRatio || 1, 2), c = document.createElement('canvas'); c.width = Math.round(W*k); c.height = Math.round(H*k);
+    const k = Math.min(devicePixelRatio || 1, 1.5), c = tex; c.width = Math.round(W*k); c.height = Math.round(H*k); ice.width = c.width; ice.height = c.height;
     const g = c.getContext('2d'); g.scale(k, k);
     let seed = 11; const R = () => (seed = seed*16807 % 2147483647)/2147483647;
-    g.fillStyle = 'rgba(150,186,216,.12)'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(30,48,62,.62)'; g.fillRect(0, 0, W, H);             // matte frost: hides the text like the old blur did
+    g.fillStyle = 'rgba(150,186,216,.14)'; g.fillRect(0, 0, W, H);
     const eg = g.createRadialGradient(W/2, H*.46, Math.min(W, H)*.22, W/2, H*.46, Math.hypot(W, H)*.56);
-    eg.addColorStop(0, 'rgba(176,208,236,0)'); eg.addColorStop(1, 'rgba(190,218,242,.3)'); g.fillStyle = eg; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < W*H/55; i++){ g.fillStyle = `rgba(222,237,252,${(.02 + R()*.11).toFixed(3)})`; const s = .4 + R()*1.1; g.fillRect(R()*W, R()*H, s, s); }
+    eg.addColorStop(0, 'rgba(176,208,236,0)'); eg.addColorStop(1, 'rgba(190,218,242,.34)'); g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W*H/9; i++){ g.fillStyle = `rgba(${R() < .6 ? '222,237,252' : '40,62,80'},${(.03 + R()*.13).toFixed(3)})`; const s = .5 + R()*1.6; g.fillRect(R()*W, R()*H, s, s); }
     const fern = (x, y, a, len, w, d) => {
       if (d > 4 || len < 3) return;
       const x2 = x + Math.cos(a)*len, y2 = y + Math.sin(a)*len;
-      g.strokeStyle = `rgba(218,234,252,${(.05 + .05*(4 - d)).toFixed(3)})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = `rgba(218,234,252,${(.07 + .06*(4 - d)).toFixed(3)})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
       const n = 3 + (R()*3 | 0);
       for (let i = 1; i <= n; i++){ const u = i/(n + 1), px = x + (x2 - x)*u, py = y + (y2 - y)*u;
         fern(px, py, a + .9 + R()*.3, len*.42, w*.7, d + 1); fern(px, py, a - .9 - R()*.3, len*.42, w*.7, d + 1); }
@@ -74,8 +80,36 @@ const Lamp = (() => {
     const sh = g.createLinearGradient(0, 0, W, H*.8);                // a cold glint across the ice
     sh.addColorStop(.26, 'rgba(205,228,255,0)'); sh.addColorStop(.33, 'rgba(205,228,255,.08)'); sh.addColorStop(.38, 'rgba(205,228,255,0)');
     sh.addColorStop(.47, 'rgba(205,228,255,.05)'); sh.addColorStop(.5, 'rgba(205,228,255,0)'); g.fillStyle = sh; g.fillRect(0, 0, W, H);
-    ice.style.backgroundImage = `url(${c.toDataURL()})`;
+    compose();
   }
+  // кромка льда: v = 0 — льда нет, 1.35 — весь; растёт от рамки к центру (как раньше radial-gradient в CSS-маске)
+  function edgeGrad(g, w, h, v){
+    const cx = w/2, cy = h*.46, D = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)), r0 = (1 - v)*D, r1 = (1.35 - v)*D;
+    if (r1 <= 0) return '#000';
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r1);
+    if (r0 > 0){ gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(r0/r1, 'rgba(0,0,0,0)'); }
+    else gr.addColorStop(0, `rgba(0,0,0,${(-r0/(r1 - r0)).toFixed(3)})`);
+    gr.addColorStop(1, '#000'); return gr;
+  }
+  function compose(){                          // лёд = текстура × (маска стирания ∪ повторное зарастание) × кромка роста
+    const w = ice.width, h = ice.height, mw = wc.width, mh = wc.height; if (!w || !mw) return;
+    if (mk2.width !== mw || mk2.height !== mh){ mk2.width = mw; mk2.height = mh; }
+    mg2.globalCompositeOperation = 'copy'; mg2.drawImage(wc, 0, 0);
+    if (rgK > 0){ mg2.globalCompositeOperation = 'source-over'; mg2.fillStyle = edgeGrad(mg2, mw, mh, rgK); mg2.fillRect(0, 0, mw, mh); }
+    if (gIce < 1.35){ mg2.globalCompositeOperation = 'destination-in'; mg2.fillStyle = edgeGrad(mg2, mw, mh, gIce); mg2.fillRect(0, 0, mw, mh); }
+    ig.globalCompositeOperation = 'copy'; ig.drawImage(tex, 0, 0);
+    ig.globalCompositeOperation = 'destination-in'; ig.drawImage(mk2, 0, 0, w, h);
+    ig.globalCompositeOperation = 'source-over';
+  }
+  function tween(set, to, ms, ease, done){
+    cancelAnimationFrame(aRaf); aRaf = 0; const from = set(), t0 = performance.now();
+    if (ms <= 0){ set(to); compose(); done && done(); return; }
+    const step = now => { const u = Math.min(1, (now - t0)/ms); set(from + (to - from)*ease(u)); compose();
+      if (u < 1) aRaf = requestAnimationFrame(step); else { aRaf = 0; done && done(); } };
+    aRaf = requestAnimationFrame(step);
+  }
+  const easeOut = u => 1 - (1 - u)**2.4, easeIO = u => u*u*(3 - 2*u);
+  const growIce = v => v === undefined ? gIce : (gIce = v), regrow = v => v === undefined ? rgK : (rgK = v);
   const STEP = 'steps(1, end)';
   // перегорает: лёгкое мерцание ~0,8 с, затем резко гаснет
   const FK = [1, .72, 1, .6, .95, .82, .45, 1, 0, 0], FO = [0, .12, .2, .33, .42, .55, .64, .72, .8, 1], FMS = 1000;
@@ -106,17 +140,28 @@ const Lamp = (() => {
              dark.animate(fr(o => 1 - o), { duration: ms, fill: 'forwards' })];
   }
   /* стирание льда пальцем: маска низкого разрешения (мягкие края), стёртое — прозрачно и больше не зарастает */
-  const wc = document.createElement('canvas'), wg = wc.getContext('2d'), WS = .25;
-  let wipeOn = false, wDirty = false, wLast = null;
+  const wc = document.createElement('canvas'), wg = wc.getContext('2d', { willReadFrequently: true }), WS = .5, BRUSH = 15;   // кисть в 2 раза меньше (была 30)
+  let wipeOn = false, wDirty = false, wLast = null, wChk = 0, refreezing = false;
   function wipeReset(){
     const W = msg.offsetWidth, H = msg.offsetHeight; if (!W) return;
     wc.width = Math.max(8, Math.round(W*WS)); wc.height = Math.max(8, Math.round(H*WS));
     wg.globalCompositeOperation = 'source-over'; wg.fillStyle = '#000'; wg.fillRect(0, 0, wc.width, wc.height);
-    ice.style.removeProperty('--wipe'); wLast = null;
+    wLast = null; rgK = 0; refreezing = false;
+  }
+  function cleared(){                          // доля стёртого льда (0…1) по маске низкого разрешения
+    const d = wg.getImageData(0, 0, wc.width, wc.height).data; let s = 0;
+    for (let i = 3; i < d.length; i += 4) s += d[i];
+    return 1 - s/(255*d.length/4);
+  }
+  function refreeze(){                         // стёрто больше 77 % — панель снова затягивается льдом от краёв
+    refreezing = true; wipeOn = false; wLast = null;
+    tween(regrow, 1.35, RM ? 0 : 2600, easeIO, () => {
+      wg.globalCompositeOperation = 'source-over'; wg.fillStyle = '#000'; wg.fillRect(0, 0, wc.width, wc.height);
+      rgK = 0; refreezing = false; compose(); });
   }
   function wipeAt(x, y){
     wg.globalCompositeOperation = 'destination-out';
-    const r = 30*WS, dab = (px, py) => { const gr = wg.createRadialGradient(px, py, 0, px, py, r);
+    const r = BRUSH*WS, dab = (px, py) => { const gr = wg.createRadialGradient(px, py, 0, px, py, r);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       wg.fillStyle = gr; wg.beginPath(); wg.arc(px, py, r, 0, Math.PI*2); wg.fill(); };
     const p = [x*WS, y*WS];
@@ -124,16 +169,18 @@ const Lamp = (() => {
       for (let i = 1; i <= n; i++) dab(wLast[0] + (p[0] - wLast[0])*i/n, wLast[1] + (p[1] - wLast[1])*i/n); }
     else dab(p[0], p[1]);
     wLast = p;
-    if (!wDirty){ wDirty = true; requestAnimationFrame(() => { wDirty = false; ice.style.setProperty('--wipe', `url(${wc.toDataURL()})`); }); }
+    if (!wDirty){ wDirty = true; requestAnimationFrame(() => { wDirty = false; if (!aRaf) compose();
+      const now = performance.now();
+      if (!refreezing && gIce >= 1.35 && now - wChk > 120){ wChk = now; if (cleared() > .77) refreeze(); } }); }
   }
   const pt = e => { const r = msg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  ice.addEventListener('pointerdown', e => { if (!msg.classList.contains('iced')) return; wipeOn = true; wLast = null;
+  ice.addEventListener('pointerdown', e => { if (!msg.classList.contains('iced') || refreezing) return; wipeOn = true; wLast = null;
     try { ice.setPointerCapture(e.pointerId); } catch (_){} wipeAt(...pt(e)); e.preventDefault(); });
-  ice.addEventListener('pointermove', e => { if (wipeOn) wipeAt(...pt(e)); });
+  ice.addEventListener('pointermove', e => { if (wipeOn && !refreezing) wipeAt(...pt(e)); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => ice.addEventListener(t, () => { wipeOn = false; wLast = null; }));
   ice.addEventListener('click', e => e.stopPropagation());      // протирание — не «клик мимо панели» и не пропуск печати
   function light(){                            // лампа загорается (короткое моргание при включении)
-    clearTimeout(litT); if (on) return; on = true; clearTimeout(iceT); msg.classList.remove('iced', 'off');
+    clearTimeout(litT); if (on) return; on = true; clearTimeout(iceT); msg.classList.remove('iced', 'off'); cancelAnimationFrame(aRaf); aRaf = 0;
     if (RM) run([0, 1], [0, 1], 250); else run([0, .7, .08, 1, 1], [0, .14, .3, .45, 1], 380);
   }
   run([0, 0], [0, 1], 1); msg.classList.add('off');             // до первого открытия панель тёмная
@@ -141,14 +188,15 @@ const Lamp = (() => {
     layout,
     get gen(){ return gen; },
     start(){                                   // окно открылось / сменили язык: темно, текст уже печатается, через 1 с — лампа
-      gen++; clearTimeout(iceT); clearTimeout(litT); on = false; msg.classList.remove('iced'); msg.classList.add('off');
+      gen++; clearTimeout(iceT); clearTimeout(litT); on = false; msg.classList.remove('iced'); msg.classList.add('off'); cancelAnimationFrame(aRaf); aRaf = 0;
       run([0, 0], [0, 1], 1);
       litT = setTimeout(light, RM ? 0 : 1000);
     },
     off(){                                     // через 1 с после рукопожатия: мерцает, щёлкает и гаснет, через 1 с — лёд
       if (!on) return; on = false; layout(); wipeReset(); msg.classList.add('off');
       if (RM) run([1, 0], [0, 1], 250); else { run(FK, FO, FMS); ledSound(); }
-      const g = gen; iceT = setTimeout(() => { if (!on && g === gen) msg.classList.add('iced'); }, RM ? 400 : FMS*.8 + 1000);   // 1 s after the final cut-out
+      const g = gen; iceT = setTimeout(() => { if (on || g !== gen) return;   // 1 s after the final cut-out
+        gIce = 0; compose(); msg.classList.add('iced'); tween(growIce, 1.35, RM ? 0 : 11000, easeOut); }, RM ? 400 : FMS*.8 + 1000);
     }
   };
 })();
