@@ -31,7 +31,7 @@
   .ihand svg{display:block;width:100%;height:100%;animation:ihand 1.6s ease-in-out infinite;transform-origin:46% 0}
   @keyframes ihand{0%,100%{transform:rotate(-28deg) translate(0,0) scale(1)}40%,55%{transform:rotate(-28deg) translate(-2px,-9px) scale(.9)}}
   .iring{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(255,230,150,.95);pointer-events:none;animation:iring 1.6s ease-out infinite;transition:opacity .3s}
-  .iring.sw{width:34px;height:34px;margin:-17px 0 0 -17px;border-color:rgba(255,224,138,.7);animation-duration:2.4s;animation-delay:.8s}
+  .iring.sw{width:48px;height:48px;margin:-24px 0 0 -24px;border-color:rgba(255,214,120,.95);box-shadow:0 0 10px rgba(255,190,90,.45),inset 0 0 8px rgba(255,190,90,.3);animation-duration:1.9s;animation-delay:.95s}   /* round 7 п.4: the switch is easy to spot */
   @keyframes iring{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
   .hide{opacity:0!important;animation:none!important}
   #flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 30%,#13703f 0%,#0b4a2b 75%);z-index:5}
@@ -223,7 +223,7 @@ const AC = Y0 + OH;        // arch centre y
   wall.position.z = -.3; scene.add(wall);
   // stone frame (moulding)
   const f = archPath(new THREE.Shape(), 1.3, OH, Y0, .65);
-  f.holes.push(archPath(new THREE.Path(), OW, OH, Y0));
+  f.holes.push(archPath(new THREE.Path(), OW + .036, OH, Y0, (OW + .036) / 2));   // + the bevel: it used to cover the gaps round the door
   const fg = new THREE.ExtrudeGeometry(f, { depth: .05, bevelEnabled: true, bevelThickness: .02, bevelSize: .018, bevelSegments: 4, curveSegments: 48 });
   scene.add(shadowy(new THREE.Mesh(fg, M.frame)));
   // thin gold inner bead
@@ -248,12 +248,16 @@ const AC = Y0 + OH;        // arch centre y
   ridge.position.set(0, AC + .01, .05); ridge.scale.set(1, 1, 1.4); scene.add(ridge);
 }
 
-/* ---------- behind the door: nothing but the card ----------
-   A dark backing hides the thin gaps round the closed door and fades as it opens;
-   the card's soft green-gold light then spills onto the step and the mat. */
+/* ---------- behind the door: warm light, then the card ----------
+   round 7 п.4: until the lights are switched on the door is seen only by the warm light leaking through the thin
+   gaps round the leaf and under it, as if it were bright and warm inside. A glowing backing fills those gaps
+   and fades as the door opens; the card's soft green-gold light then spills onto the step and the mat. */
 const inLight = new THREE.PointLight(0xd9f0b8, 0, 4, 1.6); inLight.position.set(0, 1.3, -.6); scene.add(inLight);
-const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ color: 0x050102, transparent: true, depthWrite: false }));
+const GAP_C = new THREE.Color(1.85, 1.12, .48);
+const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ color: GAP_C.clone(), transparent: true, depthWrite: false }));
 backing.position.set(0, 1.25, -.24); scene.add(backing);
+// the light from the gaps just touches the step, the mat and the snow at the threshold
+const gapLight = new THREE.PointLight(0xffb868, 0, 1.9, 2); gapLight.position.set(0, .42, -.2); scene.add(gapLight);   // behind the leaf: it only reaches the floor
 
 /* ---------- door mat «Zapraszamy» (coir, dark red letters) ---------- */
 try { await Promise.race([document.fonts.load('800 80px Montserrat'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
@@ -379,8 +383,10 @@ function lantern(x) {
 }
 lantern(-.8); lantern(.8);
 
-/* ---------- light switch on the wall ---------- */
-const sw = new THREE.Group(); sw.position.set(.8, 1.08, .0); scene.add(sw);
+/* ---------- light switch on the wall ----------
+   round 7 п.4: it sat behind the right end of the garland and the hand hint. Now it is on the left wall, below the
+   garland's end where nothing covers it, bigger, with a glowing locator light (on while the lights are off) */
+const sw = new THREE.Group(); sw.position.set(-.8, .68, .0); sw.scale.setScalar(1.3); scene.add(sw);
 {
   const pl = new THREE.Shape(); roundRect(pl, -.045, -.065, .09, .13, .014);
   const plate = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(pl, { depth: .008, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 3 }), M.cream));
@@ -389,8 +395,9 @@ const sw = new THREE.Group(); sw.position.set(.8, 1.08, .0); scene.add(sw);
 }
 const rocker = shadowy(new THREE.Mesh(new THREE.BoxGeometry(.036, .062, .016), M.cream));
 rocker.position.z = .02; rocker.rotation.x = -.22; sw.add(rocker);
-const led = new THREE.Mesh(new THREE.SphereGeometry(.0045, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.6, .5) }));
-led.position.set(0, -.048, .016); sw.add(led);
+const led = new THREE.Mesh(new THREE.SphereGeometry(.0055, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.6, .5) }));
+led.position.set(0, -.048, .018); sw.add(led);
+const ledLight = new THREE.PointLight(0xff9a40, 0, .35, 2); ledLight.position.set(0, -.04, .06); sw.add(ledLight);   // a soft spot of light on the plate
 const swHit = new THREE.Mesh(new THREE.BoxGeometry(.24, .3, .1), new THREE.MeshBasicMaterial({ visible: false }));
 swHit.position.z = .03; sw.add(swHit);
 
@@ -398,10 +405,11 @@ let emblemMat = null;               // the emblem plaque above the door was remo
 lbar.style.width = '55%';
 
 /* ---------- door ---------- */
-const pivot = new THREE.Group(); pivot.position.set(-.5, Y0, -.15); scene.add(pivot);
-const door = new THREE.Group(); door.position.x = .5; pivot.add(door);
+const DW = .97;            // round 7 п.4: a little narrower than before (1.0), so the warm light shows all round the leaf
+const pivot = new THREE.Group(); pivot.position.set(-DW / 2, Y0, -.15); scene.add(pivot);
+const door = new THREE.Group(); door.position.x = DW / 2; pivot.add(door);
 {
-  const s = archPath(new THREE.Shape(), 1.0, OH - .02, 0, .5);
+  const s = archPath(new THREE.Shape(), DW, OH - .02, 0, DW / 2);
   const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelThickness: .01, bevelSize: .008, bevelSegments: 3, curveSegments: 48 });
   door.add(shadowy(new THREE.Mesh(g, M.door)));
   const pan = (x, y, w, h, arch) => {
@@ -413,7 +421,7 @@ const door = new THREE.Group(); door.position.x = .5; pivot.add(door);
   pan(-.215, .95, .33, .86, true); pan(.215, .95, .33, .86, true);
   pan(-.215, .16, .33, .6, false); pan(.215, .16, .33, .6, false);
   // kick plate
-  const kp = new THREE.Mesh(new THREE.BoxGeometry(.92, .07, .006), M.brass); kp.position.set(0, .05, .062); door.add(kp);
+  const kp = new THREE.Mesh(new THREE.BoxGeometry(.9, .07, .006), M.brass); kp.position.set(0, .05, .062); door.add(kp);
 }
 // door knob
 const knob = new THREE.Group(); knob.position.set(.38, .92, .07); door.add(knob);
@@ -479,7 +487,7 @@ const wBulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.0085, 8, 6), ne
   const knot = shadowy(new THREE.Mesh(new THREE.SphereGeometry(.03, 20, 14), M.velvet)); knot.scale.set(1.1, 1, .7); bow.add(knot);
   // ribbon up to the top of the door
   const rib = shadowy(new THREE.Mesh(new THREE.BoxGeometry(.048, 1, .006), M.velvet));
-  const top = OH - .02 + .5 - 1.46 + .01, bot = WR + .03;
+  const top = OH - .02 + DW / 2 - 1.46 + .01, bot = WR + .03;
   rib.scale.y = top - bot; rib.position.set(0, (top + bot) / 2, -.02 + .006); wreath.add(rib);
   rib.position.z = -.02;
 }
@@ -562,7 +570,7 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 /* ---------- state ---------- */
-const S = { open: 0, fly: 0, night: 0, t: 0 };
+const S = { open: 0, fly: 0, lit: 0, wave: 0, lan: 0, t: 0 };   // lit: decorative lights (lanterns, arch garland, wreath bulbs)
 let opened = false, busy = false;
 const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
 addEventListener('pointermove', e => { ptr.tx = (e.clientX / innerWidth - .5) * 2; ptr.ty = (e.clientY / innerHeight - .5) * 2; });
@@ -578,15 +586,25 @@ canvas.addEventListener('click', e => {
   if (busy) return;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  if (ray.intersectObject(swHit).length) return toggleNight();
+  if (ray.intersectObject(swHit).length) return toggleLights();
   if (!opened) openDoor();
 });
-function toggleNight() {
+let lightsOn = false;
+function toggleLights() {                          // round 7 п.4: the switch lights the two lanterns and the arch garland
   try { sClick.currentTime = 0; sClick.play(); } catch (e) {}
   swring.classList.add('hide');
-  const to = S.night > .5 ? 0 : 1;
+  lightsOn = !lightsOn; const to = lightsOn ? 1 : 0;
   gsap.to(rocker.rotation, { x: to ? .22 : -.22, duration: .18, ease: 'back.out(3)' });
-  gsap.to(S, { night: to, duration: .9, ease: 'power2.inOut' });
+  gsap.killTweensOf(S, 'lit,wave,lan');
+  if (lightsOn) {
+    gsap.to(S, { lit: 1, duration: .9, ease: 'power2.out' });
+    gsap.to(S, { wave: 1, duration: 1.15, ease: 'power1.inOut' });             // the garland lights from both ends up to the top
+    gsap.to(S, { keyframes: [{ lan: .7, duration: .07 }, { lan: .15, duration: .08 }, { lan: .85, duration: .1 }, { lan: .4, duration: .06 }, { lan: 1, duration: .45 }], ease: 'none' });
+  } else {
+    gsap.to(S, { lit: 0, duration: .6, ease: 'power2.inOut' });
+    gsap.to(S, { wave: 0, duration: .45, ease: 'power1.in' });
+    gsap.to(S, { lan: 0, duration: .35, ease: 'power2.in' });
+  }
 }
 const EMBED = location.search.includes('embed');
 function openDoor() {
@@ -626,7 +644,7 @@ function startIntro() { const o = { k: 1 }; gsap.to(o, { k: 0, duration: 3, ease
 const clock = new THREE.Clock();
 const cWarm = new THREE.Color(), cCool = new THREE.Color(0xb8d4ff), cKey = new THREE.Color(0xffd2a0), cMoonKey = new THREE.Color(0x6f8cd8);
 function frame(_ts, fixed) {
-  const dt = fixed ?? Math.min(clock.getDelta(), .05); S.t += dt; const t = S.t, N = S.night;
+  const dt = fixed ?? Math.min(clock.getDelta(), .05); S.t += dt; const t = S.t, L = S.lit, LN = S.lan;
   ptr.x += (ptr.tx - ptr.x) * .04; ptr.y += (ptr.ty - ptr.y) * .04;
 
   // camera
@@ -644,37 +662,44 @@ function frame(_ts, fixed) {
   inLight.intensity = S.open * 2.2;
   backing.material.opacity = 1 - THREE.MathUtils.smoothstep(S.open, .02, .3); backing.visible = backing.material.opacity > .01;
   underGlow.visible = S.open < .05;
+  const breath = .94 + .04 * Math.sin(t * 1.3) + .02 * Math.sin(t * 3.7);          // warm light inside, barely alive
+  backing.material.color.copy(GAP_C).multiplyScalar(breath);
+  gapLight.intensity = (1 - THREE.MathUtils.smoothstep(S.open, .05, .4)) * .14 * breath;
 
-  // lighting: evening ↔ night
-  key.intensity = THREE.MathUtils.lerp(KEY_I, 6, N);
-  key.color.copy(cKey).lerp(cMoonKey, N);
-  hemi.intensity = THREE.MathUtils.lerp(.16, .09, N);
-  moon.intensity = THREE.MathUtils.lerp(.12, .3, N);
-  scene.environmentIntensity = THREE.MathUtils.lerp(.1, .06, N);
-  bloom.strength = THREE.MathUtils.lerp(.5, .65, N);
-  M.gold.envMapIntensity = THREE.MathUtils.lerp(.55, .3, N); M.brass.envMapIntensity = THREE.MathUtils.lerp(.7, .3, N); if (emblemMat) emblemMat.envMapIntensity = M.gold.envMapIntensity;
-  led.material.color.setRGB(3 - N * 2.6, 1.6 - N * .4, .5 + N * 2);
+  // lighting: dark (only the gaps round the door glow) ↔ the decorative lights on
+  key.intensity = THREE.MathUtils.lerp(2.2, KEY_I, L);
+  key.color.copy(cMoonKey).lerp(cKey, L);
+  hemi.intensity = THREE.MathUtils.lerp(.07, .16, L);
+  moon.intensity = THREE.MathUtils.lerp(.16, .12, L);
+  scene.environmentIntensity = THREE.MathUtils.lerp(.045, .1, L);
+  bloom.strength = .55;
+  M.gold.envMapIntensity = THREE.MathUtils.lerp(.3, .55, L); M.brass.envMapIntensity = THREE.MathUtils.lerp(.35, .7, L); if (emblemMat) emblemMat.envMapIntensity = M.gold.envMapIntensity;
+  const lp = 1 - L * .85;                                                          // the locator glows while the lights are off
+  led.material.color.setRGB(3 * lp + .25, 1.6 * lp + .15, .5 * lp + .06);
+  ledLight.intensity = .05 * lp * (.85 + .15 * Math.sin(t * 2.2));
+  M.glass.emissiveIntensity = .25 * LN;
 
   // garland round the arch: a soft wave runs along it, bulb after bulb
   const g3 = [0, 0, 0], NBk = bulbData.length;
   for (let i = 0; i < NBk; i++) {
-    const w = .5 + .5 * Math.sin(i * .62 - t * 2.4), k = (.32 + .68 * w * w) * (2.3 + N * .9);
-    cWarm.setRGB(k, k * .74, k * .4); bulbs.setColorAt(i, cWarm);
+    const u = 1 - Math.abs(2 * (i + .5) / NBk - 1), on = THREE.MathUtils.smoothstep(S.wave * 1.08, u - .02, u + .06);   // from both ends to the top
+    const w = .5 + .5 * Math.sin(i * .62 - t * 2.4), k = (.32 + .68 * w * w) * 2.3 * on;
+    cWarm.setRGB(k + .1, k * .74 + .07, k * .4 + .045); bulbs.setColorAt(i, cWarm);     // unlit: dark amber glass
     g3[i < NBk * .33 ? 0 : i < NBk * .67 ? 1 : 2] += k;
   }
   bulbs.instanceColor.needsUpdate = true;
-  gLights.forEach((l, j) => (l.intensity = g3[j] / (NBk / 3) * (.22 + N * .1)));
+  gLights.forEach((l, j) => (l.intensity = g3[j] / (NBk / 3) * .22));
   // the wreath's own tiny bulbs: a gentle, slow shimmer
   let wsum = 0;
   for (let i = 0; i < wbData.length; i++) {
-    const b = wbData[i], k = (.6 + .4 * Math.sin(t * b.sp * 1.6 + b.ph)) * (1.5 + N * .5); wsum += k;
-    cWarm.setRGB(k, k * .78, k * .45); wBulbs.setColorAt(i, cWarm);
+    const b = wbData[i], k = (.6 + .4 * Math.sin(t * b.sp * 1.6 + b.ph)) * 1.5 * L; wsum += k;
+    cWarm.setRGB(k + .08, k * .78 + .055, k * .45 + .035); wBulbs.setColorAt(i, cWarm);
   }
   wBulbs.instanceColor.needsUpdate = true;
   wreathGlow.intensity = wsum / wbData.length * .12;
   // lanterns: a calm candle flicker
   for (const L of lanterns) { const f = .88 + .08 * Math.sin(t * 11 + L.ph) + .04 * Math.sin(t * 23 + L.ph * 2);
-    L.light.intensity = f * (.7 + N * .9); L.flame.scale.set(1, 1.9 * f, 1); }
+    L.light.intensity = f * .7 * LN; L.flame.scale.set(LN, 1.9 * f * LN + .001, LN); L.flame.visible = LN > .01; }
 
   // hints follow the knob / switch
   if (!opened) {

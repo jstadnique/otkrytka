@@ -30,17 +30,18 @@ function setLang(k){
   msg.querySelector('.sr').textContent = `${d.p1} ${d.p3}`;
 }
 
-/* п.14: четыре длинные офисные LED-лампы, по одной на каждой стороне панели. Через 1 с после того, как большое
-   сердце превратилось в рукопожатие SmartWork, все четыре разом гаснут с коротким мерцанием, как при перебое света;
-   в панели становится темно, затем она медленно затягивается льдом (текст под ним виден, но размыто).
-   Так остаётся до смены языка: тогда лампы снова загораются, лёд сходит, и всё повторяется. */
-const Gar = (() => {
+/* раунд 7, п.3: одна LED-лампа во всю ширину верха панели (как в 2D). Окно открывается тёмным, текст уже
+   печатается; через 1 с лампа загорается и мягко освещает панель сверху вниз. Через 1 с после того, как сердце
+   превратилось в рукопожатие, она мерцает, щёлкает и гаснет; ещё через 1 с панель затягивается льдом. Лёд остаётся
+   до конца (до смены языка), его можно стирать пальцем — под ним текст, уже в темноте. Смена языка: лёд сходит,
+   панель снова тёмная, через 1 с лампа загорается, и всё повторяется. */
+const Lamp = (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const el = document.createElement('div'), lit = document.createElement('div'), dark = document.createElement('div'), ice = document.createElement('div');
-  el.className = 'mgar'; lit.className = 'mlit'; dark.className = 'mdark'; ice.className = 'mice';
-  for (const s of ['t', 'b', 'l', 'r']){ const b = document.createElement('b'), i = document.createElement('i'); b.className = i.className = s; el.append(b); lit.append(i); }
-  el.append(lit); [el, ice, dark].forEach(e => { e.setAttribute('aria-hidden', 'true'); msg.prepend(e); });
-  let on = true, gen = 0, iceT = 0, a1 = null, a2 = null, iw = 0, ih = 0;
+  const mk = (cls) => { const e = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); return e; };
+  const lit = mk('mlit'), lamp = mk('mlamp'), dark = mk('mdark'), ice = mk('mice'), bulb = document.createElement('i');
+  lamp.append(bulb); msg.prepend(lit, lamp);
+  msg.insertBefore(ice, msg.querySelector('.mlang')); msg.insertBefore(dark, ice);
+  let on = false, gen = 0, iceT = 0, litT = 0, anims = [], iw = 0, ih = 0;
   // лёд: холодный голубоватый слой, толще у краёв, с ледяными «папоротниками» от рамки и мелкой крупкой
   function layout(){
     const W = msg.offsetWidth, H = msg.offsetHeight; if (!W || (W === iw && H === ih)) return; iw = W; ih = H;
@@ -76,26 +77,82 @@ const Gar = (() => {
     ice.style.backgroundImage = `url(${c.toDataURL()})`;
   }
   const STEP = 'steps(1, end)';
-  const run = (keys, offs, ms) => {
-    if (a1) a1.cancel(); if (a2) a2.cancel();
-    const fr = (f) => keys.map((o, i) => ({ opacity: f(o), offset: offs[i], easing: STEP }));
-    a1 = lit.animate(fr(o => o), { duration: ms, fill: 'forwards' }); a2 = dark.animate(fr(o => 1 - o), { duration: ms, fill: 'forwards' });
-  };
+  // перегорает: лёгкое мерцание ~0,8 с, затем резко гаснет
+  const FK = [1, .72, 1, .6, .95, .82, .45, 1, 0, 0], FO = [0, .12, .2, .33, .42, .55, .64, .72, .8, 1], FMS = 1000;
+  function ledSound(){                                       // гудение драйвера, тихие щелчки и «пык» — как в 2D
+    const S = window.__sfx; if (!S) return;
+    try {
+      const c = S.actx(), t0 = c.currentTime + .02, out = c.createGain(); out.gain.value = .6; out.connect(c.destination);
+      const o = c.createOscillator(), lp = c.createBiquadFilter(), hg = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 100; lp.type = 'lowpass'; lp.frequency.value = 650;
+      FK.forEach((k, i) => hg.gain.setValueAtTime(.05*k, t0 + FO[i]*FMS/1000));
+      o.connect(lp); lp.connect(hg); hg.connect(out); o.start(t0); o.stop(t0 + FMS/1000);
+      const nb = S.noiseBuf(c, .4);
+      const click = (t, v, f, d) => { const n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+        n.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = .8;
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+        n.connect(bp); bp.connect(g); g.connect(out); n.start(t); n.stop(t + d + .02); };
+      FK.forEach((k, i) => { if (i && k < FK[i - 1] - .2 && FO[i] < .8) click(t0 + FO[i]*FMS/1000, .07, 3200, .012); });
+      const tc = t0 + .8*FMS/1000;
+      click(tc, .55, 1700, .09); click(tc + .004, .3, 5200, .05);
+      const s = c.createOscillator(), sg = c.createGain(); s.type = 'sine'; s.frequency.setValueAtTime(2600, tc); s.frequency.exponentialRampToValueAtTime(1400, tc + .15);
+      sg.gain.setValueAtTime(.06, tc); sg.gain.exponentialRampToValueAtTime(.0005, tc + .16); s.connect(sg); sg.connect(out); s.start(tc); s.stop(tc + .18);
+    } catch (e){}
+  }
+  function run(keys, offs, ms){
+    anims.forEach(a => a.cancel());
+    const fr = f => keys.map((o, i) => ({ opacity: f(o), offset: offs[i], easing: STEP }));
+    anims = [bulb.animate(fr(o => .08 + .92*o), { duration: ms, fill: 'forwards' }), lit.animate(fr(o => o), { duration: ms, fill: 'forwards' }),
+             dark.animate(fr(o => 1 - o), { duration: ms, fill: 'forwards' })];
+  }
+  /* стирание льда пальцем: маска низкого разрешения (мягкие края), стёртое — прозрачно и больше не зарастает */
+  const wc = document.createElement('canvas'), wg = wc.getContext('2d'), WS = .25;
+  let wipeOn = false, wDirty = false, wLast = null;
+  function wipeReset(){
+    const W = msg.offsetWidth, H = msg.offsetHeight; if (!W) return;
+    wc.width = Math.max(8, Math.round(W*WS)); wc.height = Math.max(8, Math.round(H*WS));
+    wg.globalCompositeOperation = 'source-over'; wg.fillStyle = '#000'; wg.fillRect(0, 0, wc.width, wc.height);
+    ice.style.removeProperty('--wipe'); wLast = null;
+  }
+  function wipeAt(x, y){
+    wg.globalCompositeOperation = 'destination-out';
+    const r = 30*WS, dab = (px, py) => { const gr = wg.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      wg.fillStyle = gr; wg.beginPath(); wg.arc(px, py, r, 0, Math.PI*2); wg.fill(); };
+    const p = [x*WS, y*WS];
+    if (wLast){ const d = Math.hypot(p[0] - wLast[0], p[1] - wLast[1]), n = Math.ceil(d/(r*.35));
+      for (let i = 1; i <= n; i++) dab(wLast[0] + (p[0] - wLast[0])*i/n, wLast[1] + (p[1] - wLast[1])*i/n); }
+    else dab(p[0], p[1]);
+    wLast = p;
+    if (!wDirty){ wDirty = true; requestAnimationFrame(() => { wDirty = false; ice.style.setProperty('--wipe', `url(${wc.toDataURL()})`); }); }
+  }
+  const pt = e => { const r = msg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  ice.addEventListener('pointerdown', e => { if (!msg.classList.contains('iced')) return; wipeOn = true; wLast = null;
+    try { ice.setPointerCapture(e.pointerId); } catch (_){} wipeAt(...pt(e)); e.preventDefault(); });
+  ice.addEventListener('pointermove', e => { if (wipeOn) wipeAt(...pt(e)); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => ice.addEventListener(t, () => { wipeOn = false; wLast = null; }));
+  ice.addEventListener('click', e => e.stopPropagation());      // протирание — не «клик мимо панели» и не пропуск печати
+  function light(){                            // лампа загорается (короткое моргание при включении)
+    clearTimeout(litT); if (on) return; on = true; clearTimeout(iceT); msg.classList.remove('iced', 'off');
+    if (RM) run([0, 1], [0, 1], 250); else run([0, .7, .08, 1, 1], [0, .14, .3, .45, 1], 380);
+  }
+  run([0, 0], [0, 1], 1); msg.classList.add('off');             // до первого открытия панель тёмная
   return {
     layout,
     get gen(){ return gen; },
-    light(){
-      gen++; if (on) return; on = true; clearTimeout(iceT); msg.classList.remove('iced', 'off');
-      if (RM) run([0, 1], [0, 1], 250); else run([0, .7, .08, 1, 1], [0, .14, .3, .45, 1], 360);   // LED start-up blink
+    start(){                                   // окно открылось / сменили язык: темно, текст уже печатается, через 1 с — лампа
+      gen++; clearTimeout(iceT); clearTimeout(litT); on = false; msg.classList.remove('iced'); msg.classList.add('off');
+      run([0, 0], [0, 1], 1);
+      litT = setTimeout(light, RM ? 0 : 1000);
     },
-    off(){
-      if (!on) return; on = false; msg.classList.add('off');
-      if (RM) run([1, 0], [0, 1], 250); else run([1, .12, .95, .04, .55, 0, 0], [0, .1, .2, .42, .55, .72, 1], 430);
-      iceT = setTimeout(() => { if (!on) msg.classList.add('iced'); }, RM ? 400 : 1500);
+    off(){                                     // через 1 с после рукопожатия: мерцает, щёлкает и гаснет, через 1 с — лёд
+      if (!on) return; on = false; layout(); wipeReset(); msg.classList.add('off');
+      if (RM) run([1, 0], [0, 1], 250); else { run(FK, FO, FMS); ledSound(); }
+      const g = gen; iceT = setTimeout(() => { if (!on && g === gen) msg.classList.add('iced'); }, RM ? 400 : FMS*.8 + 1000);   // 1 s after the final cut-out
     }
   };
 })();
-addEventListener('resize', () => Gar.layout());
+addEventListener('resize', () => Lamp.layout());
 
 /* «живой код»: белые символы прямо в чате, без фона. Сцены: флаги как на здании (по ним бежит текст кода,
    появляются по очереди) и 21 маленькое сердце, которые сливаются в одно большое и бьются. */
@@ -327,7 +384,7 @@ const CodeArt = (() => {
     o.setTransform(cols/W, 0, 0, rows/sc.H, 0, 0);
     const st = sc.draw(o, t) || {}, q = st.q || 0;
     if (s.kind === 'hearts' && !s.lit && st.sweep >= 0){        // рукопожатие собралось → через 1 с лампы гаснут
-      s.lit = true; const g = Gar.gen; setTimeout(() => { if (g === Gar.gen) Gar.off(); }, 1000); }
+      s.lit = true; const g = Lamp.gen; setTimeout(() => { if (g === Lamp.gen) Lamp.off(); }, 1000); }
     const px = o.getImageData(0, 0, cols, rows).data;
     if (q > 0 && !s.emb) s.emb = embMask(s);
     const emb = q > 0 && s.emb, sw = st.sweep, swOn = sw > 0 && sw < 1.9;
@@ -396,19 +453,19 @@ const Chat = (() => {
     car.remove(); follow();
   }
   function bubble(cls){ const b = document.createElement('div'); b.className = 'bub' + (cls ? ' ' + cls : ''); box.append(b); follow(); return b; }
-  async function say(text, id, code, cls){
+  async function say(text, id, code, cls, dots){
     const b = bubble(cls); b.innerHTML = '<span class="tdots"><i></i><i></i><i></i></span>'; follow();
-    await wait(460 + Math.random()*320, id);
+    await wait(dots ?? 460 + Math.random()*320, id);
     b.textContent = ''; await typeInto(b, text, id, code);
   }
   function scene(kind){ const m = bubble('media'), cv = document.createElement('canvas'); cv.className = 'code ' + kind; m.append(cv);
     CodeArt.add(cv, kind); follow(); return m; }
   async function play(k){
-    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear(); Gar.light();
+    const id = ++run, d = I18N[k]; skip = RM; stick = true; box.textContent = ''; CodeArt.clear(); Lamp.start();
     st.textContent = d.typing; st.classList.add('typing');
     try {
-      await wait(400, id);
-      await say(d.p1, id, d.code);
+      await wait(120, id);                       // п.3: the first words are typed while the panel is still dark
+      await say(d.p1, id, d.code, '', 260);
       await wait(450, id);
       scene('flags');
       await wait(3000, id);                      // флаги «печатаются» по очереди
@@ -431,7 +488,7 @@ function toggleMsg(open){
   if (open === undefined) open = !msg.classList.contains('open');
   msg.classList.toggle('open', open); infoBtn.classList.toggle('open', open); infoBtn.classList.add('seen');
   infoBtn.setAttribute('aria-expanded', open); msg.setAttribute('aria-hidden', !open);
-  if (open){ Gar.layout(); Chat.open(); } else Chat.close();
+  if (open){ Lamp.layout(); Chat.open(); } else Chat.close();
 }
 infoBtn.addEventListener('click', e => { e.stopPropagation(); toggleMsg(); });
 msg.querySelector('.mx').addEventListener('click', () => toggleMsg(false));
