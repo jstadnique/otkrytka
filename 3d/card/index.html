@@ -32,40 +32,31 @@ html.door-mode #gl,html.door-mode #page,html.door-mode #loader{transform:scale(v
 .h-script{font-family:'Great Vibes',cursive;font-size:clamp(46px,13vw,62px);line-height:1.25;color:var(--gold-2);filter:drop-shadow(0 0 6px rgba(246,201,76,.45))}
 .p{font-size:clamp(14px,3.9vw,16px);line-height:1.7;color:#e6f3ea;max-width:340px;margin:8px auto 0;transition:color 1.2s}
 #stage{position:relative;margin:0 -26px}
-/* правки 18.12 (по референсу): две отдельные планки крестом. Горизонтальная — поворот (ручка «L R» едет за пальцем
-   и возвращается в центр, пока остров докручивается), вертикальная — зум (круглая ручка «+/−» стоит там, где сейчас
-   зум: внизу ×1, вверху ×3). Активная планка выходит наверх, прорезь в ней горит оранжевым; вторая гаснет. */
-#xpad{position:absolute;left:50%;top:0;width:212px;height:136px;margin-left:-106px;scale:.8;transform-origin:50% 80px;pointer-events:auto;touch-action:none;cursor:grab;outline:none;
-  opacity:0;visibility:hidden;transform:scale(.9);transition:opacity .5s,visibility .5s,transform .35s cubic-bezier(.3,1.5,.5,1);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#xpad.on{opacity:.86;visibility:visible;transform:none}
-#xpad.on.act{opacity:1;cursor:grabbing}
-body.dark #xpad.on:not(.act){opacity:.72}
+/* правки 19.12 п.8 (по видео-референсу): навигация — тонкие «линейки» крестом. Вокруг ручки линия плавно вздувается и
+   светится; цвет свечения идёт зелёный → жёлтый → оранжевый со значением. Вся ширина горизонтальной = полный оборот 360°,
+   вся высота вертикальной = весь зум. В покое панель почти прозрачна, светится только кантик; появляется при касании.
+   Удержание пальца 1,5 с на месте — режим переноса: контур подсвечивается, панель едет за пальцем. */
+#xpad{position:absolute;left:50%;top:0;width:150px;height:118px;margin-left:-75px;pointer-events:auto;touch-action:none;cursor:grab;outline:none;
+  opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#xpad.on{visibility:visible;opacity:.42}
+#xpad.on.live{opacity:1;transition:opacity .25s ease}
+#xpad.on.act{cursor:grabbing}
 #xpad:focus-visible{opacity:1}
-#xpad .xtr{position:absolute;border-radius:13px;z-index:1;transition:opacity .25s,filter .25s;
-  background:linear-gradient(180deg,rgba(236,240,244,.5),rgba(196,204,212,.34));-webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.22)}
-#xpad .xtr.h{left:0;top:67px;width:212px;height:26px;z-index:2}
-#xpad .xtr.v{left:93px;top:0;width:26px;height:136px}
-#xpad .xslot{position:absolute;border-radius:3px;background:rgba(74,58,58,.82);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);transition:background .2s,box-shadow .2s}
-#xpad .h .xslot{left:12px;right:12px;top:10px;height:6px}
-#xpad .v .xslot{top:12px;bottom:12px;left:10px;width:6px}
-#xpad.turn .xtr.h,#xpad.zoom .xtr.v{z-index:3}
-#xpad.turn .xtr.v,#xpad.zoom .xtr.h,#xpad.turn .xk.v,#xpad.zoom .xk.h{opacity:.55;filter:saturate(.4)}
-#xpad.turn .h .xslot,#xpad.zoom .v .xslot{background:#ff9a0e;box-shadow:0 0 8px 1px rgba(255,150,20,.75),inset 0 0 2px rgba(255,236,190,.8)}
-#xpad[data-tap=l] .h .xslot,#xpad[data-tap=r] .h .xslot,#xpad[data-tap=u] .v .xslot,#xpad[data-tap=d] .v .xslot,#xpad[data-tap=c] .xslot{animation:xslot .6s ease-out}
-@keyframes xslot{0%{background:#ff9a0e;box-shadow:0 0 8px 1px rgba(255,150,20,.75)}100%{background:rgba(74,58,58,.82)}}
-/* металлические ручки: шлифованный алюминий (конический градиент), тёмные буквы */
-#xpad .xk{position:absolute;z-index:4;transition:opacity .25s,filter .25s;display:flex;align-items:center;justify-content:center;color:#24282c;font:800 15px/1 Montserrat,sans-serif;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),
-    conic-gradient(from 20deg,#c9ced3,#f4f6f8 12%,#aab1b8 25%,#eef1f3 38%,#b4bbc2 52%,#f6f8f9 64%,#a9b0b7 78%,#e9ecef 90%,#c9ced3);
-  box-shadow:0 3px 6px rgba(0,0,0,.38),0 1px 1px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.35)}
-#xpad .xk.h{width:56px;height:32px;border-radius:16px;left:78px;top:64px;gap:12px;transform:translateX(var(--kx,-50px))}
-#xpad.turn .xk.h,#xpad.zoom .xk.v{z-index:6}
-#xpad .xk.v{width:42px;height:42px;border-radius:50%;left:85px;top:0;z-index:5;flex-direction:column;gap:0;transform:translateY(var(--ky,92px))}
-#xpad .xk.v span{display:block;height:20px;line-height:20px;font-size:17px}
-#xpad .xk.v::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:1px;background:rgba(0,0,0,.25);box-shadow:0 1px 0 rgba(255,255,255,.7)}
-#xpad.on .xk{animation:xkin .8s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes xkin{from{scale:.6;opacity:0}to{scale:1;opacity:1}}
+#xpad svg{display:block;width:100%;height:100%;overflow:visible}
+#xpad .bl{fill:rgba(255,255,255,.7);filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 0 1px rgba(0,0,0,.45));transition:fill .4s}
+#xpad.live .bl{fill:var(--gc);filter:drop-shadow(0 0 2px var(--gc)) drop-shadow(0 0 7px var(--gc)) drop-shadow(0 0 1px rgba(0,0,0,.5))}
+#xpad .tk{stroke:rgba(255,255,255,.75);stroke-width:1;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+#xpad .lb{font:700 12px/1 Montserrat,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
+#xpad .tk,#xpad .lb{opacity:0;transition:opacity .5s}
+#xpad.live .tk,#xpad.live .lb{opacity:1}
+#xpad .kn{transition:opacity .5s;opacity:.35}
+#xpad.live .kn{opacity:1}
+#xpad .kn circle{fill:rgba(18,21,25,.88);stroke:rgba(255,255,255,.8);stroke-width:1}
+#xpad .kn path{fill:rgba(255,255,255,.9)}
+#xpad .fr{fill:none;stroke:rgba(127,227,255,0);stroke-width:1.6;transition:stroke .3s}
+#xpad.move .fr{stroke:#7fe3ff;filter:drop-shadow(0 0 4px #7fe3ff) drop-shadow(0 0 10px rgba(127,227,255,.7))}
+#xpad.move{cursor:move;opacity:1}
+#xpad.arm .fr{stroke:rgba(127,227,255,.35);transition:stroke 1.5s linear}
 html.door-mode #xpad{display:none}
 /* zooming in: the text round the stage steps back, so the islands can be looked at closely */
 #page .rv,#page>.p,#foot{transition:opacity .45s}
@@ -176,7 +167,7 @@ window.__music = new Audio('../../music.m4a?v=2'); __music.loop = true; __music.
 window.__door = { on: !/from=door|nodoor/.test(location.search), tapped: false, gone: false, onGo: null };
 if (__door.on) {
   document.documentElement.classList.add('door-mode');
-  const f = document.createElement('iframe'); f.id = 'door'; f.src = '../?embed=1'; f.allow = 'autoplay'; f.title = 'Drzwi';
+  const f = document.createElement('iframe'); f.id = 'door'; f.src = '../?embed=1&v=1912'; f.allow = 'autoplay'; f.title = 'Drzwi';
   document.body.appendChild(f);
 }
 window.__doorTap = function () {            // called by the door page inside the tap, so the music may start here
@@ -204,7 +195,7 @@ window.__doorGo = function () {             // the camera is through the doorway
   <div class="rv"><div class="h-caps">Dobrze być z Wami</div>
   <div class="h-script">w jednym zespole.</div></div>
   <p class="p rv">Każdego dnia udowadniacie, że zgrana ekipa potrafi zdziałać naprawdę wiele, a dobra atmosfera to nasz największy atut.</p>
-  <div id="stage"><div id="xpad" role="group" tabindex="0" aria-label="Obróć i przybliż wyspy (strzałki)"><div class="xtr h"><i class="xslot"></i></div><div class="xtr v"><i class="xslot"></i></div><b class="xk h" aria-hidden="true"><span>L</span><span>R</span></b><b class="xk v" aria-hidden="true"><span>+</span><span>−</span></b></div></div>
+  <div id="stage"><div id="xpad" role="group" tabindex="0"></div></div>
   <div class="line rv"></div>
   <div class="lead rv">Niech nadchodzący 2027 rok</div>
   <p class="p rv">przyniesie nam jeszcze więcej wspólnej satysfakcji, wzajemnego wsparcia i radości z tego, że gramy do jednej bramki.</p>
@@ -305,87 +296,137 @@ cv.addEventListener('pointerup', e => {
   tap = null;
 });
 cv.addEventListener('pointercancel', () => { tap = null; });     // the browser took the gesture for scrolling
-/* round 7 п.1: one glass cross for both islands. Across = turn, up/down = zoom; the first few px of a drag
-   pick the axis, a short tap on an arm's end is one step that way, a double tap in the middle resets. */
-const xpad = $('xpad'), xs = { id: null, zone: 'c', axis: null, lastTap: 0 };
-const XW = 212, XH = 136, XHY = 80, XCX = 106, KTX = 76, KTY = 92, KX0 = -50;   // design px: box, crossing, knob travel; the L R knob rests left of the crossing (as in the reference)
-const xkH = xpad.querySelector('.xk.h'), xkV = xpad.querySelector('.xk.v'), ZSTEP = 1.3;
-let xkx = KX0;
+/* правки 19.12 п.8: the navigation as two thin glowing rulers crossed (video reference, without the big digits).
+   Across: the whole width is one full turn (360°), the knob shows the angle; up/down: the whole height is the whole
+   zoom ×1…×3. A short tap on L / R / + / − steps, a double tap in the middle resets. At rest it fades to a faint
+   glowing outline; a touch brings it up. Hold a finger still for 1.5 s and the cross itself can be dragged elsewhere. */
+const xpad = $('xpad'), xs = { id: null, zone: 'c', axis: null, lastTap: 0, move: false, lp: null };
+const XW = 150, XH = 118, XCX = 75, XHY = 59, HX0 = 20, HX1 = 130, VY0 = 15, VY1 = 103, TAU = Math.PI * 2, ZSTEP = 1.3;
+const wrapPi = a => a - TAU * Math.round(a / TAU);
+xpad.innerHTML = `<svg viewBox="0 0 ${XW} ${XH}" aria-hidden="true"><rect class="fr" x="1" y="1" width="${XW - 2}" height="${XH - 2}" rx="16"/>
+  <g class="tk">${Array.from({ length: 13 }, (_, i) => { const x = HX0 + i * (HX1 - HX0) / 12, l = i % 3 ? 3 : 5; return Math.abs(x - XCX) < 6 ? '' : `<line x1="${x}" y1="${XHY + 6}" x2="${x}" y2="${XHY + 6 + l}"/>`; }).join('')}
+  ${Array.from({ length: 11 }, (_, i) => { const y = VY0 + i * (VY1 - VY0) / 10, l = i % 5 ? 3 : 5; return Math.abs(y - XHY) < 6 ? '' : `<line x1="${XCX + 6}" y1="${y}" x2="${XCX + 6 + l}" y2="${y}"/>`; }).join('')}</g>
+  <path class="bl bh"/><path class="bl bv"/>
+  <text class="lb" x="8" y="${XHY}">L</text><text class="lb" x="${XW - 8}" y="${XHY}">R</text>
+  <text class="lb" x="${XCX}" y="5">+</text><text class="lb" x="${XCX}" y="${XH - 5}">−</text>
+  <g class="kn kh"><circle r="7"/><path d="M-4.4 0l2.6-2.4v4.8zM4.4 0l-2.6-2.4v4.8z"/></g>
+  <g class="kn kv"><circle r="7"/><path d="M0-4.4l-2.4 2.6h4.8zM0 4.4l-2.4-2.6h4.8z"/></g></svg>`;
+xpad.setAttribute('aria-label', 'Obróć (L R) i przybliż (+ −) wyspy; strzałki na klawiaturze');
+const xq = s => xpad.querySelector(s), xPH = xq('.bh'), xPV = xq('.bv'), xKH = xq('.kh'), xKV = xq('.kv');
+const xa = { h: 0, v: 0 }, xLast = { kx: -1, ky: -1, h: -1, v: -1 };
+let xLiveT = null;
+function xLive(hold) {                                     // bring the panel up; fade it back after a quiet moment
+  xpad.classList.add('live'); clearTimeout(xLiveT);
+  if (!hold) xLiveT = setTimeout(() => { if (xs.id === null && Math.abs(spin.vel) < 0.05) xpad.classList.remove('live'); else xLive(); }, 2200);
+}
+const xHue = v => `hsl(${Math.round(140 - 108 * THREE.MathUtils.clamp(v, 0, 1))},96%,${58 + 6 * v}%)`;
+function xBulge(horiz, k, amp) {                           // the ruler line, swelling smoothly round the knob
+  const a0 = horiz ? HX0 : VY0, a1 = horiz ? HX1 : VY1, c = horiz ? XHY : XCX, top = [], bot = [];
+  for (let s = a0; s <= a1 + 0.01; s += 2) {
+    const t = 0.75 + amp * Math.exp(-Math.pow((s - k) / 10, 2));
+    top.push(horiz ? `${s.toFixed(1)} ${(c - t).toFixed(2)}` : `${(c - t).toFixed(2)} ${s.toFixed(1)}`);
+    bot.push(horiz ? `${s.toFixed(1)} ${(c + t).toFixed(2)}` : `${(c + t).toFixed(2)} ${s.toFixed(1)}`);
+  }
+  return 'M' + top.join('L') + 'L' + bot.reverse().join('L') + 'Z';
+}
+function xKnobs(dt) {                                       // every frame: the knobs show what the islands do
+  const ang = wrapPi(spin.yaw - REST_YAW), kx = XCX + ang / Math.PI * (HX1 - HX0) / 2;
+  const fz = Math.log(zoom.z) / Math.log(ZMAX), ky = VY1 - fz * (VY1 - VY0);
+  const k = 1 - Math.pow(1e-3, dt);
+  xa.h += ((xs.axis === 'h' ? 5.2 : 3.4) - xa.h) * k; xa.v += ((xs.axis === 'v' ? 5.2 : 3.4) - xa.v) * k;
+  if (Math.abs(kx - xLast.kx) > 0.05 || Math.abs(xa.h - xLast.h) > 0.02) {
+    xPH.setAttribute('d', xBulge(true, kx, xa.h)); xKH.setAttribute('transform', `translate(${kx.toFixed(2)} ${XHY})`);
+    xPH.style.setProperty('--gc', xHue(Math.abs(ang) / Math.PI)); xLast.kx = kx; xLast.h = xa.h;
+  }
+  if (Math.abs(ky - xLast.ky) > 0.05 || Math.abs(xa.v - xLast.v) > 0.02) {
+    xPV.setAttribute('d', xBulge(false, ky, xa.v)); xKV.setAttribute('transform', `translate(${XCX} ${ky.toFixed(2)})`);
+    xPV.style.setProperty('--gc', xHue(fz)); xLast.ky = ky; xLast.v = xa.v;
+  }
+}
 function xLocal(e) {
   const r = xpad.getBoundingClientRect(), k = XW / r.width;
   return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k];
 }
 function xZone(e) {
-  const [x, y] = xLocal(e), ky = +getComputedStyle(xkV).getPropertyValue('--ky').replace('px', '') || KTY;
-  if (Math.abs(x - XCX) < 24 && y > ky - 2 && y < ky + 44) return 'kv';          // on the zoom knob
-  if (Math.abs(x - XCX - xkx) < 30 && Math.abs(y - XHY) < 17) return 'kh';         // on the L R knob
-  const onH = Math.abs(y - XHY) <= 17, onV = Math.abs(x - XCX) <= 17;
+  const [x, y] = xLocal(e), onH = Math.abs(y - XHY) <= 15, onV = Math.abs(x - XCX) <= 15;
   if (onH && onV) return 'c';
   if (onH) return x < XCX ? 'l' : 'r';
   if (onV) return y < XHY ? 'u' : 'd';
-  return Math.abs(x - XCX) > Math.abs(y - XHY) ? (x < XCX ? 'l' : 'r') : (y < XHY ? 'u' : 'd');
+  return Math.abs(x - XCX) / XW > Math.abs(y - XHY) / XH ? (x < XCX ? 'l' : 'r') : (y < XHY ? 'u' : 'd');
 }
-function xKnobs(dt) {                                       // every frame: the knobs show what the islands do
-  const tx = xs.id !== null && xs.axis === 'h' ? xs.kx : THREE.MathUtils.clamp(KX0 + spin.vel * 16, -KTX, KTX);
-  xkx += (tx - xkx) * (1 - Math.pow(xs.id !== null ? 1e-9 : 2e-3, dt));
-  xkH.style.setProperty('--kx', xkx.toFixed(1) + 'px');
-  xkV.style.setProperty('--ky', (KTY * (1 - Math.log(zoom.z) / Math.log(ZMAX))).toFixed(1) + 'px');
-}
-function xFlash(z) { xpad.dataset.tap = ''; void xpad.offsetWidth; xpad.dataset.tap = z; }
+function xFlash() { xLive(); }
 function xReset() {
   spin.vel = 0; zoom.tgt = 1;
-  const to = REST_YAW + Math.round((spin.yaw - REST_YAW) / (Math.PI * 2)) * Math.PI * 2;
+  const to = REST_YAW + Math.round((spin.yaw - REST_YAW) / TAU) * TAU;
   gsap.to(spin, { yaw: to, duration: 0.9, ease: 'power2.inOut' });
 }
 function xStep(z) {
-  if (z === 'l' || z === 'r') spin.vel += (z === 'l' ? -1 : 1) * 1.8;
+  if (z === 'l' || z === 'r') { gsap.killTweensOf(spin); gsap.to(spin, { yaw: spin.yaw + (z === 'l' ? -1 : 1) * TAU / 12, duration: 0.45, ease: 'power2.out' }); }
   else zoom.tgt = THREE.MathUtils.clamp(zoom.tgt * (z === 'u' ? ZSTEP : 1 / ZSTEP), 1, ZMAX);
-  xFlash(z);
+  xLive();
 }
+/* where the user dragged the cross to (kept for the next visit); clamped inside the stage */
+const xOff = (() => { try { return JSON.parse(localStorage.getItem('xpadOff')) || { x: 0, y: 0 }; } catch (e) { return { x: 0, y: 0 }; } })();
+function xPlace() {
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, baseL = W / 2 - XW / 2, baseT = parseFloat(xpad.style.top) || 0;
+  xOff.x = THREE.MathUtils.clamp(xOff.x, -baseL, W - XW - baseL); xOff.y = THREE.MathUtils.clamp(xOff.y, -baseT, Math.max(-baseT, H - XH - baseT));
+  xpad.style.translate = `${Math.round(xOff.x)}px ${Math.round(xOff.y)}px`;
+}
+xpad.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') xLive(); });
 xpad.addEventListener('pointerdown', e => {
   if (xs.id !== null) return;
   xs.id = e.pointerId; try { xpad.setPointerCapture(e.pointerId); } catch (er) {}
   const now = performance.now();
-  Object.assign(xs, { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: now, lt: now, axis: null, zone: xZone(e), kx0: xkx, kx: xkx });
-  gsap.killTweensOf(spin); spin.vel = 0; xpad.classList.add('act');
-  const ax = { l: 'h', r: 'h', kh: 'h', u: 'v', d: 'v', kv: 'v' }[xs.zone];            // the arm touched becomes the active one
-  if (ax) xpad.classList.add(ax === 'h' ? 'turn' : 'zoom');
+  Object.assign(xs, { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: now, lt: now, axis: null, zone: xZone(e), move: false });
+  gsap.killTweensOf(spin); spin.vel = 0; xpad.classList.add('act', 'arm'); xLive(true);
+  clearTimeout(xs.lp);
+  xs.lp = setTimeout(() => {                               // 1.5 s still: the cross can be moved
+    xpad.classList.remove('arm');
+    if (xs.id === null || xs.axis) return;
+    xs.move = true; xpad.classList.add('move'); try { navigator.vibrate?.(25); } catch (er) {}
+  }, 1500);
   e.preventDefault();
 });
 xpad.addEventListener('pointermove', e => {
   if (e.pointerId !== xs.id) return;
   const dx = e.clientX - xs.lx, dy = e.clientY - xs.ly, now = performance.now(), dts = Math.max(0.016, (now - xs.lt) / 1000);
   xs.lx = e.clientX; xs.ly = e.clientY; xs.lt = now;
+  if (xs.move) { xOff.x += dx; xOff.y += dy; xPlace(); return; }
   if (!xs.axis) {
     const tx = e.clientX - xs.x0, ty = e.clientY - xs.y0;
     if (Math.hypot(tx, ty) < 7) return;
-    const ax = { l: 'h', r: 'h', kh: 'h', u: 'v', d: 'v', kv: 'v' }[xs.zone];
-    xs.axis = ax || (Math.abs(tx) >= Math.abs(ty) ? 'h' : 'v');
-    xpad.classList.remove('turn', 'zoom'); xpad.classList.add(xs.axis === 'h' ? 'turn' : 'zoom'); spin.drag = xs.axis === 'h';
+    clearTimeout(xs.lp); xpad.classList.remove('arm');
+    const ax = { l: 'h', r: 'h', u: 'v', d: 'v' }[xs.zone];
+    xs.axis = xs.zone === 'c' ? (Math.abs(tx) >= Math.abs(ty) ? 'h' : 'v') : (Math.abs(tx) >= Math.abs(ty) * 1.6 ? 'h' : Math.abs(ty) >= Math.abs(tx) * 1.6 ? 'v' : ax);
+    xpad.classList.add(xs.axis === 'h' ? 'turn' : 'zoom'); spin.drag = xs.axis === 'h';
   }
   const k0 = xLocal(e)[2];                                 // screen px → design px
-  if (xs.axis === 'h') {
-    const k = 6.5 / Math.min(innerWidth, 700);            // one screen-width drag ≈ a full turn
-    spin.yaw += dx * k; spin.vel = THREE.MathUtils.clamp(dx * k / dts, -6, 6);
-    xs.kx = THREE.MathUtils.clamp(xs.kx0 + (e.clientX - xs.x0) * k0, -KTX, KTX);   // the L R knob rides under the finger
-  } else {                                                 // the zoom knob stays under the finger: its travel is ×1…×3
-    zoom.tgt = THREE.MathUtils.clamp(zoom.tgt * Math.exp(-dy * k0 * Math.log(ZMAX) / KTY), 1, ZMAX);
+  if (xs.axis === 'h') {                                   // the whole ruler = one full turn, the knob stays under the finger
+    const da = dx * k0 / (HX1 - HX0) * TAU;
+    spin.yaw += da; spin.vel = THREE.MathUtils.clamp(da / dts, -6, 6);
+  } else {                                                 // the whole ruler = ×1…×3
+    zoom.tgt = THREE.MathUtils.clamp(zoom.tgt * Math.exp(-dy * k0 * Math.log(ZMAX) / (VY1 - VY0)), 1, ZMAX);
+    zoom.z = zoom.tgt;
   }
 });
 const xEnd = e => {
   if (e.pointerId !== xs.id) return;
-  xs.id = null; spin.drag = false; xpad.classList.remove('act', 'turn', 'zoom');
-  if (xs.axis || e.type !== 'pointerup' || performance.now() - xs.t0 > 450) return;
+  clearTimeout(xs.lp);
+  xs.id = null; spin.drag = false; xpad.classList.remove('act', 'turn', 'zoom', 'arm'); xLive();
+  if (xs.move) { xs.move = false; xpad.classList.remove('move'); try { localStorage.setItem('xpadOff', JSON.stringify(xOff)); } catch (er) {} return; }
+  const ax = xs.axis; xs.axis = null;
+  if (ax === 'h') spin.vel *= 0.15;                         // the knob stays where the finger left it: hardly any coasting
+  if (ax || e.type !== 'pointerup' || performance.now() - xs.t0 > 450) return;
   const now = performance.now();
-  if (xs.zone === 'c') { if (now - xs.lastTap < 400) { xReset(); xFlash('c'); xs.lastTap = 0; } else xs.lastTap = now; }
-  else if (xs.zone.length === 1) { xs.lastTap = 0; xStep(xs.zone); }
+  if (xs.zone === 'c') { if (now - xs.lastTap < 400) { xReset(); xs.lastTap = 0; } else xs.lastTap = now; }
+  else { xs.lastTap = 0; xStep(xs.zone); }
 };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => xpad.addEventListener(ev, xEnd));
 xpad.addEventListener('keydown', e => {
   const z = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd' }[e.key];
-  if (z) { xStep(z); e.preventDefault(); } else if (e.key === 'Home' || e.key === '0') { xReset(); e.preventDefault(); }
+  if (z) { xStep(z); e.preventDefault(); } else if (e.key === 'Home' || e.key === '0') { xReset(); xLive(); e.preventDefault(); }
 });
-function showKnobs() { xpad.classList.add('on'); }
+function showKnobs() { xpad.classList.add('on'); xLive(); }
 function stepSpin(s, dt) {
   if (s.drag) return;
   s.yaw += s.vel * dt; s.vel *= Math.pow(0.04, dt);                  // a little inertia after the roll, then it stays put
@@ -736,7 +777,7 @@ function measureStage() {
     const z0 = AXIS.z, top = py(0, 10.6, 0), bot = Math.max(py(0, -18.5 - LOW_DROP, z0), py(0, -14.2 - LOW_DROP, z0 + 7.3), py(-7.4, -14.2 - LOW_DROP, z0), py(7.4, -14.2 - LOW_DROP, z0));   // rock bottom, snow lip
     view.stageH = Math.round(bot - top + 12); view.tgtY = H / 2 - top + 4;
     view.xpY = Math.round(py(0, XPAD_Y, z0) - top + 4);             // stage px: lower rock, just above the pipe
-    $('stage').style.height = view.stageH + 'px'; xpad.style.top = (view.xpY - XHY) + 'px';
+    $('stage').style.height = view.stageH + 'px'; xpad.style.top = (view.xpY - XHY) + 'px'; xPlace();
     const { Rpx } = hudMetrics(); $('wslot').style.height = Math.round(Rpx * 2.3 + 18) + 'px';
   }
 }
@@ -761,43 +802,70 @@ function syncView() {
   layoutHud();
 }
 
-/* ---------- light switch under the wreath (2D: cream rocker switch, ON / OFF) ---------- */
+/* ---------- day / night switch under the wreath — 19.12 п.9: a toggle like the user's picture: a light-grey pill bezel,
+   an orange track while the light is on (grey when off), a round knurled brushed-metal knob that snaps across ---------- */
 const lsw = new THREE.Group(); hud.add(lsw);
 const lswParts = {};
 (() => {
-  const cream = new THREE.MeshPhysicalMaterial({ color: '#f7f1e3', roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3 });
-  const plate = new THREE.Mesh(new RoundedBoxGeometry(64, 40, 6, 4, 4), cream); lsw.add(plate);
-  const well = new THREE.Mesh(new THREE.BoxGeometry(31, 24, 2), new THREE.MeshStandardMaterial({ color: '#3d352c', roughness: 0.8 }));
-  well.position.z = 2.4; lsw.add(well);
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#d9ceb6'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#2f2a24'; g.font = '800 46px Montserrat, Arial, sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OFF', 64, 66); g.fillText('ON', 192, 66);
-  const lt = new THREE.CanvasTexture(c); lt.colorSpace = THREE.SRGBColorSpace;
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(29, 22), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.7 }));
-  label.position.z = 3.45; lsw.add(label);
-  const rocker = new THREE.Mesh(new RoundedBoxGeometry(15, 23, 6, 3, 2), cream); rocker.position.z = 5.2; lsw.add(rocker);
-  const screwM = new THREE.MeshStandardMaterial({ color: '#cbbf9f', metalness: 0.6, roughness: 0.35 });
-  [-24.5, 24.5].forEach(x => { const s = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 1.2, 20), screwM); s.rotation.x = Math.PI / 2; s.position.set(x, 0, 3.2); lsw.add(s); });
-  lswParts.rocker = rocker; lswParts.cream = cream; lswParts.label = label.material;
+  const pill = (w, h, depth, bev) => {
+    const r = h / 2, s = new THREE.Shape();
+    s.absarc(-w / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5, false); s.absarc(w / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 28 });
+    g.translate(0, 0, -depth / 2); return g;
+  };
+  const bezelM = new THREE.MeshPhysicalMaterial({ color: '#c3c7cc', roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+  const bezel = new THREE.Mesh(pill(70, 36, 4, 2.2), bezelM); lsw.add(bezel);
+  const trackM = new THREE.MeshPhysicalMaterial({ color: '#ff6200', roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.2, emissive: '#ff5a00', emissiveIntensity: 0.28 });
+  const track = new THREE.Mesh(pill(60, 26, 1.2, 0.8), trackM); track.position.z = 4.4; lsw.add(track);
+  // an inner shadow along the top of the track, so it reads as a groove
+  const sc = document.createElement('canvas'); sc.width = 256; sc.height = 112; const sx = sc.getContext('2d');
+  const sg = sx.createLinearGradient(0, 0, 0, 112); sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(0.32, 'rgba(0,0,0,0)'); sg.addColorStop(0.85, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(255,255,255,.22)');
+  sx.fillStyle = sg; sx.beginPath(); sx.roundRect(2, 2, 252, 108, 54); sx.fill();
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shade.position.z = 5.9; lsw.add(shade);
+  // the knob: brushed concentric face, knurled rim
+  const fc = document.createElement('canvas'); fc.width = fc.height = 256; const fx = fc.getContext('2d');
+  const fg = fx.createRadialGradient(100, 90, 10, 128, 128, 128); fg.addColorStop(0, '#f4f6f8'); fg.addColorStop(0.55, '#c2c7cd'); fg.addColorStop(1, '#8e959c');
+  fx.fillStyle = fg; fx.fillRect(0, 0, 256, 256);
+  for (let r = 6; r < 128; r += 1.5) { fx.strokeStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '60,66,72'},${0.04 + Math.random() * 0.06})`; fx.beginPath(); fx.arc(128, 128, r, 0, 7); fx.stroke(); }
+  fx.fillStyle = 'rgba(0,0,0,.18)'; fx.beginPath(); fx.arc(128, 128, 20, 0, 7); fx.fill();
+  const faceT = new THREE.CanvasTexture(fc); faceT.colorSpace = THREE.SRGBColorSpace;
+  const knobGeo = new THREE.CylinderGeometry(12.2, 12.2, 7, 96, 1), kp = knobGeo.attributes.position;
+  for (let i = 0; i < kp.count; i++) {                       // knurling: 48 ridges round the rim
+    const x = kp.getX(i), z = kp.getZ(i), r = Math.hypot(x, z); if (r < 12) continue;
+    const a = Math.atan2(z, x), f = 1 + 0.045 * Math.sign(Math.sin(a * 48));
+    kp.setX(i, x * f); kp.setZ(i, z * f);
+  }
+  knobGeo.computeVertexNormals();
+  const rimM = new THREE.MeshStandardMaterial({ color: '#a7adb4', metalness: 0.85, roughness: 0.38 });
+  const faceM = new THREE.MeshStandardMaterial({ map: faceT, metalness: 0.75, roughness: 0.32 });
+  const knob = new THREE.Mesh(knobGeo, [rimM, faceM, faceM]); knob.rotation.x = Math.PI / 2; knob.position.z = 9.6; lsw.add(knob);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(13.5, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false }));
+  shadow.position.z = 6.0; lsw.add(shadow);
+  lswParts.knob = knob; lswParts.knobShadow = shadow; lswParts.track = trackM; lswParts.bezel = bezelM;
   // a tiny orange locator light, like on real switches: the only thing of it that shows in the dark
-  const led = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff9a3c', toneMapped: false }));
-  led.position.set(0, -15.5, 3.4); led.scale.z = 0.5; lsw.add(led);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff9a3c', toneMapped: false }));
+  led.position.set(0, -15.2, 2.6); led.scale.z = 0.5; lsw.add(led);
   const ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex(0.4), color: '#ff9a3c', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-  ledGlow.scale.setScalar(16); ledGlow.position.set(0, -15.5, 4); lsw.add(ledGlow);
+  ledGlow.scale.setScalar(14); ledGlow.position.set(0, -15.2, 3.2); lsw.add(ledGlow);
   lswParts.led = led; lswParts.ledGlow = ledGlow;
-  // a faint warm glow just round the edge of the plate (п.17)
-  const ec = document.createElement('canvas'); ec.width = 256; ec.height = 184; const eg = ec.getContext('2d');
+  // a faint warm glow just round the edge of the bezel (п.17)
+  const ec = document.createElement('canvas'); ec.width = 256; ec.height = 160; const eg = ec.getContext('2d');
   eg.shadowColor = 'rgba(255,214,150,1)'; eg.shadowBlur = 20; eg.strokeStyle = 'rgba(255,226,178,0.85)'; eg.lineWidth = 4;
-  eg.beginPath(); eg.roundRect ? eg.roundRect(32, 32, 192, 120, 12) : eg.rect(32, 32, 192, 120); eg.stroke(); eg.stroke();
+  eg.beginPath(); eg.roundRect(24, 26, 208, 108, 54); eg.stroke(); eg.stroke();
   const et = new THREE.CanvasTexture(ec); et.colorSpace = THREE.SRGBColorSpace;
-  const edge = new THREE.Mesh(new THREE.PlaneGeometry(256 / 3, 184 / 3), new THREE.MeshBasicMaterial({ map: et, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-  edge.position.z = -3.3; lsw.add(edge); lswParts.edge = edge;
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(256 / 2.97, 160 / 2.97), new THREE.MeshBasicMaterial({ map: et, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  edge.position.z = -3.6; lsw.add(edge); lswParts.edge = edge;
 })();
-function setSwitch(instant) {                  // day: rocker on the left, "ON" shows; night: rocker right, "OFF" shows
-  const r = lswParts.rocker, x = night ? 7.2 : -7.2, ry = night ? 0.28 : -0.28;
-  if (instant) { r.position.x = x; r.rotation.y = ry; return; }
-  gsap.to(r.position, { x, duration: 0.16, ease: 'power3.in' }); gsap.to(r.rotation, { y: ry, duration: 0.16, ease: 'power3.in' });
-  gsap.fromTo(lsw.rotation, { x: 0.25 }, { x: 0, duration: 0.6, ease: 'elastic.out(1,0.4)' });
+function setSwitch(instant) {                  // light on (day): knob right, orange track; off (night): knob left, grey
+  const k = lswParts.knob, x = night ? -17 : 17, c = new THREE.Color(night ? '#7d838a' : '#ff6200');
+  const move = { x, duration: 0.17, ease: 'back.out(2.2)' };
+  if (instant) { k.position.x = lswParts.knobShadow.position.x = x; lswParts.track.color.copy(c); lswParts.track.emissiveIntensity = night ? 0 : 0.28; return; }
+  gsap.to(k.position, move); gsap.to(lswParts.knobShadow.position, { ...move, x: x + 1 });
+  gsap.fromTo(k.rotation, { y: 0 }, { y: (night ? 1 : -1) * Math.PI * 0.6, duration: 0.17, ease: 'power2.out' });   // the knurled knob rolls across
+  gsap.to(lswParts.track.color, { r: c.r, g: c.g, b: c.b, duration: 0.14 });
+  gsap.to(lswParts.track, { emissiveIntensity: night ? 0 : 0.28, duration: 0.14 });
+  gsap.fromTo(lsw.rotation, { x: 0.18 }, { x: 0, duration: 0.5, ease: 'elastic.out(1,0.45)' });
 }
 
 function gradTex(stops) {
@@ -1064,11 +1132,94 @@ function clayify(root) {
   const sg = world.getObjectByName('SD_gf_gl0');
   if (glass && sg) { sg.material = glass; sg.castShadow = false; sg.renderOrder = 2; }
 }
-/* правки 18.12: за зданием справа (если смотреть на тыл) вместо ёлки — тёмно-серый контейнер на 1100 л на четырёх
-   колёсиках (по референсу). Крышка не закрывается: из бака торчит картон. Модель собрана здесь же из примитивов. */
+/* правки 19.12 (макет пользователя): тыл здания. Слева направо, если смотреть на тыл: мусорный бак у края (вместо ёлки
+   FirB005), фургон, курилка — только навес на стойках, внутри скамейка и большая уличная пепельница, одна задняя дверь,
+   затем Porsche, Skoda и GLE до самого правого края (там, где стояла ёлка FirB004). Старая дверь с табличкой EXIT и
+   серые ворота закрыты штукатуркой; парковка переложена на всю ширину. Всё собрано здесь же из примитивов. */
+const BACK = { lotX0: -5.06, lotX1: 4.02, lotZ0: -9.72, lotZ1: -6.06, lotY: 0.405,
+  cars: { gle: -4.36, superb: -2.9, panamera: -1.45, van: 3.3, gls: -4.36 },   // car centres (x); the van stays left of the shelter
+  shelter: [0.42, 2.46], door: 0.0, bin: [4.56, -7.5] };
+const backBits = (() => {
+  const own = n => { let m = null; world.traverse(o => { if (!m && o.isMesh) [].concat(o.material).forEach(x => { if (!m && x.name === n) m = x; }); }); return m; };
+  const mBand = own('Plaster_Band'), mCream = own('Plaster_Cream'), mGraph = own('Panel_Graphite'), mAsph = own('Asphalt'),
+    mPaint = own('Paint_White'), mSnow = own('Snow'), mExit = own('Exit_Green'), mSteelW = own('Steel');
+  const hide = n => { const o = world.getObjectByName(n); if (!o) return; o.visible = false; o.traverse(m => { const i = solid.indexOf(m); if (i >= 0) solid.splice(i, 1); }); };
+  ['FirB004', 'FirB005', 'FAC_greydoor', 'PARK_lot', 'PARK_drift_C1', 'PARK_drift_C2'].forEach(hide);
+  const g = new THREE.Group(); g.name = 'BackYard'; world.add(g);
+  const box = (sx, sy, sz, m, x, y, z, parent = g, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz);
+    o.castShadow = o.receiveShadow = true; parent.add(o); solid.push(o); return o; };
+  // the old exit door (+ its sign and handle) and the grey gate disappear under plaster: grey band below 2.04 m, white above
+  for (const [x0, x1] of [[3.6, 4.65], [-0.86, 0.86]]) box(x1 - x0, 2.2, 0.1, mBand, (x0 + x1) / 2, 1.1, -6.06);
+  // the parking: asphalt laid over the snow's own relief (like the old lot) across the whole back, fresh bay lines
+  const snowGround = ['IslandSnow'].map(n => world.getObjectByName(n)).filter(Boolean), gr = new THREE.Raycaster();
+  world.updateMatrixWorld(true);
+  const hAt = (x, z) => { gr.set(world.localToWorld(new V(x, 6, z)), new V(0, -1, 0)); gr.far = 20;
+    const h = gr.intersectObjects(snowGround, true)[0]; return h ? world.worldToLocal(h.point.clone()).y : BACK.lotY - 0.05; };
+  const drape = (geo, lift) => { const p = geo.attributes.position;           // a flat XZ plane laid onto the snow
+    for (let i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)) + lift); geo.computeVertexNormals(); return geo; };
+  const plane = (x0, x1, z0, z1, nx, nz) => { const gg = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); gg.rotateX(-Math.PI / 2); gg.translate((x0 + x1) / 2, 0, (z0 + z1) / 2); return gg; };
+  const lot = new THREE.Mesh(drape(plane(BACK.lotX0, BACK.lotX1, BACK.lotZ0, BACK.lotZ1, 46, 20), 0.045), mAsph);
+  lot.receiveShadow = true; lot.name = 'PARK_lot2'; g.add(lot); solid.push(lot);
+  const lineZ0 = -6.35, lineZ1 = -9.5;
+  const stripe = (x0, x1, z0, z1, nx, nz) => { const o = new THREE.Mesh(drape(plane(x0, x1, z0, z1, nx, nz), 0.052), mPaint); o.receiveShadow = true; g.add(o); };
+  for (const x of [-5.05, -3.63, -2.175, -0.72, 2.62, 3.96]) stripe(x - 0.03, x + 0.03, lineZ1, lineZ0, 1, 16);
+  for (const [x0, x1] of [[-5.05, -0.72], [2.62, 3.96]]) stripe(x0, x1, lineZ1 - 0.03, lineZ1 + 0.03, 20, 1);
+  BACK.lotY = hAt(1.4, -6.8) + 0.045;                        // the shelter stands on the asphalt
+  // the one back door, next to the shelter: graphite leaf in a frame, a steel push bar, a small green EXIT sign
+  const dx = BACK.door;
+  box(1.0, 2.12, 0.06, mGraph, dx, 1.06, -6.13);                                  // frame
+  box(0.86, 1.98, 0.05, new THREE.MeshStandardMaterial({ name: 'Door_Back', color: '#5d626a', roughness: 0.5, metalness: 0.3 }), dx, 1.0, -6.16);
+  box(0.62, 0.035, 0.04, mSteelW || mGraph, dx, 0.98, -6.21);                      // push bar
+  for (const s of [-1, 1]) box(0.035, 0.07, 0.05, mSteelW || mGraph, dx + s * 0.3, 0.98, -6.2);
+  if (mExit) box(0.22, 0.09, 0.04, mExit, dx, 2.24, -6.13);
+  // the smoking shelter: a mono-pitch canopy on four square posts (no side panels), a bench and a big street ashtray
+  const [sx0, sx1] = BACK.shelter, sw = sx1 - sx0, scx = (sx0 + sx1) / 2, zB = -6.12, zF = -7.42, hB = 2.42, hF = 2.22;
+  const frameM = new THREE.MeshStandardMaterial({ name: 'Fig_shelterFrame', color: '#5e6267', roughness: 0.45, metalness: 0.55 });
+  const roofM = new THREE.MeshStandardMaterial({ name: 'Shelter_Roof', color: '#d9e6ee', roughness: 0.25, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
+  for (const x of [sx0 + 0.04, sx1 - 0.04]) {
+    box(0.07, hF, 0.07, frameM, x, BACK.lotY + hF / 2, zF + 0.04);
+    box(0.07, hB, 0.07, frameM, x, BACK.lotY + hB / 2, zB - 0.04);
+    box(0.05, 0.05, zB - zF, frameM, x, BACK.lotY + 0.9, (zB + zF) / 2);         // the side rail people lean on
+  }
+  const roof = new THREE.Group(); roof.position.set(scx, BACK.lotY + (hB + hF) / 2 + 0.03, (zB + zF) / 2);
+  roof.rotation.x = -Math.atan2(hB - hF, zB - zF); g.add(roof);
+  const rl = Math.hypot(zB - zF, hB - hF) + 0.16;
+  box(sw + 0.12, 0.07, 0.07, frameM, 0, 0, rl / 2, roof); box(sw + 0.12, 0.07, 0.07, frameM, 0, 0, -rl / 2, roof);
+  for (const x of [-0.5, -1 / 6, 1 / 6, 0.5]) box(0.06, 0.06, rl, frameM, x * (sw + 0.06), 0, 0, roof);
+  const pane = new THREE.Mesh(new THREE.BoxGeometry(sw + 0.06, 0.012, rl - 0.04), roofM); pane.position.y = 0.04; pane.renderOrder = 2; roof.add(pane);
+  if (mSnow) {                                                                    // snow lying on the panes, thinner at the edges
+    const sn = new THREE.Mesh(new RoundedBoxGeometry(sw - 0.1, 0.06, rl - 0.22, 2, 0.03), mSnow); sn.position.y = 0.075; sn.castShadow = true; roof.add(sn);
+  }
+  const wood = new THREE.MeshStandardMaterial({ name: 'Fig_benchWood', color: '#8a5a34', roughness: 0.75 });
+  const bench = new THREE.Group(); bench.position.set(scx - 0.12, BACK.lotY, zB - 0.42); g.add(bench);
+  const bl = 1.25;
+  for (let i = 0; i < 3; i++) box(bl, 0.035, 0.11, wood, 0, 0.45, -0.13 + i * 0.125, bench);
+  for (let i = 0; i < 2; i++) box(bl, 0.1, 0.03, wood, 0, 0.62 + i * 0.13, 0.2, bench, -0.12);
+  for (const s of [-1, 1]) {
+    box(0.05, 0.45, 0.05, frameM, s * (bl / 2 - 0.12), 0.225, -0.14, bench); box(0.05, 0.85, 0.05, frameM, s * (bl / 2 - 0.12), 0.425, 0.2, bench, -0.12);
+    box(0.05, 0.04, 0.4, frameM, s * (bl / 2 - 0.12), 0.43, 0.03, bench);
+  }
+  const steelM = new THREE.MeshStandardMaterial({ name: 'Fig_ashSteel', color: '#9da3a9', roughness: 0.32, metalness: 0.85 });
+  const ash = new THREE.Group(); ash.position.set(sx1 - 0.3, BACK.lotY, zF + 0.42); g.add(ash);
+  const cyl = (r0, r1, h, m, y, seg = 28) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m); o.position.y = y; o.castShadow = o.receiveShadow = true; ash.add(o); solid.push(o); return o; };
+  cyl(0.19, 0.2, 0.86, steelM, 0.45);                                             // the bin body
+  cyl(0.205, 0.205, 0.03, frameM, 0.05); cyl(0.205, 0.205, 0.03, frameM, 0.86);    // rings
+  cyl(0.2, 0.2, 0.05, new THREE.MeshStandardMaterial({ name: 'Fig_ashTop', color: '#2b2d30', roughness: 0.6, metalness: 0.4 }), 0.9);   // the ashtray top
+  cyl(0.15, 0.15, 0.012, new THREE.MeshStandardMaterial({ name: 'Fig_ashSand', color: '#b9ad97', roughness: 0.95 }), 0.928);
+  cyl(0.06, 0.06, 0.03, frameM, 0.955);
+  for (let i = 0; i < 4; i++) { const b = box(0.05, 0.006, 0.008, new THREE.MeshStandardMaterial({ name: 'Fig_butt', color: '#e9e1cf' }), Math.cos(i * 1.7) * 0.09, 0.938, Math.sin(i * 1.7) * 0.09, ash, 0, i * 1.3, 0); }
+  return { g, roof, bench, ash };
+})();
+function parkCar(car) {                                    // move a parked car (old or fal) to its new bay
+  const key = car.name.replace(/^CAR_/, ''), x = BACK.cars[key]; if (x === undefined) return;
+  const c = new THREE.Box3().setFromObject(car).getCenter(new V()); world.worldToLocal(c);
+  car.position.x += x - c.x;
+}
+world.children.filter(o => /^CAR_/.test(o.name)).forEach(parkCar);
+/* правки 18.12/19.12: тёмно-серый контейнер на 1100 л на четырёх колёсиках (по референсу), у левого края тыла. Крышка
+   одна, цельная; закрыта примерно на 80 %: из-под неё по краю торчит картон, который не даёт ей лечь. */
 const trashBin = (() => {
-  const fir = world.getObjectByName('FirB004'); if (!fir) return null;
-  fir.visible = false; fir.traverse(o => { const i = solid.indexOf(o); if (i >= 0) solid.splice(i, 1); });
   const g = new THREE.Group(); g.name = 'TrashBin';
   const plastic = new THREE.MeshStandardMaterial({ name: 'Fig_binBody', color: '#5b6066', roughness: 0.6, metalness: 0 });
   const plastic2 = new THREE.MeshStandardMaterial({ name: 'Fig_binLid', color: '#686d73', roughness: 0.52, metalness: 0 });
@@ -1113,33 +1264,23 @@ const trashBin = (() => {
     add(new THREE.CylinderGeometry(0.075, 0.075, 0.045, 18), rubber, sx * 0.33, 0.075, sz * 0.22 + 0.02, 0, 0, Math.PI / 2);
     add(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 12), steel, sx * 0.33, 0.075, sz * 0.22 + 0.02, 0, 0, Math.PI / 2);
   }
-  // cardboard first (the lid rests on it): flat sheets and an open box, sticking out over the front and one side
-  const sheet = (w, h, m, x, y, z, rx, ry, rz) => { const s = add(new THREE.BoxGeometry(w, h, 0.014), [cardEdge, cardEdge, cardEdge, cardEdge, m, m], x, y, z, rx, ry, rz); return s; };
-  sheet(0.62, 0.5, cardM[0], -0.08, Y0 + H + 0.1, 0.16, -0.62, 0.08, 0.06);
-  sheet(0.5, 0.56, cardM[2], -0.22, Y0 + H + 0.02, 0.36, -1.25, 0.12, 0.1);             // sticks out under the lid's front edge
-  sheet(0.55, 0.42, cardM[1], 0.16, Y0 + H + 0.06, 0.24, -0.9, -0.2, -0.1);
-  sheet(0.48, 0.38, cardM[2], 0.34, Y0 + H + 0.12, -0.06, -0.15, 1.35, -0.38);
-  const box = new THREE.Group(); box.position.set(-0.2, Y0 + H + 0.04, -0.06); box.rotation.set(0.12, 0.5, 0.2); g.add(box);   // an open carton
-  const bw = 0.34, bh = 0.26, bd = 0.28;
-  add(new THREE.BoxGeometry(bw, 0.012, bd), cardM[1], 0, -bh / 2, 0, 0, 0, 0, box);
-  add(new THREE.BoxGeometry(bw, bh, 0.012), cardM[0], 0, 0, bd / 2, 0, 0, 0, box); add(new THREE.BoxGeometry(bw, bh, 0.012), cardM[2], 0, 0, -bd / 2, 0, 0, 0, box);
-  add(new THREE.BoxGeometry(0.012, bh, bd), cardM[1], bw / 2, 0, 0, 0, 0, 0, box); add(new THREE.BoxGeometry(0.012, bh, bd), cardM[0], -bw / 2, 0, 0, 0, 0, 0, box);
-  add(new THREE.BoxGeometry(bw, 0.012, bd * 0.5), cardM[2], 0, bh / 2 + 0.06, bd / 2 + 0.05, 0.9, 0, 0, box);      // flaps
-  add(new THREE.BoxGeometry(0.012, bd * 0.45, bd), cardM[0], bw / 2 + 0.06, bh / 2 + 0.04, 0, 0, 0, -0.8, box);
-  // the lid: two halves hinged at the back, propped open by the cardboard
-  const hinge = new THREE.Group(); hinge.position.set(0, Y0 + H + 0.035, -D / 2 - 0.03); hinge.rotation.x = -0.36; g.add(hinge);
-  for (const sx of [-1, 1]) {
-    const half = new THREE.Group(); half.position.x = sx * (W + 0.08) / 4; half.rotation.x = sx < 0 ? 0 : 0.12; hinge.add(half);
-    add(new RoundedBoxGeometry((W + 0.08) / 2 - 0.006, 0.045, D + 0.1, 2, 0.018), plastic2, 0, 0.02, (D + 0.1) / 2, 0, 0, 0, half);
-    add(new RoundedBoxGeometry((W + 0.08) / 2 - 0.12, 0.03, D * 0.6, 2, 0.012), plastic2, 0, 0.055, D * 0.52, 0, 0, 0, half);   // raised flat
-    add(new THREE.BoxGeometry(0.1, 0.03, 0.05), plastic, 0, 0.03, D + 0.1, 0, 0, 0, half);                         // grip
-    if (snowM) add(new RoundedBoxGeometry((W + 0.08) / 2 - 0.1, 0.03, D * 0.55, 2, 0.014), snowM, 0, 0.08, D * 0.5, 0, 0, 0, half);
-  }
-  if (snowM) { add(new RoundedBoxGeometry(0.4, 0.025, 0.2, 2, 0.012), snowM, -0.2, 0.02, 0, 0, 0, 0, box); }
-  // stand on the ground where the fir was; front (handles) towards the back of the building's viewer
-  const rc = new THREE.Raycaster(new V(-4.7, 6, -7.55), new V(0, -1, 0)); world.updateMatrixWorld(true);
+  // the lid: one piece, hinged at the back, lifted ~6° — about 80 % closed
+  const LA = 0.1, top = Y0 + H + 0.035, hz = -D / 2 - 0.03;
+  const lidY = z => top + (z - hz) * Math.tan(LA);                // the lid's underside above a point of the bin
+  const hinge = new THREE.Group(); hinge.position.set(0, top, hz); hinge.rotation.x = -LA; g.add(hinge);
+  add(new RoundedBoxGeometry(W + 0.08, 0.045, D + 0.1, 2, 0.018), plastic2, 0, 0.022, (D + 0.1) / 2, 0, 0, 0, hinge);
+  add(new RoundedBoxGeometry(W - 0.1, 0.03, D * 0.6, 2, 0.012), plastic2, 0, 0.055, D * 0.52, 0, 0, 0, hinge);            // raised flat
+  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.12, 0.03, 0.05), plastic, s * 0.26, 0.03, D + 0.1, 0, 0, 0, hinge);   // grips
+  if (snowM) add(new RoundedBoxGeometry(W - 0.14, 0.035, D * 0.55, 2, 0.016), snowM, 0, 0.085, D * 0.5, 0, 0, 0, hinge);
+  // cardboard under it: flat sheets slipping out of the gap at the front and one corner sticking out at the side
+  const sheet = (w, h, m, x, y, z, rx, ry, rz) => add(new THREE.BoxGeometry(w, h, 0.014), [cardEdge, cardEdge, cardEdge, cardEdge, m, m], x, y, z, rx, ry, rz);
+  sheet(0.7, 0.56, cardM[0], -0.04, Y0 + H + 0.035, 0.22, -Math.PI / 2 + 0.06, 0.06, 0);           // its front edge pokes ~10 cm out
+  sheet(0.5, 0.42, cardM[1], 0.33, Y0 + H + 0.0, 0.02, -Math.PI / 2 + 0.04, 0.42, 0);            // a corner out of the right side
+  sheet(0.44, 0.3, cardM[2], -0.26, Y0 + H + 0.055, 0.34, -Math.PI / 2 + 0.08, -0.35, 0.05);     // a smaller one on top, at the front
+  console.assert(lidY(0.5) > Y0 + H + 0.08, 'bin lid clears the cardboard');
+  const rc = new THREE.Raycaster(new V(BACK.bin[0], 6, BACK.bin[1]), new V(0, -1, 0)); world.updateMatrixWorld(true);
   const hit = rc.intersectObjects(solid, false).find(h => h.object.visible && !/^(CAR_|Fir)/.test(h.object.name));
-  g.position.set(-4.7, hit ? world.worldToLocal(hit.point.clone()).y - 0.02 : 0.2, -7.55); g.rotation.y = Math.PI + 0.32; g.scale.setScalar(1.05);
+  g.position.set(BACK.bin[0], hit ? world.worldToLocal(hit.point.clone()).y - 0.02 : 0.2, BACK.bin[1]); g.rotation.y = Math.PI - 0.3; g.scale.setScalar(1.05);
   world.add(g); g.traverse(o => { if (o.isMesh) solid.push(o); });
   return g;
 })();
@@ -1166,8 +1307,9 @@ const wreathTex = (() => {
 const winU = { uN: { value: 0 }, uDusk: { value: 1 }, uT: { value: 0 }, uSeed: { value: Math.random() }, tWreath: { value: wreathTex } };   // uSeed: round 7 п.10, a new mix of lit rooms on every visit
 const winMat = new THREE.ShaderMaterial({
   uniforms: winU,
-  vertexShader: `attribute vec2 uv1; attribute vec2 uv2; varying vec2 vUv; varying vec2 vSeed; varying vec2 vSize; varying vec3 vDir;
+  vertexShader: `attribute vec2 uv1; attribute vec2 uv2; varying vec2 vUv; varying vec2 vSeed; varying vec2 vSize; varying vec3 vDir; varying vec3 vOP; varying vec3 vON;
     void main() {
+      vOP = position; vON = normal;
       vUv = vec2(uv.x, 1.0 - uv.y); vSeed = vec2(uv1.x, 1.0 - uv1.y);       // glTF flips v
       vSize = vec2(uv2.x, 1.0 - uv2.y);                                     // pane size in metres (0 on old panes)
       vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -1176,7 +1318,7 @@ const winMat = new THREE.ShaderMaterial({
       vDir = vec3(dot(od, T), od.y, dot(od, N));
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
-  fragmentShader: `uniform float uN, uDusk, uT, uSeed; uniform sampler2D tWreath; varying vec2 vUv; varying vec2 vSeed; varying vec2 vSize; varying vec3 vDir;
+  fragmentShader: `uniform float uN, uDusk, uT, uSeed; uniform sampler2D tWreath; varying vec2 vUv; varying vec2 vSeed; varying vec2 vSize; varying vec3 vDir; varying vec3 vOP; varying vec3 vON;
     float h1(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
     float sdCap(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - r; }
     float sdBox(vec2 p, vec2 c, vec2 b, float r) { vec2 q = abs(p - c) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -1211,6 +1353,44 @@ const winMat = new THREE.ShaderMaterial({
       }
       return d;
     }
+    // 19.12 п.12: a colleague at the computer, seen from behind against the glowing screen: hair, ears, collar,
+    // shirt, the office chair in front of the back; colours from the seed, lit by the room, a rim of screen light
+    vec4 worker(vec2 q, float s, float tt, vec3 L, vec3 rimC) {
+      float s2 = fract(s * 7.7 + 0.3), s3 = fract(s * 13.1 + 0.7), s4 = fract(s * 3.3 + 0.1);
+      vec3 hairC = s < 0.25 ? vec3(0.1, 0.065, 0.04) : s < 0.45 ? vec3(0.035, 0.03, 0.025) : s < 0.62 ? vec3(0.62, 0.48, 0.28) : s < 0.8 ? vec3(0.34, 0.18, 0.08) : vec3(0.5, 0.48, 0.46);
+      vec3 shirtC = s2 < 0.2 ? vec3(0.86, 0.87, 0.89) : s2 < 0.4 ? vec3(0.42, 0.58, 0.8) : s2 < 0.55 ? vec3(0.13, 0.17, 0.32) : s2 < 0.7 ? vec3(0.42, 0.43, 0.45) : s2 < 0.85 ? vec3(0.5, 0.13, 0.15) : vec3(0.2, 0.36, 0.26);
+      vec3 skinC = s3 < 0.5 ? vec3(0.86, 0.65, 0.53) : s3 < 0.8 ? vec3(0.72, 0.52, 0.38) : vec3(0.44, 0.3, 0.21);
+      bool longH = s4 < 0.42;
+      vec2 hc = vec2(0.004 * sin(tt * 0.9 + s * 6.0) + 0.006 * sin(tt * 0.23), 0.705 + 0.003 * sin(tt * 1.7 + s * 3.0));
+      float dHead = (length((q - hc) / vec2(0.05, 0.06)) - 1.0) * 0.05;
+      float dEar = min(length(q - hc - vec2(-0.05, -0.006)), length(q - hc - vec2(0.05, -0.006))) - 0.011;
+      float dHairL = longH ? sdBox(q, hc + vec2(0.0, -0.065), vec2(0.06, 0.055), 0.04) : 1.0;
+      float dNeck = sdBox(q, vec2(hc.x * 0.5, 0.635), vec2(0.024, 0.03), 0.01);
+      float dTorso = min(sdBox(q, vec2(0.0, 0.515), vec2(0.1, 0.1), 0.045), sdCap(q, vec2(-0.082, 0.585), vec2(0.082, 0.585), 0.03));
+      float mo = 0.007 * sin(tt * 2.3 + s * 9.0) * step(0.5, fract(tt * 0.11 + s));
+      float dArmL = sdCap(q, vec2(-0.1, 0.57), vec2(-0.125, 0.46), 0.028);
+      float dArmR = min(sdCap(q, vec2(0.1, 0.57), vec2(0.14, 0.47), 0.028), sdCap(q, vec2(0.14, 0.47), vec2(0.195 + mo, 0.452), 0.023));
+      float dBody = min(min(dTorso, min(dArmL, dArmR)), min(dNeck, min(min(dHead, dEar), dHairL)));
+      float dChair = min(sdBox(q, vec2(0.0, 0.47), vec2(0.09, 0.085), 0.032), sdBox(q, vec2(0.0, 0.37), vec2(0.11, 0.017), 0.008));
+      dChair = min(dChair, sdCap(q, vec2(0.0, 0.35), vec2(0.0, 0.08), 0.012));
+      dChair = min(dChair, min(sdCap(q, vec2(-0.12, 0.06), vec2(0.12, 0.06), 0.011), min(length(q - vec2(-0.12, 0.035)), length(q - vec2(0.12, 0.035))) - 0.02));
+      float aa = max(fwidth(q.x) * 1.4, 0.0012);
+      float aB = 1.0 - smoothstep(-aa, aa, dBody);
+      vec3 cb = shirtC * (0.72 + 0.38 * smoothstep(0.4, 0.62, q.y)) * (0.9 + 0.1 * cos(q.x * 30.0));
+      if (dTorso < 0.0 && q.y > 0.598 && abs(q.x) < 0.032) cb = shirtC * 1.05;                    // the collar
+      if (dArmR < 0.0 && q.x > 0.18) cb = skinC * 0.9;                                           // the hand on the mouse
+      if (dNeck < 0.0 || dEar < 0.0) cb = skinC * 0.82;
+      if (dHead < 0.0 || dHairL < 0.0) {
+        cb = hairC * (0.78 + 0.42 * smoothstep(-0.05, 0.05, q.y - hc.y)) * (0.92 + 0.08 * sin(q.x * 260.0 + q.y * 40.0));
+        if (!longH && dHead < 0.0 && q.y < hc.y - 0.038) cb = mix(cb, skinC * 0.8, 0.75);          // short hair: the nape
+      }
+      cb = cb * L + rimC * smoothstep(-0.016, 0.0, dBody) * 0.6;
+      float aC = 1.0 - smoothstep(-aa, aa, dChair);
+      vec3 cc = vec3(0.055, 0.06, 0.065) * (0.75 + 0.5 * smoothstep(0.33, 0.55, q.y));
+      if (dChair < 0.0 && abs(q.y - 0.47) < 0.07 && abs(q.x) < 0.07) cc *= 1.0 + 0.3 * step(0.5, fract((q.x + q.y) * 90.0));   // mesh back
+      cc = cc * L + rimC * smoothstep(-0.012, 0.0, dChair) * 0.3;
+      return vec4(mix(cb, cc, aC), max(aB, aC));
+    }
     float sl(float a, float b) { return abs(b) < 1e-4 ? 1e4 : a / b; }
     void main() {
       float seed = vSeed.x, kind = vSeed.y;
@@ -1225,14 +1405,17 @@ const winMat = new THREE.ShaderMaterial({
       float on = step(0.5, fract(r2 + uSeed));            // round 7 п.10: at night half the rooms are lit, half dark, mixed at random
       float n = max(uN, uDusk * 0.8 * step(0.34, fract(h1(seed * 3.7 + 6.0) + uSeed * 1.618)) * on);   // dusk: a third, all of them among the night's lit rooms
       vec3 wall = r1 < 0.45 ? vec3(0.78, 0.71, 0.58) : r1 < 0.8 ? vec3(0.66, 0.72, 0.66) : vec3(0.82, 0.8, 0.76);
-      vec3 col;
+      vec3 col; float scr = 0.0, su = 0.0, sv = 0.0, sk = 0.0;
       if (t == tz) {                                       // back wall: desk, screens, a picture or the wreath
         col = wall;
         float desk = shop ? 0.55 : 0.42;
         if (h.y < desk) col = vec3(0.3, 0.21, 0.14) * (0.85 + 0.15 * step(0.5, fract(h.x * 1.3 + r4)));
         else if (h.y < desk + 0.03) col = vec3(0.55, 0.42, 0.3);
         float mx = fract(h.x / 0.62 + r3) - 0.5;
-        if (abs(mx) < 0.17 && h.y > desk + 0.05 && h.y < desk + 0.3) col = vec3(0.05, 0.06, 0.08) + n * vec3(0.08, 0.12, 0.2);
+        if (abs(mx) < 0.17 && h.y > desk + 0.05 && h.y < desk + 0.3) {
+          col = vec3(0.05, 0.06, 0.08) + n * vec3(0.08, 0.12, 0.2);
+          if (!shop && abs(mx) < 0.152 && h.y > desk + 0.068 && h.y < desk + 0.285) { scr = 1.0; su = mx / 0.304 + 0.5; sv = (h.y - desk - 0.068) / 0.217; sk = fract(seed * 17.0 + floor(h.x / 0.62 + r3) * 0.37); }
+        } else if (abs(mx) < 0.025 && h.y > desk + 0.02 && h.y < desk + 0.05) col = vec3(0.08, 0.085, 0.09);
         vec2 wu = (vec2(h.x - (r4 - 0.5) * 0.3, h.y - RH * 0.7)) / (shop ? 0.75 : 0.55) + 0.5;
         if (wreath && wu.x > 0.0 && wu.x < 1.0 && wu.y > 0.0 && wu.y < 1.0) { vec4 w = texture2D(tWreath, vec2(wu.x, 1.0 - wu.y)); col = mix(col, w.rgb * 0.9, w.a); }
         else if (!wreath && r2 > 0.55 && abs(h.x - (r4 - 0.5) * 0.4) < 0.2 && abs(h.y - RH * 0.72) < 0.14) col = mix(col, vec3(0.25, 0.4, 0.55), 0.6);
@@ -1245,8 +1428,35 @@ const winMat = new THREE.ShaderMaterial({
       vec3 dayL = vec3(0.2, 0.21, 0.23) * (0.5 + 0.5 * (1.0 + h.z / RD));
       col *= mix(dayL, warm * lit * 0.95, n);
       if (t == ty && d.y > 0.0) col += vec3(1.0, 0.85, 0.6) * smoothstep(0.28, 0.0, length(h.xz - lamp.xz)) * (0.25 * (1.0 - n) + 0.03 + 1.4 * n * on);
-      float r5 = h1(seed * 7.31 + 9.0);
-      if (r5 < 0.62) {                                      // somebody is in: dark against the warm light at night, faint by day
+      if (scr > 0.5) {                                      // the screens glow in the lit rooms: a window, a header, lines of text
+        vec3 sc0 = sk < 0.45 ? vec3(0.76, 0.85, 0.98) : sk < 0.8 ? vec3(0.93, 0.94, 0.96) : vec3(0.22, 0.38, 0.62);
+        if (sv > 0.86) sc0 *= 0.55;
+        float row = floor(sv * 12.0), ln = step(0.45, fract(sv * 12.0)) * step(0.1, su) * step(su, 0.18 + 0.72 * h1(row + sk * 50.0)) * step(sv, 0.8);
+        sc0 = mix(sc0, sc0 * 0.42, ln);
+        if (sk > 0.6 && su > 0.62 && sv < 0.8) sc0 = mix(sc0, vec3(0.3, 0.55, 0.85), 0.5 * step(0.5, fract(su * 6.0 + sv * 2.0)));
+        col = mix(col, sc0 * 1.1, n * on);
+      }
+      float r5 = h1(seed * 7.31 + 9.0), r6 = h1(seed * 8.17 + 2.0);
+      bool atPC = !shop && r5 < (on > 0.5 ? 0.9 : 0.3);
+      if (atPC) {                                           // 19.12 п.12: at the computer, back to the window
+        float sc = 1.0, tt = uT + seed * 37.0, Dp = RD - 0.34, tp = sl(-Dp, d.z);
+        if (tp < t) {
+          vec3 hp = p + d * tp;
+          float lim = RW * 0.5 - 0.3;
+          float kx = floor((h1(seed * 4.3 + 1.0) - 0.5) * (RW - 0.8) / 0.62 + r3);
+          float px = (kx + 0.5 - r3) * 0.62; if (abs(px) > lim) px -= sign(px) * 0.62;
+          vec2 lp = vec2(px, Dp - RD * 0.5);
+          vec3 Lp = mix(vec3(0.32, 0.33, 0.35), warm * (0.3 + 0.75 / (1.0 + dot(lp, lp) * 1.1)) * (0.7 + 0.35 * r3) * on * 1.05, n);
+          vec3 rimC = vec3(0.62, 0.78, 1.0) * (0.06 + 0.9 * n * on);
+          vec4 w = worker(vec2(hp.x - px, hp.y) / sc, r6, tt, Lp, rimC);
+          float px2 = px + (px > 0.0 ? -0.62 : 0.62);
+          if (r6 > 0.5 && abs(px2) < lim + 0.05) {
+            vec4 w2 = worker(vec2(hp.x - px2, hp.y), fract(r6 * 5.3 + 0.2), tt + 11.0, Lp, rimC);
+            w = vec4(mix(w2.rgb, w.rgb, w.a), max(w.a, w2.a));
+          }
+          col = mix(col, w.rgb, w.a);
+        }
+      } else if (r5 < 0.62) {                               // somebody is in: dark against the warm light at night, faint by day
         float kp = fract(r5 * 7.13 + seed * 3.1), sc = shop ? 1.3 : 1.0, tt = uT + seed * 37.0;
         float Dp = kp >= 0.4 && kp < 0.7 ? RD - 0.32 : mix(0.4, RD - 0.45, h1(seed * 2.7 + 3.0));
         float tp = sl(-Dp, d.z);
@@ -1260,8 +1470,19 @@ const winMat = new THREE.ShaderMaterial({
           col = mix(col, vec3(0.035, 0.027, 0.022), pa * mix(0.42, 0.9 * on, n));
         }
       }
-      float bf = r3 < 0.6 ? 0.12 + 0.38 * r4 : 0.0;                 // roller blind pulled part-way down
-      if (vUv.y > 1.0 - bf) col = vec3(0.86, 0.86, 0.84) * mix(vec3(0.66, 0.68, 0.72), warm * (0.04 + 0.7 * on), n);
+      if (vON.z > 0.5) {
+        float bf = r3 < 0.6 ? 0.12 + 0.38 * r4 : 0.0;               // roller blind pulled part-way down
+        if (vUv.y > 1.0 - bf) col = vec3(0.86, 0.86, 0.84) * mix(vec3(0.66, 0.68, 0.72), warm * (0.04 + 0.7 * on), n);
+      } else {                                              // 19.12 п.6: back and sides — dark solid blinds, half or three quarters down
+        float rb = h1(seed * 19.3 + 5.0), bf = rb < 0.78 ? (h1(seed * 23.1 + 7.0) < 0.5 ? 0.5 : 0.75) : 0.0;
+        if (vUv.y > 1.0 - bf) {
+          float sy = fract((1.0 - vUv.y) * W.y / 0.032);
+          vec3 bc = vec3(0.014, 0.016, 0.02) * (0.7 + 0.5 * sin(sy * 3.1416));
+          bc += warm * on * n * 0.03 * (1.0 - smoothstep(0.0, 0.12, sy));                   // a line of light between the slats
+          if (vUv.y < 1.0 - bf + 0.035) bc = vec3(0.03, 0.032, 0.036);                     // bottom rail
+          col = bc;
+        }
+      }
       float F = 0.05 + 0.95 * pow(1.0 - clamp(-d.z, 0.0, 1.0), 5.0);
       vec3 sky = mix(vec3(0.3, 0.37, 0.45), vec3(0.62, 0.69, 0.76), clamp(-d.y * 0.6 + 0.5, 0.0, 1.0));
       col = mix(col, mix(sky, vec3(0.02, 0.035, 0.06), uN), mix(0.16 + F * 0.6, F * 0.5, n));
@@ -1269,6 +1490,82 @@ const winMat = new THREE.ShaderMaterial({
     }`
 });
 { const wp = world.getObjectByName('WIN_panes'); wp?.traverse(o => { if (o.isMesh) { o.material = winMat; o.castShadow = false; } }); }
+/* 19.12 п.2: behind the tall window with the two wreaths over the main entrance (the side door with the wreath) —
+   a real stairwell, like the user's photo: light porcelain-tile steps, white walls, a stainless railing with three
+   rods. The window faces the steps: flight A climbs straight away from it (its risers face the street), the return
+   flight B runs beside it; floor landings by the window, half landings at the back. World axes: x = depth, z = across. */
+const stairwell = (() => {
+  const UW = 4.86, U0 = 2.6, W0 = -1.75, W1 = 0.22, LV = 2.3, SH = 1.4, Yb = 2.22, Yt = 6.02;
+  const uL = 4.25, uB = 3.05, wA = [-0.93, -0.15], wB = [-1.72, -1.0];
+  const g = new THREE.Group(); g.name = 'Stairwell'; world.add(g);
+  const wallM = new THREE.MeshStandardMaterial({ name: 'Stair_Wall', color: '#e2e3e5', roughness: 0.8, emissive: '#fff1dc', emissiveIntensity: 0.05 });
+  const tileM = new THREE.MeshStandardMaterial({ name: 'Stair_Tile', color: '#c3c6ca', roughness: 0.3, metalness: 0.05, emissive: '#fff1dc', emissiveIntensity: 0.03 });
+  const edgeM = new THREE.MeshStandardMaterial({ name: 'Stair_TileEdge', color: '#7b8189', roughness: 0.35, emissive: '#fff1dc', emissiveIntensity: 0.03 });
+  const soffM = new THREE.MeshStandardMaterial({ name: 'Stair_Soffit', color: '#dfe1e4', roughness: 0.85, emissive: '#fff1dc', emissiveIntensity: 0.04 });
+  const steelM = new THREE.MeshStandardMaterial({ name: 'Stair_Steel', color: '#d4d8dc', roughness: 0.22, metalness: 0.9 });
+  const lampM = new THREE.MeshStandardMaterial({ name: 'Stair_Lamp', color: '#ffffff', emissive: '#fff4e0', emissiveIntensity: 0.5 });
+  const doorM = new THREE.MeshStandardMaterial({ name: 'Stair_Door', color: '#c9ccd0', roughness: 0.5, emissive: '#fff1dc', emissiveIntensity: 0.02 });
+  glowMats.push({ m: wallM, c: '#fff1dc', d: 0.05, n: 0.32 }, { m: tileM, c: '#fff1dc', d: 0.03, n: 0.3 }, { m: edgeM, c: '#fff1dc', d: 0.03, n: 0.26 },
+    { m: soffM, c: '#fff1dc', d: 0.04, n: 0.38 }, { m: doorM, c: '#fff1dc', d: 0.02, n: 0.25 }, { m: lampM, c: '#fff4e0', d: 0.5, n: 3.2 });
+  const box = (su, sy, sw, m, u, y, w) => { const o = new THREE.Mesh(new THREE.BoxGeometry(su, sy, sw), m); o.position.set(u, y, w); g.add(o); return o; };
+  const UP = new V(0, 1, 0);
+  const rod = (a, b, r, m = steelM) => {                       // a round bar from a to b
+    const d = b.clone().sub(a), o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), m);
+    o.position.copy(a).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(UP, d.normalize()); g.add(o); return o;
+  };
+  const plane = (w, h, m, x, y, z, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; };
+  plane(W1 - W0, Yt - Yb, wallM, U0, (Yb + Yt) / 2, (W0 + W1) / 2, Math.PI / 2);       // back
+  plane(UW - U0, Yt - Yb, wallM, (U0 + UW) / 2, (Yb + Yt) / 2, W0, 0);                 // sides
+  plane(UW - U0, Yt - Yb, wallM, (U0 + UW) / 2, (Yb + Yt) / 2, W1, Math.PI);
+  box(UW - U0, 0.04, W1 - W0, soffM, (U0 + UW) / 2, Yt, (W0 + W1) / 2);
+  box(UW - U0, 0.04, W1 - W0, soffM, (U0 + UW) / 2, Yb, (W0 + W1) / 2);
+  const N = 10, rise = SH / 2 / N, run = (uL - uB) / N;
+  const slab = (u0, u1, top, w0, w1) => { box(u1 - u0, 0.11, w1 - w0, soffM, (u0 + u1) / 2, top - 0.065, (w0 + w1) / 2); box(u1 - u0, 0.02, w1 - w0, tileM, (u0 + u1) / 2, top - 0.01, (w0 + w1) / 2); };
+  const flight = (L, dir, ww) => {                            // dir −1: climbs away from the window (towards −x)
+    const w = ww[1] - ww[0], wc = (ww[0] + ww[1]) / 2, u0 = dir < 0 ? uL : uB;
+    for (let i = 0; i < N; i++) {
+      const u = u0 + dir * (i + 0.5) * run, top = L + (i + 1) * rise;
+      box(run, rise, w, soffM, u, top - rise / 2 - 0.0, wc);                         // the concrete step
+      box(run + 0.012, 0.014, w, tileM, u + dir * 0.006, top - 0.007, wc);           // tile tread with a nosing
+      box(0.006, rise - 0.014, w, edgeM, u - dir * run / 2 + dir * 0.003, top - rise / 2 - 0.007, wc);   // tile riser
+    }
+    const len = Math.hypot(uL - uB, SH / 2), ang = Math.atan2(SH / 2, uL - uB);
+    const sof = box(len, 0.08, w, soffM, (uL + uB) / 2, L + SH / 4 - 0.09, wc); sof.rotation.z = dir < 0 ? -ang : ang;
+  };
+  const railing = (L, dir, wz) => {                           // stainless posts, a round handrail and three rods
+    const u0 = dir < 0 ? uL : uB, p = i => new V(u0 + dir * i * run, L + i * rise, wz);
+    for (let i = 1; i < N; i += 3) rod(p(i).add(new V(dir * -run / 2, 0, 0)), p(i).add(new V(dir * -run / 2, 0.46, 0)), 0.008);
+    const a = p(0.6), b = p(N - 0.4);
+    rod(a.clone().add(new V(0, 0.46, 0)), b.clone().add(new V(0, 0.46, 0)), 0.011);
+    for (const h of [0.12, 0.22, 0.32]) rod(a.clone().add(new V(0, h, 0)), b.clone().add(new V(0, h, 0)), 0.0045);
+  };
+  for (let k = 0; k <= 2; k++) {
+    const L = LV + k * SH;
+    slab(uL, UW, L, W0, W1);                                     // floor landing by the window
+    slab(U0, uB, L + SH / 2, W0, W1);                            // half landing at the back
+    flight(L, -1, wA); flight(L + SH / 2, 1, wB);
+    railing(L, -1, wA[0] + 0.02); railing(L, -1, wA[1] - 0.02); railing(L + SH / 2, 1, wB[1] - 0.02);
+    for (const ww of [wA[1] - 0.02]) {                           // the landing edge by the open well, stainless too
+      rod(new V(uB, L + SH / 2 + 0.46, ww), new V(U0 + 0.05, L + SH / 2 + 0.46, ww), 0.011);
+      rod(new V(uB, L + SH / 2, ww), new V(uB, L + SH / 2 + 0.46, ww), 0.008);
+    }
+    box(0.02, 0.62, 0.34, doorM, U0 + 0.012, L + SH / 2 + 0.31, -0.45);                 // a door off the half landing
+    box(0.24, 0.012, 0.24, lampM, (U0 + uB) / 2, L + SH - 0.04, (W0 + W1) / 2);         // ceiling panels
+    box(0.24, 0.012, 0.24, lampM, (uL + UW) / 2, L + SH / 2 + SH - 0.04 - SH / 2, (W0 + W1) / 2);
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  const niche = world.getObjectByName('Body_3');                                          // the niche behind the glass goes
+  if (niche?.geometry.index) {
+    const bg = niche.geometry, BP = bg.attributes.position, BI = bg.index.array, keep = [];
+    for (let t = 0; t < BI.length; t += 3) {
+      const ids = [BI[t], BI[t + 1], BI[t + 2]];
+      if (ids.every(i => BP.getX(i) > 4.15 && BP.getX(i) < 4.945 && BP.getZ(i) > -0.99 && BP.getZ(i) < -0.11 && BP.getY(i) > 2.29)) continue;
+      keep.push(...ids);
+    }
+    bg.setIndex(keep);
+  }
+  return g;
+})();
 const groundRay = new THREE.Raycaster();
 function groundAt(x, z, fromY = -7.5, fallback = -12, grp = dio) {
   groundRay.set(grp.localToWorld(new V(x, fromY, z)), new V(0, -1, 0));
@@ -1284,6 +1581,29 @@ const lowGroundAt = (x, z, fromY = -7.5, fallback = -12) => groundAt(x, z, fromY
 const Y = new V(0, 1, 0);
 const PR = { x0: 1.96, x1: 4.84, zf: 4.78, zb: 3.05, fl: 0.27, top: 2.0 };   // the room, card coordinates
 const partyG = new THREE.Group(); dio.add(partyG);
+/* 19.12 п.5: sheer curtains on the three tall party windows — from the front the party reads only as soft shapes
+   and silhouettes behind the fabric; the side window stays clear, so from the side you see what's going on. */
+const curtains = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 8; const x = c.getContext('2d');
+  for (let i = 0; i < 256; i++) { const f = 0.5 + 0.5 * Math.sin(i / 256 * Math.PI * 2 * 7); const v = Math.round(150 + 105 * f); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(i, 0, 1, 8); }
+  const am = new THREE.CanvasTexture(c);
+  const m = new THREE.MeshStandardMaterial({ name: 'Party_Curtain', color: '#f4ecdf', roughness: 0.95, transparent: true, opacity: 0.8, alphaMap: am,
+    side: THREE.DoubleSide, depthWrite: false, emissive: '#ffd09a', emissiveIntensity: 0.06 });
+  m.userData.noClay = true; glowMats.push({ m, c: '#ffd09a', d: 0.06, n: 0.42 });
+  const rodM = new THREE.MeshStandardMaterial({ name: 'Party_Rod', color: '#3a3a3e', roughness: 0.4, metalness: 0.7 });
+  const g = new THREE.Group(); g.name = 'PartyCurtains'; dio.add(g);
+  for (const [x0, x1] of [[2.06, 2.88], [3.02, 3.84], [3.98, 4.8]]) {
+    for (const side of [0, 1]) {                                     // two panels per window, meeting in the middle
+      const w = (x1 - x0) / 2 + 0.03, cx = side ? x1 - w / 2 + 0.015 : x0 + w / 2 - 0.015;
+      const geo = new THREE.PlaneGeometry(w, 1.62, 40, 1), P = geo.attributes.position;
+      for (let i = 0; i < P.count; i++) P.setZ(i, 0.012 * Math.sin((P.getX(i) / w + side * 0.37) * Math.PI * 2 * 3.5));
+      geo.computeVertexNormals();
+      const o = new THREE.Mesh(geo, m); o.position.set(cx, 0.31 + 0.81, 4.83); o.renderOrder = -1; o.castShadow = false; g.add(o);
+    }
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, x1 - x0 + 0.06, 8), rodM); rod.rotation.z = Math.PI / 2; rod.position.set((x0 + x1) / 2, 1.935, 4.83); g.add(rod);
+  }
+  return g;
+})();
 const silM = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, metalness: 0 });
 const SIL = { ink: silM('#110c0b'), skin: silM('#3a2920'), hair: silM('#3d2810'), jumper: silM('#561419'), band: silM('#8a6c44'),
   jeans: silM('#141a29'), dress: silM('#3e0f22'), wood: silM('#2a1c13'), card: silM('#7d6040'), jersey: silM('#5c1419'),
@@ -1495,7 +1815,8 @@ place(baller, OV.cx + OV.a, OV.cz);
    each guest's head top (the head is its own node, cut at the neck, so it nods) and the hand with the glass / mug.
    The cut-out becomes the printed photo board (cutout27.png, green screen keyed out). */
 const FIGS = { boy: ['fig_boy.glb?v=r7f5', 0.82], manq: ['fig_manq.glb?v=r7f5', 0.9], guestA: ['fig_guestA.glb?v=r7f5', 0.86], guestB: ['fig_guestB.glb?v=r7f5', 0.85] };
-const FIG_AT = { boy: [4.24, 4.44, 0], manq: [4.6, 4.08, 0], guestA: [3.19, 4.4, 0.25], guestB: [3.69, 4.4, -0.25] };
+const FIG_AT = { boy: [4.24, 4.4, -Math.PI / 2],   // 19.12 п.4: the boy stands with his left side to the window, facing the guests
+  manq: [4.6, 4.08, 0], guestA: [3.19, 4.4, 0.25], guestB: [3.69, 4.4, -0.25] };
 const realFig = {};
 const partyFill = new THREE.PointLight(0xffd2a0, 0, 3.2, 1.6); partyFill.position.set(3.43, 1.55, 4.62); partyG.add(partyFill);   // the faces, from the window side
 let partyAsked = false;
@@ -1526,6 +1847,7 @@ async function loadParty() {
     }
   }
   if (realFig.boy) boy.userData.real = { L: realFig.boy.getObjectByName('FIG_boy_handL'), R: realFig.boy.getObjectByName('FIG_boy_handR') };
+  if (realFig.boy) boy.userData.rig = rigBoy(realFig.boy);
   // strings: cross ends → a pulley over each guest → that guest's head top / glass hand
   strings.forEach((st, i) => {
     const g = i < 2 ? guestA : guestB, gr = g.userData.real, br = boy.userData.real;
@@ -1537,6 +1859,33 @@ async function loadParty() {
   clayify(partyG);
 }
 
+/* 19.12 п.4: the boy's puppet dance, closer to the film scene — his arms and legs work in turn, as if the puppets hung on
+   all four. The fal model is one piece: it is cut here into torso+head, two arms (with the crosses) and two legs by
+   where each triangle lies, each limb hung on a pivot at the shoulder / hip. */
+function rigBoy(root) {
+  const m = root.getObjectByName('FIG_boy'); if (!m || !m.geometry.index) return null;
+  const G = m.geometry, P = G.attributes.position, I = G.index.array, parts = { body: [], aL: [], aR: [], lL: [], lR: [] };
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    const x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, y = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
+    let k = 'body';
+    if (y > 0.78 && Math.abs(x) > (y > 0.95 ? 0.135 : 0.105)) k = x < 0 ? 'aL' : 'aR';
+    else if (y < 0.42) k = x < 0.005 ? 'lL' : 'lR';
+    parts[k].push(a, b, c);
+  }
+  const piv = { aL: new V(-0.115, 0.8, 0), aR: new V(0.115, 0.8, 0), lL: new V(-0.06, 0.44, 0), lR: new V(0.065, 0.44, 0) }, rig = {};
+  const grp = new THREE.Group(); m.parent.add(grp); grp.position.copy(m.position); grp.quaternion.copy(m.quaternion); grp.scale.copy(m.scale);
+  for (const [k, idx] of Object.entries(parts)) {
+    const g = new THREE.BufferGeometry(); for (const n in G.attributes) g.setAttribute(n, G.attributes[n]); g.setIndex(idx);
+    const mesh = new THREE.Mesh(g, m.material); mesh.receiveShadow = true; mesh.castShadow = m.castShadow;
+    if (k === 'body') { grp.add(mesh); rig.body = mesh; continue; }
+    const pv = new THREE.Group(); pv.position.copy(piv[k]); grp.add(pv); mesh.position.copy(piv[k]).negate(); pv.add(mesh); rig[k] = pv;
+  }
+  m.visible = false;
+  const hL = root.getObjectByName('FIG_boy_handL'), hR = root.getObjectByName('FIG_boy_handR');
+  root.updateMatrixWorld(true); if (hL) rig.aL.attach(hL); if (hR) rig.aR.attach(hR);    // the strings stay on the crosses
+  return rig;
+}
 const qTmp = new THREE.Quaternion(), vTmp = new V(), vA = new V(), vB = new V();
 function updateParty(t) {
   const camL = partyG.worldToLocal(camera.position.clone());
@@ -1548,7 +1897,8 @@ function updateParty(t) {
     o.rotation.y = THREE.MathUtils.clamp(yaw, -1.1, 1.1);
   }
   // the boy: arms up, pulling in turn; each pull lifts that guest's glass and tips the head
-  const kL = 0.5 + 0.5 * Math.sin(t * 3.1), kR = 0.5 + 0.5 * Math.sin(t * 3.1 + 2.3);
+  let kL = 0.5 + 0.5 * Math.sin(t * 3.1), kR = 0.5 + 0.5 * Math.sin(t * 3.1 + 2.3);
+  if (boy.userData.rig) { kL = Math.max(0, Math.sin(t * 4.2)); kR = Math.max(0, Math.sin(t * 4.2 + Math.PI)); }   // the guests answer his pulls
   boyArmL.rotation.z = -(2.25 + 0.5 * (1 - kL)); boyArmR.rotation.z = 2.25 + 0.5 * (1 - kR);
   boyHead.rotation.z = Math.sin(t * 1.55) * 0.08;
   boy.position.y = PR.fl + Math.abs(Math.sin(t * 3.1)) * 0.012;
@@ -1562,7 +1912,15 @@ function updateParty(t) {
     g.userData.arm.rotation.z = 0.75 + k * 1.05;                                  // glass from the lap up towards the lips
     g.userData.head.rotation.z = -0.12 + k * 0.32 + Math.sin(t * 6.2 + o) * 0.03;  // nods with the pull
   });
-  if (boy.userData.real) boy.rotation.z = (kL - kR) * 0.06;                       // 3D boy: rocks from one cross to the other
+  const rg = boy.userData.rig;
+  if (rg) {                                                                       // 19.12 п.4: left arm with the right leg, then the other pair
+    const w = t * 4.2, a = Math.sin(w), b = Math.sin(w + Math.PI);
+    rg.aL.rotation.x = -0.15 - 0.45 * Math.max(0, a); rg.aL.rotation.z = -0.12 * Math.max(0, a);
+    rg.aR.rotation.x = -0.15 - 0.45 * Math.max(0, b); rg.aR.rotation.z = 0.12 * Math.max(0, b);
+    rg.lR.rotation.x = -0.55 * Math.max(0, a); rg.lL.rotation.x = -0.55 * Math.max(0, b);       // the knee comes up and forward
+    boy.rotation.z = 0; boy.rotation.x = 0.03 * Math.sin(w * 2);
+    boy.position.y = PR.fl + Math.abs(Math.sin(w)) * 0.014;
+  } else if (boy.userData.real) boy.rotation.z = (kL - kR) * 0.06;                // 3D boy: rocks from one cross to the other
   strings.forEach(s => {
     s.arm.userData.hand.getWorldPosition(vA); partyG.worldToLocal(vA);
     s.a.getWorldPosition(vB); partyG.worldToLocal(vB);
@@ -2437,19 +2795,62 @@ function updateGhosts(t) {
   ghosts.forEach(g => { if (!g.visible) return; const k = (t - g.userData.t0) / 0.32;
     if (k >= 1) { g.visible = false; return; } g.children.forEach(m => m.material.opacity = 0.5 * (1 - k) * (1 - k)); });
 }
-function zapSound(dur = 1.4) {
+/* 19.12 п.11: crackle of an electric arc — sharp random noise ticks (helper for the shock and the bulb) */
+function crackleBuf(c, dur, dens = 1) {
+  const len = Math.max(1, Math.round(c.sampleRate * dur)), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  let i = 0;
+  while (i < len) {
+    const gap = Math.round(c.sampleRate * (0.004 + Math.random() * 0.045) / dens), bl = Math.round(c.sampleRate * (0.0015 + Math.random() * 0.01)), a = 0.35 + Math.random() * 0.65;
+    for (let j = 0; j < bl && i + gap + j < len; j++) d[i + gap + j] = (Math.random() * 2 - 1) * a * Math.pow(1 - j / bl, 2);
+    i += gap + bl;
+  }
+  return b;
+}
+function zapSound(dur = 1.4) {                     // 19.12 п.11: the Grinch gets the current — a snap, a mains buzz with arcs crackling
   try {
-    const c = actx(), t = c.currentTime + 0.01;
-    const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
-    o.type = 'sawtooth'; o.frequency.value = 95; o2.type = 'square'; o2.frequency.value = 50.5;
-    f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.066, t + 0.03);      // 70% quieter (was 0.22)
-    g.gain.setValueAtTime(0.066, t + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 23; lg.gain.value = 0.036; lfo.connect(lg).connect(g.gain);
-    const n = c.createBufferSource(), ng = c.createGain(); n.buffer = noiseBuf(c, dur); ng.gain.value = 0.5; n.connect(ng).connect(f);
-    o.connect(f); o2.connect(f); f.connect(g).connect(c.destination);
-    [o, o2, lfo, n].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
+    const c = actx(), t = c.currentTime + 0.01, out = c.createGain(); out.gain.value = 0.85; out.connect(c.destination);
+    const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 100; o2.type = 'square'; o2.frequency.value = 150.6;
+    f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 1.1;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+    g.gain.setValueAtTime(0.15, t + dur - 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.type = 'square'; lfo.frequency.value = 17; lg.gain.value = 0.07; lfo.connect(lg).connect(g.gain);
+    o.connect(f); o2.connect(f); f.connect(g).connect(out);
+    const cr = c.createBufferSource(), hp = c.createBiquadFilter(), cg = c.createGain();
+    cr.buffer = crackleBuf(c, dur, 1.3); hp.type = 'highpass'; hp.frequency.value = 1500; cg.gain.value = 0.34; cr.connect(hp).connect(cg).connect(out);
+    const sn = c.createBufferSource(), sg = c.createGain(), sf = c.createBiquadFilter();    // the first big snap
+    sn.buffer = noiseBuf(c, 0.06); sf.type = 'highpass'; sf.frequency.value = 900; sg.gain.setValueAtTime(0.7, t); sg.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    sn.connect(sf).connect(sg).connect(out);
+    [o, o2, lfo, cr, sn].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
   } catch (e) {}
+}
+function shortSound() {                            // 19.12 п.11: the light comes on like a bulb with a bad contact — two buzzy flashes, a ting
+  try {
+    const c = actx(), t = c.currentTime + 0.01, out = c.createGain(); out.gain.value = 0.8; out.connect(c.destination);
+    [[0.0, 0.09, 0.2], [0.17, 0.08, 0.16], [0.36, 0.05, 0.08]].forEach(([dt, len, v]) => {
+      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 120; f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.9;
+      g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(v, t + dt + 0.008); g.gain.setValueAtTime(v, t + dt + len - 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + len);
+      o.connect(f).connect(g).connect(out); o.start(t + dt); o.stop(t + dt + len + 0.02);
+      const cr = c.createBufferSource(), hp = c.createBiquadFilter(), cg = c.createGain();
+      cr.buffer = crackleBuf(c, len, 2.2); hp.type = 'highpass'; hp.frequency.value = 2000; cg.gain.value = v * 2.2;
+      cr.connect(hp).connect(cg).connect(out); cr.start(t + dt);
+    });
+    const ti = c.createOscillator(), tg = c.createGain();      // the filament settles: a faint ting and a soft hum
+    ti.type = 'sine'; ti.frequency.value = 3300; tg.gain.setValueAtTime(0.0001, t + 0.44); tg.gain.exponentialRampToValueAtTime(0.035, t + 0.445); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+    ti.connect(tg).connect(out); ti.start(t + 0.44); ti.stop(t + 0.8);
+    const hu = c.createOscillator(), hg = c.createGain(); hu.type = 'sine'; hu.frequency.value = 100;
+    hg.gain.setValueAtTime(0.0001, t + 0.42); hg.gain.exponentialRampToValueAtTime(0.03, t + 0.5); hg.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    hu.connect(hg).connect(out); hu.start(t + 0.42); hu.stop(t + 1.25);
+  } catch (e) {}
+}
+function bulbFlicker() {                           // …and the picture flashes a couple of times with it
+  const cvs = renderer.domElement, f = { b: 1 };
+  gsap.killTweensOf(f);
+  gsap.timeline({ onUpdate: () => { cvs.style.filter = `brightness(${f.b.toFixed(3)})`; }, onComplete: () => { cvs.style.filter = ''; } })
+    .to(f, { b: 1.9, duration: 0.04 }).to(f, { b: 0.45, duration: 0.06 }, '+=0.05')
+    .to(f, { b: 1.75, duration: 0.04 }, '+=0.02').to(f, { b: 0.6, duration: 0.06 }, '+=0.04')
+    .to(f, { b: 1.35, duration: 0.05 }, '+=0.05').to(f, { b: 1, duration: 0.4, ease: 'power2.out' });
 }
 function shockFx(G, grab) {                       // returns a timeline: it is nested in the roof scene, so it stops with it
   const o = { k: 0 }; let next = 0;
@@ -2606,7 +3007,7 @@ function clickSound(off){
     const t = sac.currentTime + 0.005, out = sac.createGain();
     out.gain.value = 0.9; out.connect(sac.destination);
     // два коротких щелчка механизма + глухой «тук» корпуса
-    [[0, 1, off?2500:2900],[0.016, .5, off?1400:1600]].forEach(([dt, v, fq])=>{
+    [[0, 1, off?3200:3600],[0.012, .55, off?1500:1700],[0.045, .7, off?4200:4600]].forEach(([dt, v, fq])=>{   // 19.12 п.9: press, spring, the knob seating
       const len = Math.floor(sac.sampleRate*0.012), buf = sac.createBuffer(1, len, sac.sampleRate), d = buf.getChannelData(0);
       for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 4);
       const src = sac.createBufferSource(), bp = sac.createBiquadFilter(), g = sac.createGain();
@@ -2966,9 +3367,8 @@ function applyMode(instant) {
   gsap.to(hudKey, { intensity: night ? 0.45 : 2.0, duration: d }); gsap.to(hudFill, { intensity: night ? 0.14 : 0.75, duration: d });
   hudScene.environmentIntensity = night ? 0.14 : 0.75;
   // the switch goes dark at night; only its little locator light glows
-  const swc = new THREE.Color(night ? '#3b3832' : '#f7f1e3'), swl = new THREE.Color(night ? '#5a554c' : '#ffffff');
-  gsap.to(lswParts.cream.color, { r: swc.r, g: swc.g, b: swc.b, duration: d });
-  gsap.to(lswParts.label.color, { r: swl.r, g: swl.g, b: swl.b, duration: d });
+  const swc = new THREE.Color(night ? '#4a4d52' : '#c3c7cc');
+  gsap.to(lswParts.bezel.color, { r: swc.r, g: swc.g, b: swc.b, duration: d });
   gsap.to(tinselM, { emissiveIntensity: night ? 0.1 : 0.45, duration: d });
   lswParts.led.visible = night; gsap.to(lswParts.ledGlow.material, { opacity: night ? 0.75 : 0, duration: d });
   renderer.toneMappingExposure = night ? 1.0 : 0.9;
@@ -2985,6 +3385,7 @@ function applyMode(instant) {
 }
 function toggleLight() {
   night = !night; clickSound(night); applyMode();
+  if (!night) { setTimeout(shortSound, 60); bulbFlicker(); }        // 19.12 п.11: the light comes on with a short-circuit flicker
   if (shockCall) { shockCall.kill(); shockCall = null; }
   if (!night) escapeRoof(); else shockCall = gsap.delayedCall(1.6, grinchShock);   // every time the light goes off
 }
@@ -3278,7 +3679,11 @@ function swapCar(car) {
     if (old === car || !old.visible || !gone.includes(old.name)) return;
     old.visible = false; old.traverse(o => { const i = solid.indexOf(o); if (i >= 0) solid.splice(i, 1); });
   });
-  world.add(car);
+  world.add(car); parkCar(car);
+  if (car.name === 'CAR_superb') car.traverse(o => {         // 19.12: the Skoda in matte grey metallic, not glossy
+    if (o.isMesh && /^Car_SUPERB/.test(o.material.name)) { const m = o.material;
+      m.roughnessMap = null; m.roughness = 0.62; m.metalness = 0.42; m.envMapIntensity = 0.55; m.color.set('#c9ccd0'); m.needsUpdate = true; }
+  });
 }
 async function loadCars() {
   if (carsAsked) return; carsAsked = true;
@@ -3289,7 +3694,7 @@ async function loadCars() {
 }
 clayify(scene); setInterval(() => clayify(scene), 1500);   // round 7 п.6: late-made figures get the clay too
 renderer.setAnimationLoop(frame);
-window.__dbg = { trashBin, partyG, realFig, loadParty, guestA, guestB, boy, manq, baller, grState: () => ({ roofTl, gPhase, busy, onRoof, cutters, dizzy }), fixClock, santaFix, CLAY, XM, xmBuild, xmG, clayify, composer, renderer, hudScene, hudCam, flyTeam, santaThrough, startCard, hillSteal, crestAt, scene, camera, rig, dio, low, lowPivot, beam, beamLvl, pileSpot, hemi, sun, bloom, winU, spin, zoom, xReset, digits, grinchShock, castMagic, view, syncView, measureStage, flags, setTrack, pick, onTap, snowDump, openGift, resting, world, partyG, boy, guestA, guestB, manq, baller, tree, grinch, dropFromPipe, hillSteal, escapeRoof, santaFlight, applyMode, toggleLight, baubles, branches, wreath };
+window.__dbg = { trashBin, curtains, stairwell, winU, backBits, BACK, parkCar, partyG, realFig, loadParty, guestA, guestB, boy, manq, baller, grState: () => ({ roofTl, gPhase, busy, onRoof, cutters, dizzy }), fixClock, santaFix, CLAY, XM, xmBuild, xmG, clayify, composer, renderer, hudScene, hudCam, flyTeam, santaThrough, startCard, hillSteal, crestAt, scene, camera, rig, dio, low, lowPivot, beam, beamLvl, pileSpot, hemi, sun, bloom, winU, spin, zoom, xReset, digits, grinchShock, castMagic, view, syncView, measureStage, flags, setTrack, pick, onTap, snowDump, openGift, resting, world, partyG, boy, guestA, guestB, manq, baller, tree, grinch, dropFromPipe, hillSteal, escapeRoof, santaFlight, applyMode, toggleLight, baubles, branches, wreath };
 </script>
 </body>
 </html>
